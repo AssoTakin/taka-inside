@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/ui/ThemeProvider";
 import { fetchSiteConfig, extractData, extractImage } from "@/lib/api";
 
 const spaceGrotesk = Space_Grotesk({
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <body className="font-body bg-taka-cream text-taka-black antialiased">
         <CartProvider>
-          {children}
+          <ThemeProvider>{children}</ThemeProvider>
           <CartDrawer />
         </CartProvider>
       </body>

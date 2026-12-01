@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { fetchSiteConfig, fetchMenuItems, extractData, extractImage } from '@/lib/api';
 import { CartButton, MobileMenu } from './HeaderClient';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export default async function Header() {
   const configRaw = await fetchSiteConfig();
@@ -63,10 +64,14 @@ export default async function Header() {
 
             {/* Cart — client island */}
             <CartButton />
+
+            {/* Theme toggle — client island */}
+            <ThemeToggle className="text-white hover:bg-white/10" />
           </nav>
 
           {/* Mobile controls */}
           <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle className="text-white hover:bg-white/10" />
             <CartButton />
             <MobileMenu menuItems={menuItems} siteName={siteName} cta={mobileCta} />
           </div>
