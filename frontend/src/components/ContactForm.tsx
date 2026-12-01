@@ -66,7 +66,7 @@ export default function ContactForm({ subjects, submitButton, destinationEmail, 
             minLength={2}
             value={form.nom}
             onChange={(e) => setForm((f) => ({ ...f, nom: e.target.value }))}
-            className="w-full px-4 py-3 rounded-xl border border-taka-gray-light focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all"
+            className="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all"
             placeholder="Votre nom"
           />
         </div>
@@ -79,7 +79,7 @@ export default function ContactForm({ subjects, submitButton, destinationEmail, 
             required
             value={form.email}
             onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-            className="w-full px-4 py-3 rounded-xl border border-taka-gray-light focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all"
+            className="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all"
             placeholder="votre@email.com"
           />
         </div>
@@ -93,7 +93,7 @@ export default function ContactForm({ subjects, submitButton, destinationEmail, 
           required
           value={form.sujet}
           onChange={(e) => setForm((f) => ({ ...f, sujet: e.target.value }))}
-          className="w-full px-4 py-3 rounded-xl border border-taka-gray-light focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all bg-white"
+          className="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all bg-[var(--color-card)]"
         >
           <option value="">Sélectionnez...</option>
           {subjects.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -110,7 +110,7 @@ export default function ContactForm({ subjects, submitButton, destinationEmail, 
           minLength={10}
           value={form.message}
           onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
-          className="w-full px-4 py-3 rounded-xl border border-taka-gray-light focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all resize-none"
+          className="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] focus:border-taka-yellow focus:ring-2 focus:ring-taka-yellow/20 outline-none transition-all resize-none"
           placeholder="Votre message..."
         ></textarea>
       </div>

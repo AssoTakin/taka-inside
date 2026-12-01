@@ -51,20 +51,20 @@ export default async function OrderPage({ params }: OrderPageProps) {
 
   return (
     <SiteLayout>
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl p-8 border border-taka-gray-light">
+          <div className="bg-[var(--color-card)] rounded-2xl p-8 border border-[var(--color-border)]">
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h1 className="font-display text-2xl font-bold">Commande #{String(commandeId).slice(-6).toUpperCase()}</h1>
-                <p className="text-sm text-taka-gray mt-1">
+                <p className="text-sm text-[var(--color-muted)] mt-1">
                   Passée le {attrs.createdAt ? new Date(attrs.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date inconnue'}
                 </p>
               </div>
               <span className={`px-3 py-1 rounded-lg text-sm font-medium ${status.color}`}>{status.label}</span>
             </div>
 
-            <div className="p-4 rounded-xl bg-taka-cream mb-8">
+            <div className="p-4 rounded-xl bg-[var(--color-background)] mb-8">
               <p className="text-sm">{status.description}</p>
             </div>
 
@@ -86,7 +86,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
               }[step.icon];
               return (
                 <div key={step.id} className={`flex items-center gap-4 ${isPast ? '' : 'opacity-40'}`}>
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isActive ? 'bg-taka-black text-white' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-taka-gray-light'}`}>
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isActive ? 'bg-[var(--color-foreground)] text-[var(--color-background)]' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-[var(--color-muted-bg)]'}`}>
                     {isPast && !isActive ? (
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
@@ -104,12 +104,12 @@ export default async function OrderPage({ params }: OrderPageProps) {
             </div>
 
             {/* Récapitulatif commande */}
-            <div className="border-t border-taka-gray-light pt-6">
+            <div className="border-t border-[var(--color-border)] pt-6">
               <h2 className="font-display text-lg font-bold mb-4">Détails de la commande</h2>
               <div className="space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-taka-gray">Client</span><span>{attrs.nomClient}</span></div>
-                <div className="flex justify-between"><span className="text-taka-gray">Email</span><span>{attrs.email}</span></div>
-                {attrs.telephone && <div className="flex justify-between"><span className="text-taka-gray">Téléphone</span><span>{attrs.telephone}</span></div>}
+                <div className="flex justify-between"><span className="text-[var(--color-muted)]">Client</span><span>{attrs.nomClient}</span></div>
+                <div className="flex justify-between"><span className="text-[var(--color-muted)]">Email</span><span>{attrs.email}</span></div>
+                {attrs.telephone && <div className="flex justify-between"><span className="text-[var(--color-muted)]">Téléphone</span><span>{attrs.telephone}</span></div>}
               </div>
 
               <div className="mt-6 space-y-2">
@@ -118,7 +118,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
                   <span>{formatPrice(Number(attrs.total || 0))}</span>
                 </div>
                 {attrs.cout_livraison > 0 && (
-                  <div className="flex justify-between text-sm text-taka-gray">
+                  <div className="flex justify-between text-sm text-[var(--color-muted)]">
                     <span>Dont livraison</span>
                     <span>{formatPrice(Number(attrs.cout_livraison))}</span>
                   </div>
@@ -135,7 +135,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
                 >
                   Télécharger maintenant
                 </a>
-                <p className="text-xs text-taka-gray mt-2">Lien valable 7 jours, 3 téléchargements max.</p>
+                <p className="text-xs text-[var(--color-muted)] mt-2">Lien valable 7 jours, 3 téléchargements max.</p>
               </div>
             )}
           </div>

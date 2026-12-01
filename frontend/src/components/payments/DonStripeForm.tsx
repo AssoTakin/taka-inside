@@ -108,7 +108,7 @@ export default function DonStripeForm({ amount, frequency }: { amount: number; f
   }), [clientSecret]);
 
   if (!clientSecret || !stripeReady) {
-    return <div className="text-center py-4 text-taka-gray text-sm">Chargement du paiement...</div>;
+    return <div className="text-center py-4 text-[var(--color-muted)] text-sm">Chargement du paiement...</div>;
   }
 
   return (

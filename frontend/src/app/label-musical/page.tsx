@@ -165,7 +165,7 @@ export default async function LabelMusicalPage() {
   return (
     <SiteLayout>
       {/* Hero */}
-      <section id="top" className="relative bg-taka-black text-white py-16 md:py-24 overflow-hidden">
+      <section id="top" className="surface-dark relative bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24 overflow-hidden">
         {heroBgUrl && (
           <div className="absolute inset-0 z-0">
             <Image src={heroBgUrl} alt="" fill className="object-cover opacity-30" sizes="100vw" priority />
@@ -182,7 +182,7 @@ export default async function LabelMusicalPage() {
               {heroTitle} <span className="text-taka-red">{heroHighlighted}</span>
             </h1>
             {heroDescription && (
-              <div className="text-lg md:text-xl text-taka-gray mb-8 leading-relaxed">{renderRichText(heroDescription)}</div>
+              <div className="text-lg md:text-xl text-[var(--color-muted)] mb-8 leading-relaxed">{renderRichText(heroDescription)}</div>
             )}
             <div className="flex flex-wrap gap-4">
               {heroPrimaryCta && <CtaButtonLink cta={heroPrimaryCta} variant="primary" />}
@@ -194,17 +194,17 @@ export default async function LabelMusicalPage() {
 
       {/* Stats */}
       {stats.length > 0 && (
-        <section className="py-12 md:py-16 bg-taka-cream border-y border-taka-gray-light">
+        <section className="py-12 md:py-16 bg-[var(--color-background)] border-y border-[var(--color-border)]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {stats.map((stat, idx) => (
-                <div key={idx} className="bg-white rounded-2xl p-6 text-center border border-taka-gray-light">
+                <div key={idx} className="bg-[var(--color-card)] rounded-2xl p-6 text-center border border-[var(--color-border)]">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-taka-red/10 text-taka-red mb-4">
                     <IconFor name={stat.icon} />
                   </div>
                   <p className="font-display text-3xl md:text-4xl font-bold text-taka-black">{stat.value}</p>
                   <p className="text-taka-black font-medium mt-1">{stat.label}</p>
-                  {stat.description && <p className="text-taka-gray text-sm mt-1">{stat.description}</p>}
+                  {stat.description && <p className="text-[var(--color-muted)] text-sm mt-1">{stat.description}</p>}
                 </div>
               ))}
             </div>
@@ -213,22 +213,22 @@ export default async function LabelMusicalPage() {
       )}
 
       {/* Artists grid */}
-      <section id="artistes" className="py-16 md:py-24 bg-taka-cream">
+      <section id="artistes" className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Artistes du label</span>
               <h2 className="font-display text-3xl md:text-4xl font-bold text-taka-black mt-2">{artistsSectionTitle}</h2>
               {artistsSectionDescription && (
-                <div className="text-taka-gray mt-3 max-w-2xl">{renderRichText(artistsSectionDescription)}</div>
+                <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(artistsSectionDescription)}</div>
               )}
             </div>
             {showArtistsCta && <CtaButtonLink cta={artistsSectionCta} variant="primary" />}
           </div>
 
           {artistes.length === 0 && (
-            <div className="text-center py-12 bg-white rounded-2xl border border-taka-gray-light">
-              <p className="text-taka-gray">Aucun artiste pour le moment. Revenez bientôt !</p>
+            <div className="text-center py-12 bg-[var(--color-card)] rounded-2xl border border-[var(--color-border)]">
+              <p className="text-[var(--color-muted)]">Aucun artiste pour le moment. Revenez bientôt !</p>
             </div>
           )}
 
@@ -250,9 +250,9 @@ export default async function LabelMusicalPage() {
                 <Link
                   href={artistPath}
                   key={id}
-                  className="bg-white rounded-2xl p-6 border border-taka-gray-light flex gap-4 hover:shadow-md hover:-translate-y-1 transition-all group"
+                  className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] flex gap-4 hover:shadow-md hover:-translate-y-1 transition-all group"
                 >
-                  <div className="w-20 h-20 rounded-xl bg-taka-gray-light flex-shrink-0 overflow-hidden relative flex items-center justify-center text-taka-gray font-display font-bold text-xl">
+                  <div className="w-20 h-20 rounded-xl bg-[var(--color-muted-bg)] flex-shrink-0 overflow-hidden relative flex items-center justify-center text-[var(--color-muted)] font-display font-bold text-xl">
                     {photoUrl ? (
                       <Image src={photoUrl} alt={nom} fill className="object-cover" sizes="80px" />
                     ) : (
@@ -262,7 +262,7 @@ export default async function LabelMusicalPage() {
                   <div className="flex-1">
                     <p className="text-taka-red text-sm font-medium">{genre || artistFallbackLabel}</p>
                     <h3 className="font-display text-xl font-bold mt-1 group-hover:text-taka-yellow transition-colors">{nom}</h3>
-                    {bio && <p className="text-taka-gray text-sm mt-2 line-clamp-3">{bio}</p>}
+                    {bio && <p className="text-[var(--color-muted)] text-sm mt-2 line-clamp-3">{bio}</p>}
                   </div>
                 </Link>
               );
@@ -272,19 +272,19 @@ export default async function LabelMusicalPage() {
       </section>
 
       {/* Actualités */}
-      <section id="actualites" className="py-16 md:py-24 bg-white">
+      <section id="actualites" className="py-16 md:py-24 bg-[var(--color-card)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
             <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Actualités du label</span>
             <h2 className="font-display text-3xl md:text-4xl font-bold text-taka-black mt-2">{actualitesSectionTitle}</h2>
             {actualitesSectionDescription && (
-              <div className="text-taka-gray mt-3 max-w-2xl">{renderRichText(actualitesSectionDescription)}</div>
+              <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(actualitesSectionDescription)}</div>
             )}
           </div>
 
           {actualites.length === 0 ? (
-            <div className="text-center py-12 bg-taka-cream rounded-2xl border border-taka-gray-light">
-              <p className="text-taka-gray">Aucune actualité pour le moment. Revenez bientôt !</p>
+            <div className="text-center py-12 bg-[var(--color-background)] rounded-2xl border border-[var(--color-border)]">
+              <p className="text-[var(--color-muted)]">Aucune actualité pour le moment. Revenez bientôt !</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -297,7 +297,7 @@ export default async function LabelMusicalPage() {
                 const imageUrl = getImageUrl(actu.image as { url: string } | null);
                 const lien = String(actu.lien || "");
                 const card = (
-                  <div className="bg-taka-cream rounded-2xl overflow-hidden border border-taka-gray-light h-full flex flex-col">
+                  <div className="bg-[var(--color-background)] rounded-2xl overflow-hidden border border-[var(--color-border)] h-full flex flex-col">
                     {imageUrl && (
                       <div className="relative h-48 w-full">
                         <Image src={imageUrl} alt={titre} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
@@ -306,7 +306,7 @@ export default async function LabelMusicalPage() {
                     <div className="p-6 flex-1 flex flex-col">
                       {date && <p className="text-taka-red text-sm font-medium mb-2">{date}</p>}
                       <h3 className="font-display text-xl font-bold text-taka-black mb-2">{titre}</h3>
-                      {contenu && <div className="text-taka-gray text-sm line-clamp-3 mb-4">{renderRichText(contenu)}</div>}
+                      {contenu && <div className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{renderRichText(contenu)}</div>}
                       {lien && (
                         <span className="mt-auto inline-flex items-center text-taka-red font-semibold text-sm hover:underline">
                           Lire la suite →
@@ -332,10 +332,10 @@ export default async function LabelMusicalPage() {
 
       {/* Callout */}
       {callout && (
-        <section className="py-16 md:py-24 bg-taka-black text-white">
+        <section className="surface-dark py-16 md:py-24 bg-[var(--color-foreground)] text-[var(--color-background)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">{callout.title}</h2>
-            {callout.description && <div className="text-taka-gray mb-8 text-lg">{renderRichText(callout.description)}</div>}
+            {callout.description && <div className="text-[var(--color-muted)] mb-8 text-lg">{renderRichText(callout.description)}</div>}
             <div className="flex flex-wrap justify-center gap-4">
               {callout.primaryCta && <CtaButtonLink cta={callout.primaryCta} variant="primary" />}
               {callout.secondaryCta && <CtaButtonLink cta={callout.secondaryCta} variant="ghost" />}

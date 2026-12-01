@@ -135,7 +135,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
   return (
     <SiteLayout>
       {/* Hero / Cover */}
-      <section className="relative bg-taka-black text-white overflow-hidden">
+      <section className="surface-dark relative bg-[var(--color-foreground)] text-[var(--color-background)] overflow-hidden">
         {coverUrl ? (
           <div className="absolute inset-0 z-0">
             <Image src={coverUrl} alt={nom} fill className="object-cover opacity-30" sizes="100vw" priority />
@@ -143,7 +143,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
           </div>
         ) : null}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <Link href="/label-musical" className="text-taka-gray hover:text-white transition-colors inline-flex items-center gap-2 mb-8">
+          <Link href="/label-musical" className="text-[var(--color-muted)] hover:text-[var(--color-background)] transition-colors inline-flex items-center gap-2 mb-8">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
             </svg>
@@ -151,7 +151,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
           </Link>
 
           <div className="flex flex-col md:flex-row gap-8 md:gap-12 items-end md:items-end">
-            <div className="w-40 h-40 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-taka-gray-light flex-shrink-0 border-4 border-white/10 shadow-2xl relative">
+            <div className="w-40 h-40 md:w-56 md:h-56 rounded-2xl overflow-hidden bg-[var(--color-muted-bg)] flex-shrink-0 border-4 border-white/10 shadow-2xl relative">
               <Image src={photoUrl} alt={nom} fill className="object-cover" sizes="(max-width: 768px) 160px, 224px" priority />
             </div>
             <div className="flex-1 pb-2">
@@ -159,7 +159,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                 {genre || "Artiste du label"}
               </div>
               <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold mb-4">{nom}</h1>
-              {citation ? <p className="text-lg md:text-xl text-taka-gray italic max-w-2xl">"{citation}"</p> : null}
+              {citation ? <p className="text-lg md:text-xl text-[var(--color-muted)] italic max-w-2xl">"{citation}"</p> : null}
 
               {socialLinks.length > 0 ? (
                 <div className="flex flex-wrap gap-3 mt-6">
@@ -171,8 +171,8 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       rel="noopener noreferrer"
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                         link.type === "streaming"
-                          ? "bg-taka-yellow text-taka-black hover:bg-white"
-                          : "bg-white/10 text-white hover:bg-white hover:text-taka-black"
+                          ? "bg-taka-yellow text-taka-black hover:bg-[var(--color-card)]"
+                          : "bg-[var(--color-card)]/10 text-[var(--color-background)] hover:bg-[var(--color-card)] hover:text-taka-black"
                       }`}
                     >
                       {platformIcons[link.platform] || shortLabels[link.platform] || link.platform}
@@ -185,7 +185,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      <div className="bg-taka-cream">
+      <div className="bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
           <div className="grid lg:grid-cols-3 gap-12">
             {/* Colonne principale */}
@@ -225,13 +225,13 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       ].filter((l) => asString(album[l.key as keyof typeof album] as unknown));
 
                       return (
-                        <div key={idx} className="bg-white rounded-2xl p-4 border border-taka-gray-light shadow-sm hover:shadow-md transition-shadow">
+                        <div key={idx} className="bg-[var(--color-card)] rounded-2xl p-4 border border-[var(--color-border)] shadow-sm hover:shadow-md transition-shadow">
                           <div className="flex gap-4">
-                            <div className="w-28 h-28 rounded-xl bg-taka-gray-light overflow-hidden relative flex-shrink-0">
+                            <div className="w-28 h-28 rounded-xl bg-[var(--color-muted-bg)] overflow-hidden relative flex-shrink-0">
                               {cover ? (
                                 <Image src={cover} alt={titre} fill className="object-cover" sizes="112px" />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-taka-gray">
+                                <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)]">
                                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M9 18V5l12-2v13" />
                                     <circle cx="6" cy="18" r="3" />
@@ -243,7 +243,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                             <div className="flex-1 min-w-0">
                               <p className="text-xs text-taka-red font-semibold uppercase">{type}</p>
                               <h3 className="font-display text-lg font-bold text-taka-black truncate">{titre}</h3>
-                              {dateSortie ? <p className="text-sm text-taka-gray">{dateSortie}</p> : null}
+                              {dateSortie ? <p className="text-sm text-[var(--color-muted)]">{dateSortie}</p> : null}
                             </div>
                           </div>
                           {description ? <p className="text-sm text-taka-black/70 mt-3 line-clamp-3">{description}</p> : null}
@@ -299,7 +299,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       const image = getImageUrl(actu.image as { url: string } | null);
                       const lien = asString(actu.lien);
                       return (
-                        <article key={idx} className="bg-white rounded-2xl p-6 border border-taka-gray-light shadow-sm">
+                        <article key={idx} className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
                           <div className="flex flex-col md:flex-row gap-6">
                             {image ? (
                               <div className="w-full md:w-48 h-32 rounded-xl overflow-hidden relative flex-shrink-0">
@@ -330,7 +330,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
             <aside className="space-y-10">
               {/* Concerts */}
               {concerts.length > 0 ? (
-                <section className="bg-white rounded-2xl p-6 border border-taka-gray-light shadow-sm">
+                <section className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
                   <h2 className="font-display text-xl font-bold text-taka-black mb-4">Prochains concerts</h2>
                   <div className="space-y-4">
                     {concerts.map((concert, idx) => {
@@ -354,7 +354,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
 
               {/* Produits liés */}
               {produits.length > 0 ? (
-                <section className="bg-white rounded-2xl p-6 border border-taka-gray-light shadow-sm">
+                <section className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
                   <h2 className="font-display text-xl font-bold text-taka-black mb-4">Boutique &amp; billets</h2>
                   <div className="space-y-4">
                     {produits.map((produit) => {
@@ -364,11 +364,11 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       const symbol = devise === "FCFA" ? "FCFA" : "€";
                       return (
                         <Link key={produit.documentId} href={`/boutique/${produit.slug || produit.documentId}`} className="flex gap-4 group">
-                          <div className="w-20 h-20 rounded-xl bg-taka-gray-light overflow-hidden relative flex-shrink-0">
+                          <div className="w-20 h-20 rounded-xl bg-[var(--color-muted-bg)] overflow-hidden relative flex-shrink-0">
                             {image ? (
                               <Image src={image} alt={produit.nom} fill className="object-cover" sizes="80px" />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-taka-gray">
+                              <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)]">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                                   <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
                                   <line x1="3" y1="6" x2="21" y2="6" />
@@ -379,7 +379,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                           </div>
                           <div className="flex-1">
                             <p className="font-bold text-taka-black group-hover:text-taka-yellow transition-colors">{produit.nom}</p>
-                            <p className="text-sm text-taka-gray">{produit.prix === 0 ? "Gratuit" : `${prix.toFixed(2)} ${symbol}`}</p>
+                            <p className="text-sm text-[var(--color-muted)]">{produit.prix === 0 ? "Gratuit" : `${prix.toFixed(2)} ${symbol}`}</p>
                           </div>
                         </Link>
                       );
@@ -393,9 +393,9 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               ) : null}
 
               {/* CTA Label */}
-              <section className="bg-taka-black rounded-2xl p-6 text-white">
+              <section className="surface-dark bg-[var(--color-foreground)] rounded-2xl p-6 text-[var(--color-background)]">
                 <h2 className="font-display text-xl font-bold mb-2">Découvrir le label</h2>
-                <p className="text-taka-gray text-sm mb-4">Explorez tous les artistes, albums et projets du label Taka Inside.</p>
+                <p className="text-[var(--color-muted)] text-sm mb-4">Explorez tous les artistes, albums et projets du label Taka Inside.</p>
                 <Link href="/label-musical" className="btn btn-primary text-sm">
                   Tous les artistes
                 </Link>
@@ -405,7 +405,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
 
           {!hasContent ? (
             <div className="mt-16 text-center">
-              <p className="text-taka-gray">Plus de contenu à venir prochainement pour {nom}.</p>
+              <p className="text-[var(--color-muted)]">Plus de contenu à venir prochainement pour {nom}.</p>
               <Link href="/label-musical" className="btn btn-primary mt-4">
                 Découvrir les autres artistes
               </Link>

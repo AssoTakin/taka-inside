@@ -45,7 +45,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
   const req = (name: string) => (isRequired(name) ? " *" : "");
 
   const inputClass =
-    "w-full px-4 py-3 rounded-lg border border-taka-gray-light bg-taka-light text-taka-black placeholder-taka-gray focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
+    "w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-taka-light text-taka-black placeholder-taka-gray focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
 
   const [form, setForm] = useState({
     lastName: "",
@@ -147,17 +147,17 @@ export default function BenevolePageClient({ content }: { content: Record<string
 
   return (
     <>
-      <section className="bg-taka-green text-white py-16 md:py-24">
+      <section className="bg-taka-green text-[var(--color-background)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h1 className="text-3xl md:text-5xl font-bold mb-4">{title}</h1>
-          <p className="text-lg md:text-xl text-white/90 max-w-2xl">{subtitle}</p>
+          <p className="text-lg md:text-xl text-[var(--color-background)]/90 max-w-2xl">{subtitle}</p>
         </div>
       </section>
 
       <section className="py-12 md:py-20 bg-taka-light">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           {body && (
-            <div className="prose prose-lg text-taka-gray mb-8">
+            <div className="prose prose-lg text-[var(--color-muted)] mb-8">
               {body.split("\n").map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
@@ -182,7 +182,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 md:p-8 border border-taka-gray-light space-y-6">
+          <form onSubmit={handleSubmit} className="bg-[var(--color-card)] rounded-2xl p-6 md:p-8 border border-[var(--color-border)] space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="lastName" className="block text-sm font-semibold mb-1">{labels.lastName || "Nom"}{req("lastName")}</label>
@@ -221,8 +221,8 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     onClick={() => toggleArray("skills", skill)}
                     className={`px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.skills.includes(skill)
-                        ? "bg-taka-green text-white border-taka-green"
-                        : "border-taka-gray-light hover:border-taka-green hover:text-taka-green"
+                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
                     {skill}
@@ -249,8 +249,8 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     onClick={() => toggleArray("availabilities", a)}
                     className={`px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.availabilities.includes(a)
-                        ? "bg-taka-green text-white border-taka-green"
-                        : "border-taka-gray-light hover:border-taka-green hover:text-taka-green"
+                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
                     {a}

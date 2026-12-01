@@ -48,7 +48,7 @@ export default async function AssociationPage() {
 
   return (
     <SiteLayout>
-      <section className="bg-taka-black text-white py-16 md:py-24">
+      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-green/15 text-taka-green text-sm font-medium mb-4">
@@ -62,7 +62,7 @@ export default async function AssociationPage() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
@@ -72,13 +72,13 @@ export default async function AssociationPage() {
                 <span className="text-taka-yellow"> l&apos;Humain</span>
               </h2>
               {paragraphs.map((text: string, idx: number) => (
-                <p key={idx} className="text-taka-gray text-lg leading-relaxed mb-6">{text}</p>
+                <p key={idx} className="text-[var(--color-muted)] text-lg leading-relaxed mb-6">{text}</p>
               ))}
               <div className="grid grid-cols-2 gap-6 mb-8">
                 {stats.map((stat: any) => (
-                  <div key={stat.label} className="bg-white rounded-xl p-4 border border-taka-gray-light">
+                  <div key={stat.label} className="bg-[var(--color-card)] rounded-xl p-4 border border-[var(--color-border)]">
                     <p className={`font-display text-3xl font-bold ${stat.color}`}>{stat.number}</p>
-                    <p className="text-taka-gray text-sm">{stat.label}</p>
+                    <p className="text-[var(--color-muted)] text-sm">{stat.label}</p>
                   </div>
                 ))}
               </div>
@@ -88,7 +88,7 @@ export default async function AssociationPage() {
               </Link>
             </div>
             <div className="relative">
-              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-taka-gray-light flex items-center justify-center relative">
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-[var(--color-muted-bg)] flex items-center justify-center relative">
                 <Image
                   src={imageUrl || "/images/logo-taka-inside.jpg"}
                   alt="Taka Inside - Logo de l'association"
@@ -105,7 +105,7 @@ export default async function AssociationPage() {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-taka-gray-light">
+      <section className="py-16 md:py-24 bg-[var(--color-muted-bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-2xl md:text-3xl font-bold mb-12 text-center">Nos valeurs</h2>
           <div className="grid md:grid-cols-3 gap-8">
@@ -114,12 +114,12 @@ export default async function AssociationPage() {
               { title: "Inclusion", color: "text-taka-green", bg: "bg-taka-green/15", desc: "Tous les talents sont les bienvenus, quels que soient leur parcours ou leur origine." },
               { title: "Impact", color: "text-taka-red", bg: "bg-taka-red/15", desc: "Chaque projet doit avoir un impact mesurable sur la communauté et la culture." },
             ].map((valeur) => (
-              <div key={valeur.title} className="bg-white rounded-2xl p-6 border border-taka-gray-light">
+              <div key={valeur.title} className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)]">
                 <div className={`w-12 h-12 rounded-xl ${valeur.bg} flex items-center justify-center mb-4`}>
                   <span className={`${valeur.color} font-display font-bold text-xl`}>{valeur.title[0]}</span>
                 </div>
                 <h3 className="font-display text-xl font-bold mb-2">{valeur.title}</h3>
-                <p className="text-taka-gray text-sm">{valeur.desc}</p>
+                <p className="text-[var(--color-muted)] text-sm">{valeur.desc}</p>
               </div>
             ))}
           </div>
@@ -129,14 +129,14 @@ export default async function AssociationPage() {
       <section className="py-16 md:py-24 bg-taka-yellow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-taka-black text-white rounded-2xl p-8 md:p-12">
+            <div className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] rounded-2xl p-8 md:p-12">
               <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Soutenez-nous</h3>
-              <p className="text-taka-gray mb-6">Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.</p>
+              <p className="text-[var(--color-muted)] mb-6">Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.</p>
               <Link href="/faire-un-don" className="btn btn-primary w-full text-center justify-center">Je fais un don</Link>
             </div>
-            <div className="bg-white rounded-2xl p-8 md:p-12 border-2 border-taka-black">
+            <div className="bg-[var(--color-card)] rounded-2xl p-8 md:p-12 border-2 border-taka-black">
               <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Rejoignez-nous</h3>
-              <p className="text-taka-gray mb-6">Rejoignez notre communauté de passionnés et contribuez activement à la promotion de la culture béninoise.</p>
+              <p className="text-[var(--color-muted)] mb-6">Rejoignez notre communauté de passionnés et contribuez activement à la promotion de la culture béninoise.</p>
               <Link href="/devenir-benevole" className="btn btn-secondary w-full text-center justify-center">Devenir bénévole</Link>
             </div>
           </div>

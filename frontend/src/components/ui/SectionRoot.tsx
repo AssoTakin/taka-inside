@@ -17,12 +17,12 @@ export interface SectionRootProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 const variantClasses: Record<SectionVariant, string> = {
-  cream: "bg-taka-cream text-taka-black",
-  black: "bg-taka-black text-white",
+  cream: "bg-[var(--color-background)] text-[var(--color-foreground)]",
+  black: "surface-dark bg-[var(--color-foreground)] text-[var(--color-background)]",
   yellow: "bg-taka-yellow text-taka-black",
-  red: "bg-taka-red text-white",
-  green: "bg-taka-green text-taka-black",
-  white: "bg-white text-taka-black",
+  red: "bg-taka-red text-[var(--color-background)]",
+  green: "bg-taka-green text-[var(--color-background)]",
+  white: "bg-[var(--color-card)] text-[var(--color-card-foreground)]",
 };
 
 const spacingClasses: Record<SectionSpacing, string> = {

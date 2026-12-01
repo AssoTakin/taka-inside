@@ -37,11 +37,11 @@ function statutLabel(s: string) {
 
 function statutColor(s: string) {
   switch (s) {
-    case "en_cours": return "bg-taka-green";
+    case "en_cours": return "bg-taka-green text-white";
     case "a_venir": return "bg-taka-yellow text-taka-black";
-    case "urgent": return "bg-taka-red";
-    case "termine": return "bg-taka-gray text-white";
-    default: return "bg-taka-gray";
+    case "urgent": return "bg-taka-red text-white";
+    case "termine": return "bg-taka-gray text-taka-black";
+    default: return "bg-taka-gray text-taka-black";
   }
 }
 
@@ -54,7 +54,7 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
 
   return (
     <>
-      <section className="bg-taka-black text-white py-16 md:py-24">
+      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-4">
@@ -64,7 +64,7 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
               Projets culturels, musicaux et sociaux
             </div>
             <h1 className="font-display text-3xl md:text-5xl font-bold">Nos <span className="text-taka-yellow">Projets</span></h1>
-            <p className="text-taka-gray mt-4 max-w-xl">Découvrez les initiatives que nous portons pour promouvoir la culture béninoise et soutenir la communauté.</p>
+            <p className="text-[var(--color-muted)] mt-4 max-w-xl">Découvrez les initiatives que nous portons pour promouvoir la culture béninoise et soutenir la communauté.</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -85,12 +85,12 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {filtered.length === 0 && (
             <div className="text-center py-20">
-              <h2 className="font-display text-2xl font-bold mb-4">Aucun projet dans cette catégorie</h2>
-              <p className="text-taka-gray">Revenez bientôt pour découvrir nos nouvelles initiatives.</p>
+              <h2 className="font-display text-2xl font-bold mb-4 text-[var(--color-card-foreground)]">Aucun projet dans cette catégorie</h2>
+              <p className="text-[var(--color-muted)]">Revenez bientôt pour découvrir nos nouvelles initiatives.</p>
             </div>
           )}
 
@@ -111,27 +111,27 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
               const ctaBenevole = Boolean(projet.cta_benevole) && statut !== "termine";
 
               return (
-                <div key={slug} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-taka-gray-light group flex flex-col">
-                  <div className="aspect-[16/10] relative bg-taka-gray-light">
+                <div key={slug} className="bg-[var(--color-card)] text-[var(--color-card-foreground)] rounded-2xl overflow-hidden shadow-sm border border-[var(--color-border)] group flex flex-col">
+                  <div className="aspect-[16/10] relative bg-[var(--color-muted-bg)]">
                     <Link href={`/projets/${slug}`} className="block w-full h-full">
                       {coverUrl ? (
                         <Image src={coverUrl} alt={titre} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <span className="text-taka-gray text-sm">Image du projet</span>
+                          <span className="text-[var(--color-muted)] text-sm">Image du projet</span>
                         </div>
                       )}
                     </Link>
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
-                      {categorie ? <span className="text-taka-gray text-xs truncate text-right max-w-[50%]">{categorie}</span> : <span className="text-taka-gray text-xs">Projet</span>}
+                      <span className={`${statutColor(statut)} text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
+                      {categorie ? <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{categorie}</span> : <span className="text-[var(--color-muted)] text-xs">Projet</span>}
                     </div>
                     <Link href={`/projets/${slug}`}>
-                      <h3 className="font-display text-xl font-bold mb-2 hover:text-taka-yellow transition-colors">{titre}</h3>
+                      <h3 className="font-display text-xl font-bold mb-2 text-[var(--color-card-foreground)] hover:text-[var(--color-accent)] transition-colors">{titre}</h3>
                     </Link>
-                    <p className="text-taka-gray text-sm line-clamp-3 mb-4">{description}</p>
+                    <p className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{description}</p>
                     <div className="mt-auto flex flex-wrap gap-2">
                       <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
                         Voir le projet

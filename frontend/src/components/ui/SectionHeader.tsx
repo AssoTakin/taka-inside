@@ -36,15 +36,15 @@ const accentWordClasses: Record<HeaderAccent, string> = {
   yellow: "text-taka-yellow",
   red: "text-taka-red",
   green: "text-taka-green",
-  black: "text-taka-black",
-  white: "text-white",
+  black: "text-[var(--color-foreground)]",
+  white: "text-[var(--color-background)]",
 };
 
 const eyebrowClasses: Record<EyebrowVariant, string> = {
   default: "bg-taka-yellow/15 text-taka-yellow",
-  onDark: "bg-white/10 text-white",
-  onYellow: "bg-taka-black/10 text-taka-black",
-  onRed: "bg-white/15 text-white",
+  onDark: "bg-[var(--color-card)]/10 text-[var(--color-background)]",
+  onYellow: "bg-[var(--color-foreground)]/10 text-taka-black",
+  onRed: "bg-[var(--color-card)]/15 text-[var(--color-background)]",
 };
 
 const titleSizeClasses: Record<TitleSize, string> = {

@@ -100,7 +100,7 @@ function CartDrawer() {
   return (
     <>
       <div className="fixed inset-0 bg-black/50 z-40" onClick={() => setIsOpen(false)} />
-      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-white z-50 shadow-2xl flex flex-col">
+      <div className="fixed right-0 top-0 h-full w-full max-w-md bg-[var(--color-card)] z-50 shadow-2xl flex flex-col">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between">
           <h2 className="font-display text-lg font-bold">Panier ({itemCount})</h2>
           <button onClick={() => setIsOpen(false)} className="p-2 hover:bg-gray-100 rounded-lg transition-colors" aria-label="Fermer">

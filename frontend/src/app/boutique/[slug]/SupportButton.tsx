@@ -77,7 +77,7 @@ export default function SupportButton({ product }: SupportButtonProps) {
           {label}
         </button>
       ) : (
-        <div className="w-full md:w-[300px] bg-white rounded-xl border border-taka-yellow p-4 shadow-lg">
+        <div className="w-full md:w-[300px] bg-[var(--color-card)] rounded-xl border border-taka-yellow p-4 shadow-lg">
           <p className="font-bold text-black mb-2">{title}</p>
           <p className="text-sm text-gray-700 mb-3">{message}</p>
           <form onSubmit={handleSubmit} className="space-y-3">

@@ -39,8 +39,8 @@ export default async function DynamicPage({ params }: Props) {
           <h1 className="font-display text-2xl md:text-3xl font-bold mb-4">
             Page en cours de configuration
           </h1>
-          <p className="text-taka-gray mb-8">
-            Cette page sera bientôt disponible. Pour la configurer, connectez-vous à l'admin Strapi et créez une entrée dans "Page Contents" avec le slug <code className="bg-taka-cream px-2 py-1 rounded">{slug}</code>.
+          <p className="text-[var(--color-muted)] mb-8">
+            Cette page sera bientôt disponible. Pour la configurer, connectez-vous à l'admin Strapi et créez une entrée dans "Page Contents" avec le slug <code className="bg-[var(--color-background)] px-2 py-1 rounded">{slug}</code>.
           </p>
           <Link href="/" className="btn btn-ghost">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,14 +71,14 @@ export default async function DynamicPage({ params }: Props) {
         )}
 
         <div className="mb-8">
-          <Link href="/" className="text-sm text-taka-gray hover:text-taka-yellow transition-colors mb-4 inline-flex items-center gap-1">
+          <Link href="/" className="text-sm text-[var(--color-muted)] hover:text-taka-yellow transition-colors mb-4 inline-flex items-center gap-1">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
             Retour à l'accueil
           </Link>
           <h1 className="font-display text-3xl md:text-4xl font-bold">{title}</h1>
-          {subtitle && <p className="text-lg text-taka-gray mt-2">{subtitle}</p>}
+          {subtitle && <p className="text-lg text-[var(--color-muted)] mt-2">{subtitle}</p>}
         </div>
 
         {/* Content blocks */}
@@ -165,7 +165,7 @@ function StrapiBlocks({ content }: { content: unknown }) {
   }
 
   // Fallback: afficher en JSON
-  return <pre className="whitespace-pre-wrap text-sm bg-taka-cream p-4 rounded-lg border overflow-auto">{JSON.stringify(content, null, 2)}</pre>;
+  return <pre className="whitespace-pre-wrap text-sm bg-[var(--color-background)] p-4 rounded-lg border overflow-auto">{JSON.stringify(content, null, 2)}</pre>;
 }
 
 function renderText(children: Record<string, unknown>[] | undefined): string {

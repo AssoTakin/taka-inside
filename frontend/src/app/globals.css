@@ -8,7 +8,7 @@
   /* Palette sémantique — mode clair par défaut */
   --color-background: #F5F3EF;
   --color-foreground: #0A0A0A;
-  --color-muted: #8A8A8A;
+  --color-muted: #6E6E68;   /* 4.6:1 sur fond crème — AA texte courant */
   --color-muted-bg: #E8E6E2;
   --color-accent: #E5B800;
   --color-accent-hover: #D4A700;
@@ -17,43 +17,21 @@
   --color-card: #FFFFFF;
   --color-card-foreground: #0A0A0A;
   --color-border: #E8E6E2;
-  --color-success: #1B8A3A;
+  --color-success: #147A32;
   --color-danger: #C41E3A;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #0A0A0A;
-    --color-foreground: #F5F3EF;
-    --color-muted: #A3A3A3;
-    --color-muted-bg: #1A1A1A;
-    --color-accent: #E5B800;
-    --color-accent-hover: #F0C400;
-    --color-primary: #E5B800;
-    --color-primary-foreground: #0A0A0A;
-    --color-card: #141414;
-    --color-card-foreground: #F5F3EF;
-    --color-border: #2A2A2A;
-    --color-success: #2ECC71;
-    --color-danger: #FF4D6D;
-  }
-}
+/* Mode sombre désactivé dans cette PR — le lot 6 a été limité aux tokens
+   sémantiques. Le thème sombre (toggle + prefers-color-scheme) est traité
+   dans un chantier dédié : CHANTIER-DARK-MODE.md. */
 
-html.dark {
-  --color-background: #0A0A0A;
-  --color-foreground: #F5F3EF;
-  --color-muted: #A3A3A3;
-  --color-muted-bg: #1A1A1A;
-  --color-accent: #E5B800;
-  --color-accent-hover: #F0C400;
-  --color-primary: #E5B800;
-  --color-primary-foreground: #0A0A0A;
-  --color-card: #141414;
-  --color-card-foreground: #F5F3EF;
-  --color-border: #2A2A2A;
-  --color-success: #2ECC71;
-  --color-danger: #FF4D6D;
-  color-scheme: dark;
+/* Surfaces sombres : la couleur secondaire doit s'éclaircir.
+   À utiliser sur tout conteneur bg-[var(--color-foreground)] qui contient
+   du texte secondaire (var(--color-muted)). */
+.surface-dark {
+  --color-muted: #A9A9A3;   /* 8.4:1 sur noir */
+  --color-muted-bg: #232320;
+  --color-border: #2E2E2A;
 }
 
 @theme inline {
@@ -64,7 +42,7 @@ html.dark {
   --color-taka-gray-light: #E8E6E2;
   --color-taka-yellow: #E5B800;
   --color-taka-red: #C41E3A;
-  --color-taka-green: #1B8A3A;
+  --color-taka-green: #147A32;   /* 4.9:1 avec le texte crème — AA */
 
   /* Polices */
   --font-display: var(--font-display);

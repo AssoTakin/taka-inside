@@ -52,7 +52,7 @@ export default async function Footer() {
   }
 
   return (
-    <footer className="bg-taka-black text-white">
+    <footer className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)]">
       <div className="rasta-line h-1"></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
@@ -75,7 +75,7 @@ export default async function Footer() {
               )}
               <span className="font-display font-bold text-xl">{siteName}</span>
             </div>
-            <p className="text-taka-gray text-sm">{tagline}</p>
+            <p className="text-[var(--color-muted)] text-sm">{tagline}</p>
             {socialLinks.length > 0 && (
               <div className="flex gap-3 mt-4">
                 {socialLinks.map((s) => (
@@ -84,7 +84,7 @@ export default async function Footer() {
                     href={(s.url as string) || '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-taka-gray hover:bg-taka-yellow hover:text-taka-black transition-colors"
+                    className="w-9 h-9 rounded-xl bg-[var(--color-card)]/10 flex items-center justify-center text-[var(--color-muted)] hover:bg-taka-yellow hover:text-taka-black transition-colors"
                     aria-label={s.label as string}
                   >
                     <SocialIcon platform={s.platform as string} />
@@ -97,7 +97,7 @@ export default async function Footer() {
           {/* Navigation */}
           <div>
             <h4 className="font-display font-semibold mb-4 text-sm">Navigation</h4>
-            <ul className="space-y-2 text-sm text-taka-gray">
+            <ul className="space-y-2 text-sm text-[var(--color-muted)]">
               {navItems.filter(item => !item.isExternal).map((link) => (
                 <li key={(link.id as string) || (link.link as string)}>
                   <Link href={(link.link as string) || '/'} className="hover:text-taka-yellow transition-colors">
@@ -111,7 +111,7 @@ export default async function Footer() {
           {/* Légal */}
           <div>
             <h4 className="font-display font-semibold mb-4 text-sm">Informations</h4>
-            <ul className="space-y-2 text-sm text-taka-gray">
+            <ul className="space-y-2 text-sm text-[var(--color-muted)]">
               <li><Link href="/mentions-legales" className="hover:text-taka-yellow transition-colors">Mentions Légales</Link></li>
               <li><Link href="/politique-confidentialite" className="hover:text-taka-yellow transition-colors">Politique de Confidentialité</Link></li>
               <li><Link href="/conditions-generales-vente" className="hover:text-taka-yellow transition-colors">CGV</Link></li>
@@ -121,7 +121,7 @@ export default async function Footer() {
           {/* Contact */}
           <div>
             <h4 className="font-display font-semibold mb-4 text-sm">Contact</h4>
-            <ul className="space-y-3 text-sm text-taka-gray">
+            <ul className="space-y-3 text-sm text-[var(--color-muted)]">
               <li className="flex items-center gap-2">
                 <svg className="w-4 h-4 text-taka-yellow shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -142,8 +142,8 @@ export default async function Footer() {
 
         {/* Copyright */}
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-taka-gray">© {new Date().getFullYear()} {copyright}</p>
-          <div className="flex gap-4 text-sm text-taka-gray">
+          <p className="text-sm text-[var(--color-muted)]">© {new Date().getFullYear()} {copyright}</p>
+          <div className="flex gap-4 text-sm text-[var(--color-muted)]">
             <Link href="/" className="hover:text-taka-yellow transition-colors">{siteName}</Link>
           </div>
         </div>

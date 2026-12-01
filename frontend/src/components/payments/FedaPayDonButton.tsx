@@ -66,7 +66,7 @@ export default function FedaPayDonButton({ amountEUR, onSuccess, description }: 
 
   return (
     <div className="text-center py-6">
-      <p className="text-taka-gray text-sm mb-4">
+      <p className="text-[var(--color-muted)] text-sm mb-4">
         Paiement sécurisé via Mobile Money (MTN, Moov, Celtiis)
       </p>
 

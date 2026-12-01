@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { fetchSiteConfig, fetchMenuItems, extractData, extractImage } from '@/lib/api';
 import { CartButton, MobileMenu } from './HeaderClient';
-import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 export default async function Header() {
   const configRaw = await fetchSiteConfig();
@@ -22,7 +21,7 @@ export default async function Header() {
   const mobileCta = cta ? { label: String(cta.label || 'Faire un Don'), link: String(cta.link || '/faire-un-don') } : undefined;
 
   return (
-    <header className="sticky top-0 z-50 bg-taka-black text-white">
+    <header className="surface-dark sticky top-0 z-50 bg-[var(--color-foreground)] text-[var(--color-background)]">
       <div className="rasta-line h-1"></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
@@ -53,7 +52,7 @@ export default async function Header() {
                 href={(item.link as string) || '/'}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                className="text-sm font-medium text-taka-gray hover:text-white transition-colors"
+                className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-background)] transition-colors"
               >
                 {(item.label as string) || 'Lien'}
               </Link>
@@ -64,14 +63,10 @@ export default async function Header() {
 
             {/* Cart — client island */}
             <CartButton />
-
-            {/* Theme toggle — client island */}
-            <ThemeToggle className="text-white hover:bg-white/10" />
           </nav>
 
           {/* Mobile controls */}
           <div className="flex items-center gap-2 lg:hidden">
-            <ThemeToggle className="text-white hover:bg-white/10" />
             <CartButton />
             <MobileMenu menuItems={menuItems} siteName={siteName} cta={mobileCta} />
           </div>
