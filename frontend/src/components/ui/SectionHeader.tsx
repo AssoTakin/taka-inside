@@ -1,51 +1,140 @@
-import { ReactNode } from "react";
+"use client";
 
-interface SectionRootProps {
-  children: ReactNode;
+import { cn } from "@/lib/utils";
+
+type HeaderAlign = "left" | "center" | "right";
+type HeaderAccent = "yellow" | "red" | "green" | "black" | "white";
+type EyebrowVariant = "default" | "onDark" | "onYellow" | "onRed";
+type TitleSize = "sm" | "md" | "lg" | "xl";
+type DescriptionSize = "sm" | "md" | "lg";
+type DescriptionMuted = "default" | "strong" | "subtle";
+
+export interface SectionHeaderProps {
   className?: string;
-  id?: string;
-  border?: "yellow" | "green" | "red" | "black" | null;
+  align?: HeaderAlign;
+  accent?: HeaderAccent;
+  eyebrow?: string;
+  eyebrowVariant?: EyebrowVariant;
+  title: React.ReactNode;
+  accentWord?: string;
+  description?: string;
+  cta?: React.ReactNode;
+  titleSize?: TitleSize;
+  descriptionSize?: DescriptionSize;
+  descriptionMuted?: DescriptionMuted;
+  "aria-label"?: string;
+  role?: string;
 }
 
-export function SectionRoot({ children, className = "", id, border }: SectionRootProps) {
-  const borderClass = border ? `section-root section-border-${border}` : "";
-  return (
-    <section id={id} className={`${borderClass} ${className}`.trim()}>
-      {children}
-    </section>
-  );
-}
+const alignClasses: Record<HeaderAlign, string> = {
+  left: "items-start text-left",
+  center: "items-center text-center",
+  right: "items-end text-right",
+};
 
-interface SectionHeaderProps {
-  number?: string;
-  kicker?: string;
-  title: string;
-  color?: "yellow" | "green" | "red" | "black";
-  action?: ReactNode;
-}
+const accentWordClasses: Record<HeaderAccent, string> = {
+  yellow: "text-taka-yellow",
+  red: "text-taka-red",
+  green: "text-taka-green",
+  black: "text-taka-black",
+  white: "text-white",
+};
 
-export function SectionHeader({ number, kicker, title, color = "black", action }: SectionHeaderProps) {
-  const colorMap = {
-    yellow: "text-taka-yellow",
-    green: "text-taka-green",
-    red: "text-taka-red",
-    black: "text-taka-black",
+const eyebrowClasses: Record<EyebrowVariant, string> = {
+  default: "bg-taka-yellow/15 text-taka-yellow",
+  onDark: "bg-white/10 text-white",
+  onYellow: "bg-taka-black/10 text-taka-black",
+  onRed: "bg-white/15 text-white",
+};
+
+const titleSizeClasses: Record<TitleSize, string> = {
+  sm: "text-2xl md:text-3xl",
+  md: "text-3xl md:text-4xl",
+  lg: "text-4xl md:text-5xl lg:text-6xl",
+  xl: "text-5xl md:text-6xl lg:text-7xl",
+};
+
+const descriptionSizeClasses: Record<DescriptionSize, string> = {
+  sm: "text-base",
+  md: "text-lg md:text-xl",
+  lg: "text-xl md:text-2xl",
+};
+
+const descriptionMutedClasses: Record<DescriptionMuted, string> = {
+  default: "opacity-80",
+  strong: "opacity-100",
+  subtle: "opacity-60",
+};
+
+export function SectionHeader({
+  className,
+  align = "left",
+  accent = "yellow",
+  eyebrow,
+  eyebrowVariant = "default",
+  title,
+  accentWord,
+  description,
+  cta,
+  titleSize = "md",
+  descriptionSize = "md",
+  descriptionMuted = "default",
+  "aria-label": ariaLabel,
+  role,
+}: SectionHeaderProps) {
+  const renderTitle = () => {
+    if (!accentWord || typeof title !== "string") return title;
+    const index = title.toLowerCase().indexOf(accentWord.toLowerCase());
+    if (index === -1) return title;
+    const before = title.slice(0, index);
+    const word = title.slice(index, index + accentWord.length);
+    const after = title.slice(index + accentWord.length);
+    return (
+      <>
+        {before}
+        <span className={accentWordClasses[accent]}>{word}</span>
+        {after}
+      </>
+    );
   };
 
   return (
-    <div className="section-header flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-      <div>
-        {number && (
-          <span className={`section-kicker ${colorMap[color]}`} aria-hidden="true">
-            {number}
+    <div
+      aria-label={ariaLabel}
+      role={role}
+      className={cn(
+        "flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 md:mb-12",
+        alignClasses[align],
+        className
+      )}
+    >
+      <div className={cn(align === "center" && "flex flex-col items-center")}>
+        {eyebrow && (
+          <span
+            className={cn(
+              "inline-flex items-center gap-2 px-3 py-1 rounded-lg text-xs sm:text-sm font-semibold tracking-wide uppercase mb-3",
+              eyebrowClasses[eyebrowVariant]
+            )}
+          >
+            {eyebrow}
           </span>
         )}
-        {kicker && !number && (
-          <span className={`section-kicker ${colorMap[color]}`}>{kicker}</span>
+        <h2 className={cn("font-display font-bold leading-[1.05] tracking-tight", titleSizeClasses[titleSize])}>
+          {renderTitle()}
+        </h2>
+        {description && (
+          <p
+            className={cn(
+              "max-w-2xl leading-relaxed mt-3",
+              descriptionSizeClasses[descriptionSize],
+              descriptionMutedClasses[descriptionMuted]
+            )}
+          >
+            {description}
+          </p>
         )}
-        <h2 className="section-title">{title}</h2>
       </div>
-      {action && <div className="flex-shrink-0">{action}</div>}
+      {cta && <div className="flex-shrink-0">{cta}</div>}
     </div>
   );
 }

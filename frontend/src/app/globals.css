@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+:root {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+}
+
 @theme inline {
   /* Couleurs fonctionnelles */
   --color-taka-black: #0A0A0A;
@@ -13,37 +19,55 @@
   /* Polices */
   --font-display: var(--font-display);
   --font-body: var(--font-body);
+
+  /* Rayons */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 }
 
-/* ---------- Échelle typographique ---------- */
-.text-display-xl {
-  font-size: 4.5rem; /* 72px */
+
+/* ---------- Échelle typographique design system ---------- */
+.text-display-hero {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   line-height: 1.05;
   font-weight: 700;
 }
 
-.text-display-lg {
-  font-size: 3rem; /* 48px */
+.text-display-xl {
+  font-size: clamp(2rem, 5vw, 3.75rem); /* 60px max */
   line-height: 1.1;
   font-weight: 700;
 }
 
-.text-display-md {
-  font-size: 2.25rem; /* 36px */
+.text-display-lg {
+  font-size: clamp(1.75rem, 4vw, 3rem); /* 48px max */
   line-height: 1.15;
   font-weight: 700;
 }
 
-.text-heading {
-  font-size: 1.875rem; /* 30px */
+.text-display-md {
+  font-size: clamp(1.5rem, 3vw, 2.25rem); /* 36px max */
   line-height: 1.2;
   font-weight: 700;
 }
 
+.text-heading {
+  font-size: clamp(1.25rem, 2.5vw, 1.875rem); /* 30px max */
+  line-height: 1.25;
+  font-weight: 700;
+}
+
 .text-subheading {
-  font-size: 1.25rem; /* 20px */
-  line-height: 1.3;
+  font-size: clamp(1.125rem, 2vw, 1.25rem); /* 20px max */
+  line-height: 1.35;
   font-weight: 600;
+}
+
+.text-body-xl {
+  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  font-weight: 400;
 }
 
 .text-body-lg {
@@ -64,6 +88,21 @@
   font-weight: 500;
 }
 
+/* ---------- Espacement vertical de section ---------- */
+.section-spacing-sm { padding-top: 3rem; padding-bottom: 3rem; }
+.section-spacing-md { padding-top: 4rem; padding-bottom: 4rem; }
+.section-spacing-lg { padding-top: 6rem; padding-bottom: 6rem; }
+@media (min-width: 768px) {
+  .section-spacing-sm { padding-top: 4rem; padding-bottom: 4rem; }
+  .section-spacing-md { padding-top: 6rem; padding-bottom: 6rem; }
+  .section-spacing-lg { padding-top: 8rem; padding-bottom: 8rem; }
+}
+
+/* ---------- Tailles tactiles minimum ---------- */
+.touch-min {
+  min-height: 44px;
+  min-width: 44px;
+}
 /* Tailles tactiles minimum */
 .touch-min {
   min-height: 44px;

@@ -1,5 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { RastaLine } from "@/components/ui/RastaLine";
 import { ReactNode } from "react";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchHomepage, fetchHomepageLight, fetchSiteConfig, fetchStrapiList, getImageUrl, extractData, fetchGlobalCta } from "@/lib/api";
@@ -389,16 +392,19 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
   const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-taka-black'];
 
   return (
-    <SectionWrapper className="py-16 md:py-24 bg-taka-cream">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">
-              {titleStart} <span className="text-taka-red">{lastWord}</span>
-            </h2>
-            <div className="text-taka-gray text-lg leading-relaxed mb-6">
-              <RichTextToPlain text={description} />
-            </div>
+    <SectionRoot variant="cream" spacing="md">
+      <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <SectionHeader
+            title={`${titleStart} ${lastWord}`}
+            accentWord={lastWord}
+            accent="red"
+            align="left"
+            titleSize="lg"
+          />
+          <div className="text-taka-gray text-lg leading-relaxed mb-6">
+            <RichTextToPlain text={description} />
+          </div>
 
             {stats && stats.length > 0 && (
               <div className="grid grid-cols-2 gap-4 mb-8">
@@ -439,8 +445,7 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
             <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-2xl -z-10"></div>
           </div>
         </div>
-      </div>
-    </SectionWrapper>
+    </SectionRoot>
   );
 }
 
@@ -457,16 +462,17 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
   const featured = projets.slice(0, numberToDisplay);
 
   return (
-    <SectionWrapper className="py-16 md:py-24 bg-taka-gray-light">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-12">
-          <div className="w-full sm:w-auto">
-            <h2 className="font-display text-3xl md:text-4xl font-bold">{titleStart} <span className="text-taka-yellow">{lastWord}</span></h2>
-          </div>
-          {cta && <div className="sm:ml-auto shrink-0"><CtaButton cta={cta} /></div>}
-        </div>
+    <SectionRoot variant="cream" spacing="md">
+      <SectionHeader
+        title={`${titleStart} ${lastWord}`}
+        accentWord={lastWord}
+        accent="yellow"
+        align="left"
+        titleSize="lg"
+        cta={cta ? <CtaButton cta={cta} /> : undefined}
+      />
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {featured.map((projet) => {
             const slug = String(projet.slug || '');
             const statut = String(projet.statut || '');
@@ -521,8 +527,7 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
             );
           })}
         </div>
-      </div>
-    </SectionWrapper>
+    </SectionRoot>
   );
 }
 
