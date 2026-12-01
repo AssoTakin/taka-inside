@@ -79,7 +79,7 @@ export default function FedaPayDonButton({ amountEUR, onSuccess, description }: 
       <button
         onClick={handlePay}
         disabled={loading}
-        className="inline-flex items-center gap-2 bg-taka-yellow text-taka-black px-8 py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all disabled:opacity-60"
+        className="btn btn-primary disabled:opacity-60"
       >
         {loading ? (
           <>

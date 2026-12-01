@@ -61,7 +61,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
                   Passée le {attrs.createdAt ? new Date(attrs.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Date inconnue'}
                 </p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-sm font-medium ${status.color}`}>{status.label}</span>
+              <span className={`px-3 py-1 rounded-lg text-sm font-medium ${status.color}`}>{status.label}</span>
             </div>
 
             <div className="p-4 rounded-xl bg-taka-cream mb-8">
@@ -71,21 +71,35 @@ export default async function OrderPage({ params }: OrderPageProps) {
             {/* Timeline */}
             <div className="space-y-4 mb-8">
               {[
-                { id: 'en_attente', label: 'Commande reçue', icon: '📥' },
-                { id: 'paye', label: 'Paiement confirmé', icon: '✅' },
-                { id: 'expedie', label: 'Expédition', icon: '🚚' },
-                { id: 'livre', label: 'Livraison', icon: '📦' },
+              { id: 'en_attente', label: 'Commande reçue', icon: 'inbox' },
+              { id: 'paye', label: 'Paiement confirmé', icon: 'check' },
+              { id: 'expedie', label: 'Expédition', icon: 'truck' },
+              { id: 'livre', label: 'Livraison', icon: 'package' },
               ].map((step, index) => {
-                const isActive = attrs.statut === step.id;
-                const isPast = ['en_attente', 'paye', 'expedie', 'livre'].indexOf(attrs.statut) >= index;
-                return (
-                  <div key={step.id} className={`flex items-center gap-4 ${isPast ? '' : 'opacity-40'}`}>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm ${isActive ? 'bg-taka-black text-white' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-taka-gray-light'}`}>
-                      {isPast && !isActive ? '✓' : step.icon}
-                    </div>
-                    <span className={`text-sm font-medium ${isActive ? 'font-bold' : ''}`}>{step.label}</span>
+              const isActive = attrs.statut === step.id;
+              const isPast = ['en_attente', 'paye', 'expedie', 'livre'].indexOf(attrs.statut) >= index;
+              const iconSvg = {
+                inbox: 'M20 13V5a2 2 0 00-2-2H6a2 2 0 00-2 2v8l4 4h8l4-4z M12 13V7',
+                check: 'M5 13l4 4L19 7',
+                truck: 'M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z M13 16V3a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1',
+                package: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+              }[step.icon];
+              return (
+                <div key={step.id} className={`flex items-center gap-4 ${isPast ? '' : 'opacity-40'}`}>
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isActive ? 'bg-taka-black text-white' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-taka-gray-light'}`}>
+                    {isPast && !isActive ? (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
+                      </svg>
+                    ) : (
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={iconSvg} />
+                      </svg>
+                    )}
                   </div>
-                );
+                  <span className={`text-sm font-medium ${isActive ? 'font-bold' : ''}`}>{step.label}</span>
+                </div>
+              );
               })}
             </div>
 
@@ -114,12 +128,12 @@ export default async function OrderPage({ params }: OrderPageProps) {
 
             {attrs.token_telechargement && attrs.statut === 'paye' && (
               <div className="mt-8 p-4 bg-taka-green/10 rounded-xl border border-taka-green/30">
-                <p className="text-sm font-medium mb-2">🎵 Votre contenu digital est prêt</p>
+                <p className="text-sm font-medium mb-2">Votre contenu digital est prêt</p>
                 <a
                   href={`/telecharger/${attrs.token_telechargement}`}
-                  className="inline-block bg-taka-green text-white px-6 py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all"
+                  className="btn btn-primary"
                 >
-                  Télécharger maintenant →
+                  Télécharger maintenant
                 </a>
                 <p className="text-xs text-taka-gray mt-2">Lien valable 7 jours, 3 téléchargements max.</p>
               </div>

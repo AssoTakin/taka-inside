@@ -47,7 +47,7 @@ function DonForm({ amount, frequency }: { amount: number; frequency: 'one-time' 
       )}
       <button
         disabled={!stripe || isLoading}
-        className="w-full bg-taka-green text-white py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all disabled:opacity-50"
+        className="btn btn-primary w-full justify-center disabled:opacity-50 disabled:translate-y-0"
       >
         {isLoading ? 'Traitement...' : `Donner ${formatPrice(amount)} ${frequency === 'monthly' ? '/mois' : ''}`}
       </button>

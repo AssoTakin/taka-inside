@@ -51,7 +51,7 @@ export default async function AssociationPage() {
       <section className="bg-taka-black text-white py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-green/15 text-taka-green text-sm font-medium mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-green/15 text-taka-green text-sm font-medium mb-4">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
               </svg>
@@ -82,9 +82,9 @@ export default async function AssociationPage() {
                   </div>
                 ))}
               </div>
-              <Link href="/projets" className="inline-flex items-center gap-2 text-taka-black font-semibold hover:gap-4 hover:text-taka-yellow transition-all">
+              <Link href="/projets" className="btn btn-ghost group">
                 Découvrir nos projets
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                <svg className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
               </Link>
             </div>
             <div className="relative">
@@ -99,7 +99,7 @@ export default async function AssociationPage() {
                 />
               </div>
               <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-taka-yellow rounded-2xl -z-10"></div>
-              <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-full -z-10"></div>
+              <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-2xl -z-10"></div>
             </div>
           </div>
         </div>
@@ -132,12 +132,12 @@ export default async function AssociationPage() {
             <div className="bg-taka-black text-white rounded-2xl p-8 md:p-12">
               <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Soutenez-nous</h3>
               <p className="text-taka-gray mb-6">Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.</p>
-              <Link href="/faire-un-don" className="bg-taka-green text-white px-8 py-4 rounded-xl font-semibold text-center block hover:bg-opacity-90 transition-all">Je fais un don</Link>
+              <Link href="/faire-un-don" className="btn btn-primary w-full text-center justify-center">Je fais un don</Link>
             </div>
             <div className="bg-white rounded-2xl p-8 md:p-12 border-2 border-taka-black">
               <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Rejoignez-nous</h3>
               <p className="text-taka-gray mb-6">Rejoignez notre communauté de passionnés et contribuez activement à la promotion de la culture béninoise.</p>
-              <Link href="/devenir-benevole" className="bg-taka-yellow text-taka-black px-8 py-4 rounded-xl font-semibold text-center block border-2 border-taka-black hover:bg-opacity-90 transition-all">Devenir bénévole</Link>
+              <Link href="/devenir-benevole" className="btn btn-secondary w-full text-center justify-center">Devenir bénévole</Link>
             </div>
           </div>
         </div>

@@ -93,7 +93,7 @@ export default async function ContactPage() {
 
               {socialLinks.length > 0 && (
                 <div className="bg-white rounded-2xl p-6 border border-taka-gray-light">
-                  <p className="text-taka-gray text-sm font-medium mb-3">📱 Réseaux sociaux</p>
+                  <p className="text-taka-gray text-sm font-medium mb-3">Réseaux sociaux</p>
                   <div className="flex flex-wrap gap-4">
                     {socialLinks.map((s) => {
                       const platform = String(s.platform || "").toLowerCase();

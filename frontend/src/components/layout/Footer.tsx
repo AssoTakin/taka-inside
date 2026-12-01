@@ -71,7 +71,7 @@ export default async function Footer() {
                   loading="eager"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-taka-yellow/20 flex items-center justify-center font-bold text-taka-yellow">{siteName.charAt(0)}</div>
+                <div className="w-12 h-12 rounded-xl bg-taka-yellow/20 flex items-center justify-center font-bold text-taka-yellow">{siteName.charAt(0)}</div>
               )}
               <span className="font-display font-bold text-xl">{siteName}</span>
             </div>
@@ -84,7 +84,7 @@ export default async function Footer() {
                     href={(s.url as string) || '#'}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center text-taka-gray hover:bg-taka-yellow hover:text-taka-black transition-colors"
+                    className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-taka-gray hover:bg-taka-yellow hover:text-taka-black transition-colors"
                     aria-label={s.label as string}
                   >
                     <SocialIcon platform={s.platform as string} />

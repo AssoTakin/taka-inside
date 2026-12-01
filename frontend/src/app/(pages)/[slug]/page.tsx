@@ -29,8 +29,12 @@ export default async function DynamicPage({ params }: Props) {
     return (
       <SiteLayout>
         <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-6">
-            ⚙️ Configuration
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-6">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Configuration
           </div>
           <h1 className="font-display text-2xl md:text-3xl font-bold mb-4">
             Page en cours de configuration
@@ -38,8 +42,11 @@ export default async function DynamicPage({ params }: Props) {
           <p className="text-taka-gray mb-8">
             Cette page sera bientôt disponible. Pour la configurer, connectez-vous à l'admin Strapi et créez une entrée dans "Page Contents" avec le slug <code className="bg-taka-cream px-2 py-1 rounded">{slug}</code>.
           </p>
-          <Link href="/" className="text-taka-yellow hover:underline">
-            ← Retour à l'accueil
+          <Link href="/" className="btn btn-ghost">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Retour à l'accueil
           </Link>
         </div>
       </SiteLayout>
@@ -64,8 +71,11 @@ export default async function DynamicPage({ params }: Props) {
         )}
 
         <div className="mb-8">
-          <Link href="/" className="text-sm text-taka-gray hover:text-taka-yellow transition-colors mb-4 inline-block">
-            ← Retour à l'accueil
+          <Link href="/" className="text-sm text-taka-gray hover:text-taka-yellow transition-colors mb-4 inline-flex items-center gap-1">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+            </svg>
+            Retour à l'accueil
           </Link>
           <h1 className="font-display text-3xl md:text-4xl font-bold">{title}</h1>
           {subtitle && <p className="text-lg text-taka-gray mt-2">{subtitle}</p>}
@@ -79,21 +89,24 @@ export default async function DynamicPage({ params }: Props) {
         {/* CTAs */}
         {ctas.length > 0 && (
           <div className="flex flex-wrap gap-4">
-            {ctas.map((cta, idx) => (
-              <Link
-                key={idx}
-                href={(cta.link as string) || '/'}
-                className={`px-6 py-3 rounded-xl font-semibold inline-flex items-center gap-2 transition-all ${
-                  cta.style === 'primary'
-                    ? 'bg-taka-yellow text-taka-black hover:bg-opacity-90'
-                    : cta.style === 'outline'
-                    ? 'border border-taka-black/30 hover:bg-taka-black/5'
-                    : 'bg-taka-black text-white hover:bg-opacity-90'
-                }`}
-              >
-                {(cta.label as string) || 'Action'}
-              </Link>
-            ))}
+            {ctas.map((cta, idx) => {
+              const style = String(cta.style || 'primary');
+              const variantClass =
+                style === 'outline'
+                  ? 'btn-ghost'
+                  : style === 'secondary'
+                    ? 'btn-secondary'
+                    : 'btn-primary';
+              return (
+                <Link
+                  key={idx}
+                  href={(cta.link as string) || '/'}
+                  className={`btn ${variantClass}`}
+                >
+                  {(cta.label as string) || 'Action'}
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

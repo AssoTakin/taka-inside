@@ -36,7 +36,7 @@ export default function CartDrawer() {
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
           {items.length === 0 ? (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-taka-gray-light rounded-full mx-auto mb-4 flex items-center justify-center">
+              <div className="w-16 h-16 bg-taka-gray-light rounded-2xl mx-auto mb-4 flex items-center justify-center">
                 <svg className="w-8 h-8 text-taka-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
@@ -44,7 +44,7 @@ export default function CartDrawer() {
               <p className="text-taka-gray">Votre panier est vide.</p>
               <button
                 onClick={() => setIsOpen(false)}
-                className="mt-4 text-taka-green font-semibold hover:underline"
+                className="btn btn-ghost mt-4"
               >
                 Continuer les achats
               </button>
@@ -102,7 +102,7 @@ export default function CartDrawer() {
             <p className="text-xs text-taka-gray">Frais de livraison calculés à l'étape suivante.</p>
             <button
               onClick={() => { setIsOpen(false); window.location.href = '/checkout'; }}
-              className="block w-full bg-taka-black text-white text-center py-4 rounded-xl font-semibold hover:bg-opacity-90 transition-all"
+              className="btn btn-primary w-full justify-center"
             >
               Passer la commande
             </button>

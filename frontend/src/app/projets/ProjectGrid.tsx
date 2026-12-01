@@ -57,7 +57,7 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
       <section className="bg-taka-black text-white py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-4">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
               </svg>
@@ -123,7 +123,7 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
                   </div>
                   <div className="p-6 flex flex-col flex-1">
                     <div className="flex items-center gap-2 mb-3">
-                      <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap`}>{statutLabel(statut)}</span>
+                      <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
                       {categorie && <span className="text-taka-gray text-xs">{categorie}</span>}
                     </div>
                     <Link href={`/projets/${slug}`} className="font-display text-xl font-bold mb-2 hover:text-taka-yellow transition-colors">

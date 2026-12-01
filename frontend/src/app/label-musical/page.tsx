@@ -82,12 +82,12 @@ function IconFor({ name }: { name?: string }) {
 
 function CtaButtonLink({
   cta,
-  baseColor = "yellow",
+  variant = "primary",
   fallbackLabel,
   fallbackAnchor,
 }: {
   cta: CtaButton | null;
-  baseColor?: "yellow" | "red" | "white";
+  variant?: "primary" | "secondary" | "ghost";
   fallbackLabel?: string;
   fallbackAnchor?: string;
 }) {
@@ -97,21 +97,16 @@ function CtaButtonLink({
   const hashMatch = rawLink.match(/#(.+)$/);
   const link = hashMatch ? `#${hashMatch[1]}` : rawLink;
   const isAnchor = link.startsWith("#");
-  const colorClasses = {
-    yellow: "bg-taka-yellow text-taka-black hover:bg-taka-yellow/90",
-    red: "bg-taka-red text-white hover:bg-taka-red/90",
-    white: "bg-white text-taka-black hover:bg-white/90",
-  };
-  const outlineClasses = {
-    yellow: "border-2 border-taka-yellow text-taka-yellow hover:bg-taka-yellow hover:text-taka-black",
-    red: "border-2 border-taka-red text-taka-red hover:bg-taka-red hover:text-white",
-    white: "border-2 border-white text-white hover:bg-white hover:text-taka-black",
-  };
-  const cls = cta.style === "outline" ? outlineClasses[baseColor] : colorClasses[baseColor];
+  const variantClass =
+    variant === "secondary"
+      ? "btn-secondary"
+      : variant === "ghost"
+        ? "btn-ghost-on-dark"
+        : "btn-primary";
 
   if (isAnchor) {
     return (
-      <a href={link} className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${cls}`}>
+      <a href={link} className={`btn ${variantClass}`}>
         {label}
       </a>
     );
@@ -120,7 +115,7 @@ function CtaButtonLink({
   const target = cta.isExternal ? "_blank" : undefined;
   const rel = cta.isExternal ? "noopener noreferrer" : undefined;
   return (
-    <Link href={link} target={target} rel={rel} className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all ${cls}`}>
+    <Link href={link} target={target} rel={rel} className={`btn ${variantClass}`}>
       {label}
     </Link>
   );
@@ -179,7 +174,7 @@ export default async function LabelMusicalPage() {
         )}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-red/15 text-taka-red text-sm font-medium mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/15 text-taka-red text-sm font-medium mb-4">
               <IconFor name={hero?.badgeIcon || "music"} />
               {hero?.badgeText || "Label Musical"}
             </div>
@@ -190,8 +185,8 @@ export default async function LabelMusicalPage() {
               <div className="text-lg md:text-xl text-taka-gray mb-8 leading-relaxed">{renderRichText(heroDescription)}</div>
             )}
             <div className="flex flex-wrap gap-4">
-              {heroPrimaryCta && <CtaButtonLink cta={heroPrimaryCta} baseColor="red" />}
-              {heroSecondaryCta && <CtaButtonLink cta={heroSecondaryCta} baseColor="white" />}
+              {heroPrimaryCta && <CtaButtonLink cta={heroPrimaryCta} variant="primary" />}
+              {heroSecondaryCta && <CtaButtonLink cta={heroSecondaryCta} variant="ghost" />}
             </div>
           </div>
         </div>
@@ -204,7 +199,7 @@ export default async function LabelMusicalPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {stats.map((stat, idx) => (
                 <div key={idx} className="bg-white rounded-2xl p-6 text-center border border-taka-gray-light">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-taka-red/10 text-taka-red mb-4">
+                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-taka-red/10 text-taka-red mb-4">
                     <IconFor name={stat.icon} />
                   </div>
                   <p className="font-display text-3xl md:text-4xl font-bold text-taka-black">{stat.value}</p>
@@ -228,7 +223,7 @@ export default async function LabelMusicalPage() {
                 <div className="text-taka-gray mt-3 max-w-2xl">{renderRichText(artistsSectionDescription)}</div>
               )}
             </div>
-            {showArtistsCta && <CtaButtonLink cta={artistsSectionCta} baseColor="yellow" />}
+            {showArtistsCta && <CtaButtonLink cta={artistsSectionCta} variant="primary" />}
           </div>
 
           {artistes.length === 0 && (
@@ -342,8 +337,8 @@ export default async function LabelMusicalPage() {
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">{callout.title}</h2>
             {callout.description && <div className="text-taka-gray mb-8 text-lg">{renderRichText(callout.description)}</div>}
             <div className="flex flex-wrap justify-center gap-4">
-              {callout.primaryCta && <CtaButtonLink cta={callout.primaryCta} baseColor="yellow" />}
-              {callout.secondaryCta && <CtaButtonLink cta={callout.secondaryCta} baseColor="white" />}
+              {callout.primaryCta && <CtaButtonLink cta={callout.primaryCta} variant="primary" />}
+              {callout.secondaryCta && <CtaButtonLink cta={callout.secondaryCta} variant="ghost" />}
             </div>
           </div>
         </section>

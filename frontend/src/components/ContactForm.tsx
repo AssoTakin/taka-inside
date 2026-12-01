@@ -118,20 +118,26 @@ export default function ContactForm({ subjects, submitButton, destinationEmail, 
       <button
         type="submit"
         disabled={!isValid || status === "loading"}
-        className="w-full bg-taka-black text-white py-4 rounded-xl font-semibold hover:bg-opacity-90 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        className="btn btn-primary w-full justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
       >
         {status === "loading" ? "Envoi en cours..." : submitButton}
       </button>
 
       {status === "success" && (
-        <div className="rounded-xl bg-green-50 border border-green-200 p-4 text-green-800 text-sm">
-          ✅ {successMessage || "Message envoye ! Nous vous repondrons sous 48h."}
+        <div className="rounded-xl bg-taka-green/10 border border-taka-green/20 p-4 text-taka-green text-sm flex items-start gap-2">
+          <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
+          </svg>
+          {successMessage || "Message envoye ! Nous vous repondrons sous 48h."}
         </div>
       )}
 
       {status === "error" && (
-        <div className="rounded-xl bg-red-50 border border-red-200 p-4 text-red-800 text-sm">
-          ❌ {errorMessage || "L’envoi a échoué. Veuillez réessayer ou nous contacter directement à"}{" "}
+        <div className="rounded-xl bg-taka-red/10 border border-taka-red/20 p-4 text-taka-red text-sm flex items-start gap-2">
+          <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          {errorMessage || "L’envoi a échoué. Veuillez réessayer ou nous contacter directement à"}{" "}
           <a href={`mailto:${destinationEmail}`} className="underline">{destinationEmail}</a>.
         </div>
       )}

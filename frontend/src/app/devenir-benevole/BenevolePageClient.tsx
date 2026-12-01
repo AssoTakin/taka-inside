@@ -264,7 +264,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
               <textarea id="motivation" name="motivation" rows={4} required={isRequired("motivation")} value={form.motivation} onChange={(e) => setForm((p) => ({ ...p, motivation: e.target.value }))} className={`${inputClass} resize-none`} placeholder={placeholders.motivation || "Pourquoi souhaitez-vous rejoindre Taka Inside ?"} />
             </div>
 
-            <button type="submit" disabled={status === "submitting"} className="w-full bg-taka-green text-white font-semibold py-4 rounded-xl hover:bg-opacity-90 transition-all disabled:opacity-60">
+            <button type="submit" disabled={status === "submitting"} className="btn btn-primary w-full justify-center disabled:opacity-60 disabled:translate-y-0">
               {status === "submitting" ? "Envoi en cours…" : submitButton}
             </button>
           </form>

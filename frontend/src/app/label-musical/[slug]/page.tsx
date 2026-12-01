@@ -155,7 +155,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               <Image src={photoUrl} alt={nom} fill className="object-cover" sizes="(max-width: 768px) 160px, 224px" priority />
             </div>
             <div className="flex-1 pb-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-red/20 text-taka-red text-sm font-medium mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/20 text-taka-red text-sm font-medium mb-3">
                 {genre || "Artiste du label"}
               </div>
               <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold mb-4">{nom}</h1>
@@ -169,7 +169,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       href={link.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                      className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                         link.type === "streaming"
                           ? "bg-taka-yellow text-taka-black hover:bg-white"
                           : "bg-white/10 text-white hover:bg-white hover:text-taka-black"
@@ -258,7 +258,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                                 href={soutienUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-taka-yellow text-taka-black text-sm font-bold hover:bg-taka-red hover:text-white transition-colors"
+                                className="btn btn-primary text-sm"
                               >
                                 {soutienLabel}
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
@@ -273,7 +273,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                                   href={asString(album[l.key as keyof typeof album] as unknown)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="px-3 py-1.5 rounded-full bg-taka-cream text-taka-black text-xs font-medium hover:bg-taka-yellow transition-colors"
+                                  className="btn btn-ghost text-xs"
                                 >
                                   {l.label}
                                 </a>
@@ -385,7 +385,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       );
                     })}
                   </div>
-                  <Link href="/boutique" className="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-full bg-taka-black text-white text-sm font-medium hover:bg-taka-red transition-colors">
+                  <Link href="/boutique" className="btn btn-secondary text-sm mt-6">
                     Voir la boutique
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
                   </Link>
@@ -396,7 +396,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               <section className="bg-taka-black rounded-2xl p-6 text-white">
                 <h2 className="font-display text-xl font-bold mb-2">Découvrir le label</h2>
                 <p className="text-taka-gray text-sm mb-4">Explorez tous les artistes, albums et projets du label Taka Inside.</p>
-                <Link href="/label-musical" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-taka-yellow text-taka-black text-sm font-bold hover:bg-white transition-colors">
+                <Link href="/label-musical" className="btn btn-primary text-sm">
                   Tous les artistes
                 </Link>
               </section>
@@ -406,7 +406,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
           {!hasContent ? (
             <div className="mt-16 text-center">
               <p className="text-taka-gray">Plus de contenu à venir prochainement pour {nom}.</p>
-              <Link href="/label-musical" className="inline-flex items-center gap-2 mt-4 px-6 py-3 rounded-full bg-taka-yellow text-taka-black font-bold hover:bg-taka-red hover:text-white transition-colors">
+              <Link href="/label-musical" className="btn btn-primary mt-4">
                 Découvrir les autres artistes
               </Link>
             </div>

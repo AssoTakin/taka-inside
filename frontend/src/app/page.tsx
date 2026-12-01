@@ -60,13 +60,13 @@ function CtaButton({ cta, baseClass }: { cta?: Record<string, unknown> | null; b
 
   const styleClass =
     style === 'secondary'
-      ? 'bg-taka-yellow text-taka-black hover:bg-opacity-90'
+      ? 'btn-secondary'
       : style === 'outline'
-        ? 'border border-white/30 text-white hover:bg-white/5'
-        : 'bg-taka-yellow text-taka-black hover:bg-opacity-90';
+        ? 'btn-ghost-on-dark'
+        : 'btn-primary';
 
   const isFullWidth = baseClass?.includes('w-full') || false;
-  const className = `${baseClass || ''} ${styleClass} px-6 py-3 rounded-xl font-semibold transition-all ${isFullWidth ? 'flex' : 'inline-flex'} items-center justify-center gap-2 ${isFullWidth ? 'w-full' : 'w-full sm:w-[200px]'} text-center whitespace-nowrap`;
+  const className = `btn ${styleClass} ${baseClass || ''} ${isFullWidth ? 'flex' : 'inline-flex'} ${isFullWidth ? 'w-full' : 'w-full sm:w-auto'}`.trim();
 
   const content = (
     <>
@@ -188,7 +188,7 @@ export default async function HomePage() {
         )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-32">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-6">
               <span className="w-2 h-2 rounded-full bg-taka-yellow animate-pulse"></span>
               {heroBadge}
             </div>
@@ -294,7 +294,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
               )}
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-red/15 text-taka-red text-sm font-semibold mb-3 whitespace-nowrap">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/15 text-taka-red text-sm font-semibold mb-3 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-taka-red animate-pulse"></span>
                 EN DIRECT
                 <span className="flex items-end gap-[2px] h-3 ml-1">
@@ -320,7 +320,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
                   href="https://play.google.com/store/apps/details?id=com.radioking.mibradio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 border-2 border-taka-black text-taka-black px-5 py-3 rounded-xl font-semibold hover:bg-taka-black hover:text-white transition-all"
+                  className="btn btn-secondary"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.303 2.303-8.633-8.635z"/>
@@ -410,7 +410,7 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
             {cta && (
               <Link
                 href={String(cta.link || '/association')}
-                className="inline-flex items-center gap-2 text-taka-black font-semibold hover:gap-4 hover:text-taka-yellow transition-all group"
+                className="btn btn-ghost group"
               >
                 {String(cta.label || 'En savoir plus')}
                 <svg className="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -428,7 +428,7 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
               )}
             </div>
             <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-taka-yellow rounded-2xl -z-10"></div>
-            <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-full -z-10"></div>
+            <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-2xl -z-10"></div>
           </div>
         </div>
       </div>
@@ -480,32 +480,32 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                       <Image src={coverUrl} alt={String(projet.titre)} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
                     ) : (
                       <div className="absolute inset-0 bg-gradient-to-br from-taka-yellow/30 to-taka-green/30 flex items-center justify-center">
-                        <Image src="/images/logo-taka-inside.jpg" alt={String(projet.titre)} width={120} height={120} className="w-20 h-20 md:w-28 md:h-28 rounded-full object-cover opacity-90" />
+                        <Image src="/images/logo-taka-inside.jpg" alt={String(projet.titre)} width={120} height={120} className="w-20 h-20 md:w-28 md:h-28 rounded-xl object-cover opacity-90" />
                       </div>
                     )}
                   </div>
                 </Link>
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center gap-2 mb-3">
-                    <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap`}>{statutLabel(statut)}</span>
+                    <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
                     <span className="text-taka-gray text-xs">{String(projet.tags || 'Projet')}</span>
                   </div>
                   <Link href={`/projets/${slug}`}>
                     <h3 className="font-display text-xl font-bold mb-2 group-hover:text-taka-yellow transition-colors">{String(projet.titre)}</h3>
                   </Link>
                   <p className="text-taka-gray text-sm mb-4 flex-1">{desc}{desc.length >= 120 ? '...' : ''}</p>
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    <Link href={`/projets/${slug}`} className="text-sm font-medium text-taka-black hover:text-taka-yellow transition-colors">
-                      En savoir plus →
+                  <div className="flex flex-wrap gap-3">
+                    <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
+                      Voir le projet
                     </Link>
                     {ctaDon && (
-                      <Link href="/faire-un-don" className="text-sm font-medium text-taka-red hover:text-taka-red/80 transition-colors">
-                        Soutenir 💛
+                      <Link href="/faire-un-don" className="btn btn-ghost text-sm">
+                        Soutenir
                       </Link>
                     )}
                     {ctaBenevole && (
-                      <Link href="/devenir-benevole" className="text-sm font-medium text-taka-green hover:text-taka-green/80 transition-colors">
-                        Bénévolat 🌱
+                      <Link href="/devenir-benevole" className="btn btn-ghost text-sm">
+                        Bénévolat
                       </Link>
                     )}
                   </div>
@@ -557,7 +557,7 @@ function FeaturedArtistsSection({ section, artistes }: { section: Record<string,
                 href={artistPath}
                 className="bg-white rounded-2xl p-6 border border-taka-gray-light hover:shadow-lg hover:-translate-y-1 transition-all group flex items-center gap-4"
               >
-                <div className="w-20 h-20 rounded-full overflow-hidden flex-shrink-0 bg-taka-gray-light flex items-center justify-center text-taka-gray font-display font-bold text-2xl">
+                <div className="w-20 h-20 rounded-xl overflow-hidden flex-shrink-0 bg-taka-gray-light flex items-center justify-center text-taka-gray font-display font-bold text-2xl">
                   {photoUrl ? (
                     <Image src={photoUrl} alt={nom} width={80} height={80} className="w-full h-full object-cover" />
                   ) : (
@@ -568,7 +568,12 @@ function FeaturedArtistsSection({ section, artistes }: { section: Record<string,
                   <span className="text-xs text-taka-green font-semibold uppercase">Artiste</span>
                   <h3 className="font-display text-xl font-bold group-hover:text-taka-yellow transition-colors">{nom}</h3>
                   <p className="text-taka-gray text-sm line-clamp-2">{bio}</p>
-                  <span className="text-sm font-medium text-taka-black group-hover:text-taka-yellow transition-colors">Écouter →</span>
+                  <Link href={`/label-musical/${slug}`} className="btn btn-ghost text-sm">
+                    Écouter
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                    </svg>
+                  </Link>
                 </div>
               </Link>
             );
@@ -617,7 +622,7 @@ function NewsletterSection({ section }: { section: Record<string, unknown> }) {
         {description && <p className="text-taka-gray mb-8 max-w-2xl mx-auto">{description}</p>}
         <form className="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
           <input type="email" placeholder={placeholder} className="flex-1 px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-taka-gray focus:outline-none focus:border-taka-yellow" />
-          <button type="submit" className="px-6 py-3 bg-taka-yellow text-taka-black rounded-xl font-semibold hover:bg-opacity-90 transition-all">{buttonText}</button>
+          <button type="submit" className="btn btn-primary">{buttonText}</button>
         </form>
       </div>
     </SectionWrapper>
@@ -655,7 +660,7 @@ function CtaDonSection({ section, benevoleSection }: { section: Record<string, u
               </div>
             )}
             <div className="mt-auto">
-              <CtaButton cta={button} baseClass="w-full justify-center text-center !rounded-full py-4" />
+              <CtaButton cta={button} baseClass="w-full justify-center text-center py-4" />
             </div>
           </div>
 
@@ -666,7 +671,7 @@ function CtaDonSection({ section, benevoleSection }: { section: Record<string, u
             <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">{bTitle}</h3>
             <p className="text-taka-gray mb-8">{bDescription}</p>
             <div className="mt-auto">
-              <CtaButton cta={bButton} baseClass="w-full justify-center text-center !rounded-full py-4" />
+              <CtaButton cta={bButton} baseClass="w-full justify-center text-center py-4" />
             </div>
           </div>
         </div>

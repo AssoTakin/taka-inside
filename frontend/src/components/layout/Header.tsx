@@ -39,9 +39,7 @@ export default async function Header() {
                 loading="eager"
               />
             ) : (
-              <div className="w-12 h-12 rounded-full bg-taka-yellow/20 flex items-center justify-center font-bold text-taka-yellow">
-                {siteName.charAt(0)}
-              </div>
+              <div className="w-12 h-12 rounded-xl bg-taka-yellow/20 flex items-center justify-center font-bold text-taka-yellow">{siteName.charAt(0)}</div>
             )}
             <span className="font-display font-bold text-xl tracking-tight">{siteName}</span>
           </Link>
@@ -88,7 +86,7 @@ async function DonCta() {
   return (
     <Link
       href={(cta.link as string) || '/faire-un-don'}
-      className="text-sm font-medium bg-taka-yellow text-taka-black px-4 py-2 rounded-lg hover:bg-opacity-90 transition-all"
+      className="btn btn-primary text-sm"
     >
       {(cta.label as string) || 'Faire un Don'}
     </Link>

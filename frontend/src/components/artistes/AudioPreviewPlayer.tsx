@@ -43,11 +43,11 @@ export function AudioPreviewPlayer({ url, title }: { url: string; title?: string
   };
 
   return (
-    <div className="flex items-center gap-3 bg-taka-cream border border-taka-gray-light rounded-full px-4 py-2 w-full max-w-md">
+    <div className="flex items-center gap-3 bg-taka-cream border border-taka-gray-light rounded-2xl px-4 py-2 w-full max-w-md">
       <button
         onClick={toggle}
         aria-label={playing ? "Pause" : `Lire l'extrait ${title || ""}`}
-        className="w-10 h-10 rounded-full bg-taka-black text-white flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
+        className="w-10 h-10 rounded-xl bg-taka-black text-white flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
       >
         {playing ? (
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>

@@ -38,19 +38,24 @@ export default function AddToCartButton({ product }: { product: Product }) {
   return (
     <button
       onClick={handleAdd}
-      className={`w-full md:w-auto min-w-[240px] h-16 flex flex-col items-center justify-center rounded-xl font-bold text-base transition-all ${
+      className={`btn w-full md:w-auto min-w-[240px] h-16 justify-center ${
         added
-          ? "bg-green-500 text-white"
-          : "bg-taka-black text-white hover:bg-taka-yellow hover:text-white"
+          ? "bg-taka-green text-white"
+          : "btn-primary"
       }`}
     >
       {added ? (
-        "✓ Ajouté !"
+        <span className="inline-flex items-center gap-2">
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>
+          </svg>
+          Ajouté !
+        </span>
       ) : (
-        <>
+        <span className="flex flex-col items-center justify-center">
           <span className="block leading-tight">Ajouter au panier</span>
           <span className="block leading-tight">— {formatPrice(product.prix)}</span>
-        </>
+        </span>
       )}
     </button>
   );

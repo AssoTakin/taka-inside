@@ -25,7 +25,7 @@ export function CartButton() {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
       </svg>
       <span
-        className={`absolute -top-1 -right-1 bg-taka-red text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center transition-opacity ${
+        className={`absolute -top-1 -right-1 bg-taka-red text-white text-xs font-bold w-5 h-5 rounded-lg flex items-center justify-center transition-opacity ${
           displayCount > 0 ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -72,7 +72,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
             ))}
             <Link
               href={cta?.link || "/faire-un-don"}
-              className="block text-sm font-medium bg-taka-yellow text-taka-black px-4 py-2 rounded-lg text-center"
+              className="btn btn-primary text-sm text-center"
               onClick={() => setMobileOpen(false)}
             >
               {cta?.label || 'Faire un Don'}
