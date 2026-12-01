@@ -112,27 +112,29 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
 
               return (
                 <div key={slug} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-taka-gray-light group flex flex-col">
-                  <div className="aspect-[16/10] relative">
-                    {coverUrl ? (
-                      <Image src={coverUrl} alt={titre} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />
-                    ) : (
-                      <div className="w-full h-full bg-taka-gray-light flex items-center justify-center">
-                        <span className="text-taka-gray text-sm">Image du projet</span>
-                      </div>
-                    )}
+                  <div className="aspect-[16/10] relative bg-taka-gray-light">
+                    <Link href={`/projets/${slug}`} className="block w-full h-full">
+                      {coverUrl ? (
+                        <Image src={coverUrl} alt={titre} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <span className="text-taka-gray text-sm">Image du projet</span>
+                        </div>
+                      )}
+                    </Link>
                   </div>
                   <div className="p-6 flex flex-col flex-1">
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center justify-between gap-2 mb-3">
                       <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
-                      {categorie && <span className="text-taka-gray text-xs">{categorie}</span>}
+                      {categorie ? <span className="text-taka-gray text-xs truncate text-right max-w-[50%]">{categorie}</span> : <span className="text-taka-gray text-xs">Projet</span>}
                     </div>
-                    <Link href={`/projets/${slug}`} className="font-display text-xl font-bold mb-2 hover:text-taka-yellow transition-colors">
-                      {titre}
+                    <Link href={`/projets/${slug}`}>
+                      <h3 className="font-display text-xl font-bold mb-2 hover:text-taka-yellow transition-colors">{titre}</h3>
                     </Link>
-                    <p className="text-taka-gray text-sm flex-1">{description}</p>
-                    <div className="mt-4 flex flex-wrap gap-2">
+                    <p className="text-taka-gray text-sm line-clamp-3 mb-4">{description}</p>
+                    <div className="mt-auto flex flex-wrap gap-2">
                       <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
-                        En savoir plus
+                        Voir le projet
                       </Link>
                       {ctaDon && (
                         <a href="/faire-un-don" className="btn btn-ghost text-sm">

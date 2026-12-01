@@ -476,33 +476,32 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                 : slug === "mib-talents-a-suivre"
                   ? "/images/mib-talents-logo.jpg"
                   : getImageUrl(projet.image_couverture as { url: string } | null) || "/images/logo-taka-inside.jpg";
-            const desc = String(projet.description || '').substring(0, 120);
             const ctaDon = Boolean(projet.cta_don) && statut !== "termine";
             const ctaBenevole = Boolean(projet.cta_benevole) && statut !== "termine";
 
             return (
               <div key={slug} className="bg-white rounded-2xl overflow-hidden shadow-sm border border-taka-gray-light hover:shadow-lg hover:-translate-y-1 transition-all group flex flex-col">
-                <Link href={`/projets/${slug}`} className="block">
-                  <div className="aspect-[16/10] bg-taka-gray-light relative">
+                <div className="aspect-[16/10] relative bg-taka-gray-light">
+                  <Link href={`/projets/${slug}`} className="block w-full h-full">
                     {coverUrl ? (
-                      <Image src={coverUrl} alt={String(projet.titre)} fill className="object-cover" sizes="(max-width: 768px) 100vw, 33vw" />
+                      <Image src={coverUrl} alt={String(projet.titre)} fill className="object-cover group-hover:scale-105 transition-transform duration-500" sizes="(max-width: 768px) 100vw, 33vw" />
                     ) : (
                       <div className="absolute inset-0 bg-gradient-to-br from-taka-yellow/30 to-taka-green/30 flex items-center justify-center">
                         <Image src="/images/logo-taka-inside.jpg" alt={String(projet.titre)} width={120} height={120} className="w-20 h-20 md:w-28 md:h-28 rounded-xl object-cover opacity-90" />
                       </div>
                     )}
-                  </div>
-                </Link>
+                  </Link>
+                </div>
                 <div className="p-6 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 mb-3">
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
-                    <span className="text-taka-gray text-xs">{String(projet.tags || 'Projet')}</span>
+                    <span className="text-taka-gray text-xs truncate text-right max-w-[50%]">{String(projet.tags || 'Projet')}</span>
                   </div>
                   <Link href={`/projets/${slug}`}>
                     <h3 className="font-display text-xl font-bold mb-2 group-hover:text-taka-yellow transition-colors">{String(projet.titre)}</h3>
                   </Link>
-                  <p className="text-taka-gray text-sm mb-4 flex-1">{desc}{desc.length >= 120 ? '...' : ''}</p>
-                  <div className="flex flex-wrap gap-3">
+                  <p className="text-taka-gray text-sm line-clamp-3 mb-4">{String(projet.description || '')}</p>
+                  <div className="mt-auto flex flex-wrap gap-3">
                     <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
                       Voir le projet
                     </Link>
