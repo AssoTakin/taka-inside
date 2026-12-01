@@ -131,17 +131,17 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
                     </Link>
                     <p className="text-taka-gray text-sm flex-1">{description}</p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <Link href={`/projets/${slug}`} className="text-sm font-medium text-taka-black hover:text-taka-yellow transition-colors">
-                        En savoir plus →
+                      <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
+                        En savoir plus
                       </Link>
                       {ctaDon && (
-                        <a href="/faire-un-don" className="text-sm font-medium text-taka-red hover:text-taka-red/80 transition-colors">
-                          Soutenir 💛
+                        <a href="/faire-un-don" className="btn btn-ghost text-sm">
+                          Soutenir
                         </a>
                       )}
                       {ctaBenevole && (
-                        <Link href="/devenir-benevole" className="text-sm font-medium text-taka-green hover:text-taka-green/80 transition-colors">
-                          Bénévolat 🌱
+                        <Link href="/devenir-benevole" className="btn btn-ghost text-sm">
+                          Bénévolat
                         </Link>
                       )}
                     </div>

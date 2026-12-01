@@ -161,9 +161,12 @@ function ConfirmationContent() {
 
           {serverError && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
-              <p className="text-sm text-red-800">
-                ⚠️ {serverError}
-              </p>
+              <div className="flex items-start gap-3">
+                <svg className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+                <p className="text-sm text-red-800">{serverError}</p>
+              </div>
               <p className="text-sm text-taka-gray mt-2">
                 Vous recevrez un email de confirmation sous peu avec les détails de votre commande.
               </p>
@@ -172,7 +175,12 @@ function ConfirmationContent() {
 
           {isMixed && (
             <div className="bg-taka-blue/10 border border-taka-blue/30 rounded-xl p-6 mb-6">
-              <p className="text-sm font-semibold mb-2">📦 + 🎵 Commande mixte</p>
+              <div className="flex items-start gap-3 mb-2">
+                <svg className="w-5 h-5 text-taka-blue flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+                <p className="text-sm font-semibold">Commande mixte</p>
+              </div>
               <p className="text-sm text-taka-gray">
                 Vos articles physiques seront expédiés, et vos contenus digitaux sont disponibles en téléchargement.
               </p>
@@ -182,14 +190,19 @@ function ConfirmationContent() {
           {/* Digital — téléchargement */}
           {order?.hasDigital && (
             <div className="bg-taka-green/10 border border-taka-green/30 rounded-xl p-6 mb-6">
-              <p className="text-sm font-semibold mb-2">🎵 Votre contenu digital est prêt</p>
+              <div className="flex items-start gap-3 mb-2">
+                <svg className="w-5 h-5 text-taka-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                </svg>
+                <p className="text-sm font-semibold">Votre contenu digital est prêt</p>
+              </div>
               {order.token ? (
                 <div>
                   <a
                     href={`/telecharger/${order.token}`}
-                    className="inline-block bg-taka-green text-white px-6 py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all mb-2"
+                    className="btn btn-primary w-full justify-center"
                   >
-                    Télécharger maintenant →
+                    Télécharger maintenant
                   </a>
                   <p className="text-xs text-taka-gray">Lien valable 7 jours, 3 téléchargements max.</p>
                 </div>
@@ -204,7 +217,12 @@ function ConfirmationContent() {
           {/* Physique — livraison */}
           {order?.hasPhysical && (
             <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-6 mb-6">
-              <p className="text-sm font-semibold mb-2">📦 Livraison en cours de préparation</p>
+              <div className="flex items-start gap-3 mb-2">
+                <svg className="w-5 h-5 text-taka-yellow flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                </svg>
+                <p className="text-sm font-semibold">Livraison en cours de préparation</p>
+              </div>
               <p className="text-sm text-taka-gray">
                 Vous recevrez un email de confirmation avec les détails de livraison à {order.email}.
               </p>
@@ -219,7 +237,12 @@ function ConfirmationContent() {
           {/* Facture complète */}
           {order?.needsInvoice && (
             <div className="bg-taka-black text-taka-cream border border-taka-gray/30 rounded-xl p-6 mb-6">
-              <p className="text-sm font-semibold mb-2">🧾 Facture complète</p>
+              <div className="flex items-start gap-3 mb-2">
+                <svg className="w-5 h-5 text-taka-cream flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p className="text-sm font-semibold">Facture complète</p>
+              </div>
               <p className="text-sm text-taka-gray">
                 Votre facture légale sera envoyée à {order.email} sous 24h.
               </p>
@@ -229,7 +252,12 @@ function ConfirmationContent() {
           {/* Digital sans facture — reçu simple */}
           {order?.hasDigital && !order?.needsInvoice && (
             <div className="bg-taka-cream border border-taka-gray/20 rounded-xl p-6 mb-6">
-              <p className="text-sm font-semibold mb-2">📧 Reçu d'achat</p>
+              <div className="flex items-start gap-3 mb-2">
+                <svg className="w-5 h-5 text-taka-black flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                <p className="text-sm font-semibold">Reçu d'achat</p>
+              </div>
               <p className="text-sm text-taka-gray">
                 Un reçu simplifié a été envoyé à {order.email}.
               </p>
@@ -246,15 +274,15 @@ function ConfirmationContent() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/boutique"
-              className="bg-taka-yellow text-taka-black px-8 py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all"
+              className="btn btn-primary"
             >
               Retourner à la boutique
             </Link>
             <Link
               href="/"
-              className="border border-taka-black px-8 py-3 rounded-xl font-semibold hover:bg-taka-black hover:text-white transition-all"
+              className="btn btn-secondary"
             >
-              Accueil
+              Retour à l'accueil
             </Link>
           </div>
         </div>

@@ -91,22 +91,32 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
             </p>
 
             {expired ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-                <p className="text-red-700 font-medium">⏰ Lien expiré</p>
-                <p className="text-sm text-red-600 mt-1">Ce lien a expiré. Contactez-nous pour le renouveler.</p>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+                <svg className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                <div>
+                  <p className="text-red-700 font-medium">Lien expiré</p>
+                  <p className="text-sm text-red-600 mt-1">Ce lien a expiré. Contactez-nous pour le renouveler.</p>
+                </div>
               </div>
             ) : maxReached ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6">
-                <p className="text-red-700 font-medium">📥 Limite atteinte</p>
-                <p className="text-sm text-red-600 mt-1">Vous avez déjà effectué 3 téléchargements.</p>
+              <div className="bg-red-50 border border-red-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+                <svg className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <div>
+                  <p className="text-red-700 font-medium">Limite atteinte</p>
+                  <p className="text-sm text-red-600 mt-1">Vous avez déjà effectué 3 téléchargements.</p>
+                </div>
               </div>
             ) : (
               <div className="space-y-4">
                 <a
                   href={`/api/telecharger/${token}`}
-                  className="inline-block bg-taka-green text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-opacity-90 transition-all"
+                  className="btn btn-primary w-full justify-center"
                 >
-                  Télécharger l'album →
+                  Télécharger l'album
                 </a>
                 <p className="text-sm text-taka-gray">
                   Téléchargement {attrs.nombre_telechargements || 0}/3 — valable jusqu'au

@@ -160,10 +160,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
               {isDigital && (
                 <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-4 mb-6">
-                  <p className="text-sm text-taka-black">
-                    <span className="font-semibold">📥 Téléchargement après achat</span><br />
-                    Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <svg className="w-5 h-5 text-taka-yellow flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <div>
+                      <p className="text-sm font-semibold text-taka-black">Téléchargement après achat</p>
+                      <p className="text-sm text-taka-black">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
+                    </div>
+                  </div>
                 </div>
               )}
 
