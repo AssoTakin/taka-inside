@@ -25,6 +25,8 @@ export interface SectionHeaderProps {
   as?: "h1" | "h2";
   /** Filet signature sous le titre. */
   rule?: boolean;
+  /** Place les CTA sous la description (hero de page) au lieu de les aligner à droite. */
+  ctaBelow?: boolean;
   descriptionSize?: DescriptionSize;
   descriptionMuted?: DescriptionMuted;
   "aria-label"?: string;
@@ -86,6 +88,7 @@ export function SectionHeader({
   titleSize = "md",
   as: TitleTag = "h2",
   rule = false,
+  ctaBelow = false,
   descriptionSize = "md",
   descriptionMuted = "default",
   "aria-label": ariaLabel,
@@ -112,7 +115,9 @@ export function SectionHeader({
       aria-label={ariaLabel}
       role={role}
       className={cn(
-        "flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 md:mb-12",
+        ctaBelow
+          ? "flex flex-col gap-6 mb-8 md:mb-12"
+          : "flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 md:mb-12",
         alignClasses[align],
         className
       )}
@@ -155,8 +160,9 @@ export function SectionHeader({
             </div>
           )
         )}
+        {ctaBelow && cta && <div className="mt-6">{cta}</div>}
       </div>
-      {cta && <div className="flex-shrink-0">{cta}</div>}
+      {!ctaBelow && cta && <div className="flex-shrink-0">{cta}</div>}
     </div>
   );
 }

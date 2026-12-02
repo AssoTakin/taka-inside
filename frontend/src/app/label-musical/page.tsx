@@ -186,6 +186,7 @@ export default async function LabelMusicalPage() {
             titleSize="xl"
             description={heroDescription ? renderRichText(heroDescription) : undefined}
             rule
+            ctaBelow
             cta={
               (heroPrimaryCta || heroSecondaryCta) ? (
                 <div className="flex flex-wrap gap-4">
