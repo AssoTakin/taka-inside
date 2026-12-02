@@ -70,7 +70,7 @@ export default async function ContactPage() {
                   </svg>
                   <span>Email</span>
                 </div>
-                <a href={`mailto:${email}`} className="font-semibold text-lg hover:text-taka-yellow transition-colors">{email}</a>
+                <a href={`mailto:${email}`} className="inline-flex items-center min-h-11 font-semibold text-lg hover:text-taka-yellow transition-colors">{email}</a>
               </div>
 
               {whatsapp && (
@@ -81,7 +81,7 @@ export default async function ContactPage() {
                     </svg>
                     <span>WhatsApp</span>
                   </div>
-                  <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-semibold text-lg hover:text-taka-yellow transition-colors">{whatsapp}</a>
+                  <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-11 font-semibold text-lg hover:text-taka-yellow transition-colors">{whatsapp}</a>
                 </div>
               )}
 
@@ -106,7 +106,7 @@ export default async function ContactPage() {
                       const url = String(s.url || "");
                       if (!url) return null;
                       return (
-                        <a key={platform + url} href={url} target="_blank" rel="noopener noreferrer" className="text-[var(--color-muted)] hover:text-taka-yellow transition-colors">
+                        <a key={platform + url} href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center w-11 h-11 rounded-lg text-[var(--color-muted)] hover:text-taka-yellow hover:bg-[var(--color-muted-bg)] transition-colors">
                           <SocialIcon platform={platform} />
                         </a>
                       );

@@ -18,7 +18,7 @@ export function CartButton() {
   return (
     <button
       onClick={() => setIsOpen(true)}
-      className="relative p-2 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
+      className="relative inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
       aria-label={`Panier (${displayCount} articles)`}
     >
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -42,7 +42,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
     <>
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="p-2 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
+        className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
         aria-label="Menu"
         aria-expanded={mobileOpen}
       >
@@ -64,7 +64,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
                 href={(item.link as string) || '/'}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                className="block text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-background)] py-2"
+                className="flex items-center min-h-11 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-background)]"
                 onClick={() => setMobileOpen(false)}
               >
                 {(item.label as string) || 'Lien'}

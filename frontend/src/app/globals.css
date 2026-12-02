@@ -160,6 +160,15 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 /* ---------- Boutons ---------- */
+/* Cible tactile minimale 44×44 px (WCAG 2.5.5) pour les liens de navigation */
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  min-width: 44px;
+  padding-block: 0.25rem;
+}
 
 .btn {
   display: inline-flex;

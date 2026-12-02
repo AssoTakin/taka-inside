@@ -503,8 +503,8 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                     <span className={`${statutColor(statut)} text-[var(--color-background)] text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
                     <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{String(projet.tags || 'Projet')}</span>
                   </div>
-                  <Link href={`/projets/${slug}`}>
-                    <h3 className="font-display text-xl font-bold mb-2 group-hover:text-taka-yellow transition-colors">{String(projet.titre)}</h3>
+                  <Link href={`/projets/${slug}`} className="block py-2">
+                    <h3 className="font-display text-xl font-bold mb-1 group-hover:text-taka-yellow transition-colors">{String(projet.titre)}</h3>
                   </Link>
                   <p className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{String(projet.description || '')}</p>
                   <div className="mt-auto flex flex-wrap gap-3">

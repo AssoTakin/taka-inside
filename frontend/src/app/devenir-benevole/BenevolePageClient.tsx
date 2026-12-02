@@ -227,7 +227,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     type="button"
                     aria-pressed={form.skills.includes(skill)}
                     onClick={() => toggleArray("skills", skill)}
-                    className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                    className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.skills.includes(skill)
                         ? "bg-taka-green text-[var(--color-background)] border-taka-green"
                         : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
@@ -255,7 +255,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     type="button"
                     aria-pressed={form.availabilities.includes(a)}
                     onClick={() => toggleArray("availabilities", a)}
-                    className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                    className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.availabilities.includes(a)
                         ? "bg-taka-green text-[var(--color-background)] border-taka-green"
                         : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
