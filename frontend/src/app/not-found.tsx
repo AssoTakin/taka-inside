@@ -5,15 +5,17 @@ export default function NotFound() {
   return (
     <SiteLayout>
       <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)]">
-        <div className="text-center">
-          <h1 className="font-display text-8xl font-bold text-taka-black mb-4">404</h1>
+        <div className="text-center px-4">
+          <h1 className="font-display text-8xl font-bold text-[var(--color-foreground)] mb-4">404</h1>
           <p className="text-[var(--color-muted)] text-lg mb-8">Cette page n'existe pas ou a été déplacée.</p>
-          <Link
-            href="/"
-            className="bg-taka-yellow text-taka-black px-8 py-3 rounded-xl font-semibold hover:bg-opacity-90 transition-all"
-          >
-            Retour à l'accueil
-          </Link>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <Link href="/" className="btn btn-primary w-full sm:w-auto justify-center">
+              Retour à l&apos;accueil
+            </Link>
+            <Link href="/boutique" className="btn btn-ghost w-full sm:w-auto justify-center">
+              Voir la boutique
+            </Link>
+          </div>
         </div>
       </div>
     </SiteLayout>

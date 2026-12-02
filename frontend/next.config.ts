@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "https://takainside.vercel.app",
   },
+  async redirects() {
+    // /panier n'est pas une page : le panier est un tiroir global (CartDrawer).
+    // On renvoie les anciens liens vers la boutique au lieu de servir un 404.
+    return [{ source: "/panier", destination: "/boutique", permanent: true }];
+  },
   async rewrites() {
     return [];
   },

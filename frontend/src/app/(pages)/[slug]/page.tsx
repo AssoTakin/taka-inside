@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { notFound } from "next/navigation";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchPageContent, extractData, extractImage } from "@/lib/api";
 import type { Metadata } from "next";
@@ -12,6 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const pageRaw = await fetchPageContent(slug);
   const page = extractData(pageRaw);
+  if (!page) return { title: "Page introuvable", robots: { index: false, follow: false } };
   const seo = (page?.seo as Record<string, unknown>) || {};
   return {
     title: (seo.metaTitle as string) || (page?.title as string) || slug,
@@ -24,34 +26,8 @@ export default async function DynamicPage({ params }: Props) {
   const pageRaw = await fetchPageContent(slug);
   const page = extractData(pageRaw);
 
-  // Si Strapi n'a pas encore de données pour ce slug → afficher page "en construction"
-  if (!page) {
-    return (
-      <SiteLayout>
-        <div className="max-w-3xl mx-auto px-4 py-20 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-6">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-            </svg>
-            Configuration
-          </div>
-          <h1 className="font-display text-2xl md:text-3xl font-bold mb-4">
-            Page en cours de configuration
-          </h1>
-          <p className="text-[var(--color-muted)] mb-8">
-            Cette page sera bientôt disponible. Pour la configurer, connectez-vous à l'admin Strapi et créez une entrée dans "Page Contents" avec le slug <code className="bg-[var(--color-background)] px-2 py-1 rounded">{slug}</code>.
-          </p>
-          <Link href="/" className="btn btn-ghost">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
-            </svg>
-            Retour à l'accueil
-          </Link>
-        </div>
-      </SiteLayout>
-    );
-  }
+  // Slug inconnu de Strapi → vrai 404 (jamais de fausse page indexable)
+  if (!page) notFound();
 
   const title = (page.title as string) || 'Page';
   const subtitle = (page.subtitle as string) || '';
