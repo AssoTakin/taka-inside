@@ -133,16 +133,16 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
                     </Link>
                     <p className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{description}</p>
                     <div className="mt-auto flex flex-wrap gap-2">
-                      <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
+                      <Link href={`/projets/${slug}`} className="btn btn-primary text-sm basis-full justify-center">
                         Voir le projet
                       </Link>
                       {ctaDon && (
-                        <a href="/faire-un-don" className="btn btn-ghost text-sm">
+                        <a href="/faire-un-don" className="btn btn-ghost text-sm flex-1 justify-center">
                           Soutenir
                         </a>
                       )}
                       {ctaBenevole && (
-                        <Link href="/devenir-benevole" className="btn btn-ghost text-sm">
+                        <Link href="/devenir-benevole" className="btn btn-ghost text-sm flex-1 justify-center">
                           Bénévolat
                         </Link>
                       )}

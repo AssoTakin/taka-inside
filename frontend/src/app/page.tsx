@@ -71,10 +71,21 @@ function CtaButton({ cta, baseClass }: { cta?: Record<string, unknown> | null; b
   const isFullWidth = baseClass?.includes('w-full') || false;
   const className = `btn ${styleClass} ${baseClass || ''} ${isFullWidth ? 'flex' : 'inline-flex'} ${isFullWidth ? 'w-full' : 'w-full sm:w-auto'}`.trim();
 
+  const iconNode =
+    icon === "play" ? (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    ) : icon === "arrow" ? (
+      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+      </svg>
+    ) : null;
+
   const content = (
     <>
       {label}
-      {icon && <span>{icon}</span>}
+      {iconNode}
     </>
   );
 
@@ -294,7 +305,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-2 gap-8 items-center">
-          <div className="flex items-center gap-6">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
             <div className="relative flex-shrink-0">
               {logo ? (
                 <Image src={getImageUrl({ url: logo }) || logo} alt={title} width={120} height={120} className="w-24 h-24 md:w-32 md:h-32 rounded-2xl object-contain relative z-10 hover:animate-spin-slow transition-transform duration-300" />
@@ -308,7 +319,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/15 text-taka-red text-sm font-semibold mb-3 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-taka-red animate-pulse"></span>
                 EN DIRECT
-                <span className="flex items-end gap-[2px] h-3 ml-1">
+                <span className="hidden sm:flex items-end gap-[2px] h-3 ml-1" aria-hidden="true">
                   <span className="w-[3px] bg-taka-red rounded-full animate-equalizer" style={{ animationDelay: '0s' }}></span>
                   <span className="w-[3px] bg-taka-red rounded-full animate-equalizer" style={{ animationDelay: '0.15s' }}></span>
                   <span className="w-[3px] bg-taka-red rounded-full animate-equalizer" style={{ animationDelay: '0.3s' }}></span>
@@ -325,13 +336,13 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
               <p className="text-taka-black/70 mb-4">
                 <span className="font-semibold text-taka-black">{subtitle}</span> — <RichTextToPlain text={description} />
               </p>
-              <div className="flex flex-wrap gap-3">
-                <CtaButton cta={listenCta} baseClass="relative overflow-hidden animate-glow" />
+              <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+                <CtaButton cta={{ ...listenCta, style: "primary" }} baseClass="relative overflow-hidden btn-on-yellow" />
                 <a
                   href="https://play.google.com/store/apps/details?id=com.radioking.mibradio"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary w-full sm:w-auto"
                 >
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.303 2.303-8.633-8.635z"/>
@@ -508,16 +519,16 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                   </Link>
                   <p className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{String(projet.description || '')}</p>
                   <div className="mt-auto flex flex-wrap gap-3">
-                    <Link href={`/projets/${slug}`} className="btn btn-primary text-sm">
+                    <Link href={`/projets/${slug}`} className="btn btn-primary text-sm basis-full justify-center">
                       Voir le projet
                     </Link>
                     {ctaDon && (
-                      <Link href="/faire-un-don" className="btn btn-ghost text-sm">
+                      <Link href="/faire-un-don" className="btn btn-ghost text-sm flex-1 justify-center">
                         Soutenir
                       </Link>
                     )}
                     {ctaBenevole && (
-                      <Link href="/devenir-benevole" className="btn btn-ghost text-sm">
+                      <Link href="/devenir-benevole" className="btn btn-ghost text-sm flex-1 justify-center">
                         Bénévolat
                       </Link>
                     )}
@@ -580,12 +591,12 @@ function FeaturedArtistsSection({ section, artistes }: { section: Record<string,
                   <span className="text-xs text-taka-green font-semibold uppercase">Artiste</span>
                   <h3 className="font-display text-xl font-bold group-hover:text-taka-yellow transition-colors">{nom}</h3>
                   <p className="text-[var(--color-muted)] text-sm line-clamp-2">{bio}</p>
-                  <Link href={`/label-musical/${slug}`} className="btn btn-ghost text-sm">
+                  <span className="btn btn-ghost text-sm mt-1 pointer-events-none">
                     Écouter
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
                     </svg>
-                  </Link>
+                  </span>
                 </div>
               </Link>
             );

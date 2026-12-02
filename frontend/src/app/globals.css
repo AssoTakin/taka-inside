@@ -201,41 +201,46 @@ h1, h2, h3, h4, h5, h6, .font-display {
   transform: translateY(0);
 }
 
-.btn-secondary {
+/* Sur fond jaune, le primaire passe en noir : sinon le bouton disparaît dans le fond. */
+.btn.btn-on-yellow {
   background-color: #0A0A0A;
   color: #F5F3EF;
+  box-shadow: 0 10px 24px rgba(10, 10, 10, 0.18);
 }
 
-.btn-secondary:hover {
-  background-color: #1a1a1a;
-  transform: translateY(-1px);
+.btn.btn-on-yellow:hover {
+  background-color: #232323;
 }
 
+/* Hiérarchie : un seul bouton plein (primaire) par groupe d'actions.
+   Toute action secondaire = bouton contour, jamais un lien nu. */
+.btn-secondary,
 .btn-ghost {
   background-color: transparent;
-  color: #0A0A0A;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding-left: 0;
-  padding-right: 0;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  text-decoration: none;
 }
 
+.btn-secondary:hover,
 .btn-ghost:hover {
-  text-underline-offset: 5px;
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  transform: translateY(-1px);
 }
 
 /* Variantes inversées sur fond sombre */
 .btn-ghost-on-dark {
   background-color: transparent;
-  color: #F5F3EF;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  padding-left: 0;
-  padding-right: 0;
+  color: var(--color-background);
+  border: 1px solid color-mix(in srgb, var(--color-background) 38%, transparent);
+  text-decoration: none;
 }
 
 .btn-ghost-on-dark:hover {
-  text-underline-offset: 5px;
+  background-color: color-mix(in srgb, var(--color-background) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-background) 65%, transparent);
+  transform: translateY(-1px);
 }
 
 /* ---------- Section signature ---------- */
