@@ -1,6 +1,6 @@
 # CHANTIER DESIGN — état vivant (à lire avant toute action design)
 
-Dernière mise à jour : 2026-12-01 21:40 UTC
+Dernière mise à jour : 2026-12-02 (lots 9 et 10)
 Propriétaire : agent `taka-inside`
 Repo : `/root/taka-inside` · Front : `frontend/` (Next 16 / React 19 / Tailwind 4)
 
@@ -27,9 +27,9 @@ Repo : `/root/taka-inside` · Front : `frontend/` (Next 16 / React 19 / Tailwind
 | 6 | Palette sémantique `--color-*` + migration des classes hardcodées + contrastes AA | `b4288c6` | fait |
 | 6bis | Mode sombre retiré de la PR (appliqué à moitié) → `CHANTIER-DARK-MODE.md` | `e963028` | reporté |
 | 7 | `focus-visible`, `prefers-reduced-motion`, `AnimatedButton` | `e17b38a` | fait |
-| 8 | SEO/head : titres dupliqués `X \| Taka Inside \| Taka Inside`, `/boutique` et `/paiement` sans titre, h1 absent au SSR de la confirmation | à venir | en cours |
-| 9 | Refonte des pages intérieures sur `SectionRoot`/`SectionHeader` (elles n'utilisent encore que les tokens couleur) | — | **à faire** |
-| 10 | Cibles tactiles ≥ 44×44 px sur mobile | — | **à faire** |
+| 8 | SEO/head : titres dupliqués `X \| Taka Inside \| Taka Inside`, `/boutique` et `/paiement` sans titre, h1 absent au SSR de la confirmation | `6534bde` | fait |
+| 9 | Pages intérieures : heros migrés sur `SectionRoot`/`SectionHeader` (`as`, `rule`, eyebrow red/green) — boutique, association, label, 3 pages légales, page de don statique | `3efdee6` | fait |
+| 10 | Cibles tactiles ≥ 44×44 px : `.tap-link`, header, footer, contact, puces bénévole, cartes projet — audit 390 px = 0 cible < 44 px sur 10 pages | `3c3a06a` | fait |
 
 Docs de référence : `AUDIT-DESIGN-2026-12-01.md`, `PLAN-DESIGN-2026-12-01.md`, `RAPPORT-LOTS-2-4.md`.
 
@@ -50,7 +50,7 @@ Captures desktop 1440 et mobile 390 des 6 pages dans `design-captures/` (baselin
 - `npm run build` doit passer avant chaque commit.
 - Ne pas toucher : proxy `coming-soon`, bypass `taka-preview`, CSP, Stripe/Fedapay, contenu Strapi (sauf mention écrite).
 - Aucune nouvelle dépendance UI : tout est en Tailwind 4, on écrit les composants manquants.
-- Palette conservée : `#0A0A0A` / `#F5F3EF` / `#E5B800`, vert `#1B8A3A` = succès, rouge `#C41E3A` = urgence. Le jaune ne sert plus qu'au CTA primaire.
+- Palette conservée : `#0A0A0A` / `#F5F3EF` / `#E5B800`, vert `#147A32` (AA sur crème) = succès, rouge `#C41E3A` = urgence. Cible tactile : 44×44 px (WCAG 2.5.5). Le jaune ne sert plus qu'au CTA primaire.
 
 ## Rollback
 
