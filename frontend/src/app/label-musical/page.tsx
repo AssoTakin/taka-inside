@@ -4,6 +4,7 @@ import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList, getImageUrl, renderRichText, fetchLabelMusicalPage as fetchLabelMusicalPageData } from "@/lib/api";
 import type { Artiste, LabelMusicalPage, CtaButton } from "@/types";
+import { pageTitle } from "@/lib/seo";
 
 function buildHeroCta(
   cta: CtaButton | Record<string, unknown> | undefined,
@@ -32,10 +33,10 @@ function buildCta(cta: CtaButton | Record<string, unknown> | undefined) {
 
 function getPageMeta(page: LabelMusicalPage | null): Metadata {
   const seo = page?.seo;
-  const defaultTitle = "Label Musical | Taka Inside";
+  const defaultTitle = "Label Musical";
   const defaultDesc = "Découvrez les artistes et les projets du label musical Taka Inside.";
   return {
-    title: seo?.metaTitle || defaultTitle,
+    title: pageTitle(seo?.metaTitle || defaultTitle),
     description: seo?.metaDescription || defaultDesc,
     keywords: seo?.keywords,
     openGraph: seo?.ogImage?.url

@@ -1,8 +1,15 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+
+export const metadata: Metadata = {
+  title: "Boutique",
+  description:
+    "Les créations Taka Inside : vinyles, textiles et objets édités par l'association. Chaque achat soutient nos projets culturels au Bénin.",
+};
 
 interface Product {
   id: number;

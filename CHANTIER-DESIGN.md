@@ -8,7 +8,7 @@ Repo : `/root/taka-inside` · Front : `frontend/` (Next 16 / React 19 / Tailwind
 
 | Élément | Valeur |
 |---|---|
-| Branche de travail | `design/doctrine-pass` |
+| Branche de travail | `design/doctrine-pass-lot5` (PR #1) |
 | Branche de prod | `master` (intacte, `8f416ac`) |
 | Tag de rollback | `pre-doctrine-2026-12-01` → `8f416ac` (poussé) |
 | Build | `npm run build` = 0 erreur |
@@ -23,13 +23,21 @@ Repo : `/root/taka-inside` · Front : `frontend/` (Next 16 / React 19 / Tailwind
 | 2 | `btn-primary/secondary/ghost`, un CTA primaire par section, vert=succès, rouge=urgence | `543482a` | fait |
 | 3 | Émojis-icônes → SVG inline | `b75f80e` | fait |
 | 4 | Cartes projet : ratio 16/10, `line-clamp-3`, métadonnées rangées, un CTA | `19ec868` | fait |
-| 5 | Signature rasta-line + titres numérotés 01→07 (`SectionRoot` + `SectionHeader`) | — | **à faire** |
-| 6 | Pages de conversion : `font-display` sur h1 don/bénévole, titre `/paiement`, titres dupliqués `X \| Taka Inside \| Taka Inside` | — | **à faire** |
-| 7 | Cibles tactiles ≥ 44×44 px, contrastes après changement de couleurs | — | **à faire** |
+| 5 | `SectionRoot` / `SectionHeader` / `RastaLine` + tokens typo et rayons, accueil refactoré | `0b79e99` | fait |
+| 6 | Palette sémantique `--color-*` + migration des classes hardcodées + contrastes AA | `b4288c6` | fait |
+| 6bis | Mode sombre retiré de la PR (appliqué à moitié) → `CHANTIER-DARK-MODE.md` | `e963028` | reporté |
+| 7 | `focus-visible`, `prefers-reduced-motion`, `AnimatedButton` | `e17b38a` | fait |
+| 8 | SEO/head : titres dupliqués `X \| Taka Inside \| Taka Inside`, `/boutique` et `/paiement` sans titre, h1 absent au SSR de la confirmation | à venir | en cours |
+| 9 | Refonte des pages intérieures sur `SectionRoot`/`SectionHeader` (elles n'utilisent encore que les tokens couleur) | — | **à faire** |
+| 10 | Cibles tactiles ≥ 44×44 px sur mobile | — | **à faire** |
 
 Docs de référence : `AUDIT-DESIGN-2026-12-01.md`, `PLAN-DESIGN-2026-12-01.md`, `RAPPORT-LOTS-2-4.md`.
 
-## Preuve visuelle à produire (rien n'a encore été capturé après refonte)
+## Preuve visuelle (faite)
+
+Captures desktop 1440 et mobile 390 des 6 pages dans `design-captures/` (baseline, lots 5/6/7, après retrait du dark mode) + captures de la preview Vercel dans `design-captures/preview-final/`.
+
+## Procédure de capture
 
 1. `npm run dev` sur le port habituel, ou build + `npm start`.
 2. Auditer **toujours** via `?preview=taka2026` (sinon écran « Site en construction », c'est le proxy `src/proxy.ts`, pas un bug).

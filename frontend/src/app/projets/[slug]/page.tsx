@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
   const p = await fetchStrapiSingle(`projets?filters[slug][$eqi]=${normalizedSlug}&populate=*`);
-  if (!p) return { title: "Projet | Taka Inside" };
+  if (!p) return { title: "Projet" };
   return {
-    title: `${p.titre} | Taka Inside`,
+    title: String(p.titre || "Projet"),
     description: String(p.description || "").substring(0, 160),
   };
 }

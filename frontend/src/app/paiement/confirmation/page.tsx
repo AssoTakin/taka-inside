@@ -39,6 +39,7 @@ export default function ConfirmationPageWrapper() {
         <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-taka-yellow mx-auto mb-4" />
+            <h1 className="text-lg font-semibold mb-1">Vérification du paiement</h1>
             <p className="text-[var(--color-muted)]">Vérification du paiement...</p>
           </div>
         </div>

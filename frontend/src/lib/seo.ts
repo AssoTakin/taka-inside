@@ -26,23 +26,32 @@ export const defaultMetadata: Metadata = {
   publisher: "Taka Inside",
 };
 
+const BRAND_SUFFIX = /\s*[|—–-]\s*Taka Inside\s*$/i;
+
+/** Retire un suffixe « | Taka Inside » déjà présent : le template du layout
+ *  l'ajoute déjà, sinon on obtient « X | Taka Inside | Taka Inside ». */
+export function pageTitle(raw: string): string {
+  const cleaned = String(raw || "").trim().replace(BRAND_SUFFIX, "").trim();
+  return cleaned || "Taka Inside — L'Art au Service de l'Humain";
+}
+
 export function generatePageMetadata(
   title: string,
   description?: string,
   pathname?: string
 ): Metadata {
   return {
-    title,
+    title: pageTitle(title),
     description: description || defaultMetadata.description,
     openGraph: {
       ...defaultMetadata.openGraph,
       url: `https://takainside.org${pathname || ""}`,
-      title: `${title} | Taka Inside`,
+      title: `${pageTitle(title)} | Taka Inside`,
       description: description || (typeof defaultMetadata.description === "string" ? defaultMetadata.description : undefined),
     },
     twitter: {
       ...defaultMetadata.twitter,
-      title: `${title} | Taka Inside`,
+      title: `${pageTitle(title)} | Taka Inside`,
       description: description || (typeof defaultMetadata.description === "string" ? defaultMetadata.description : undefined),
     },
     alternates: { canonical: `https://takainside.org${pathname || ""}` },
