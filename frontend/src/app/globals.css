@@ -43,6 +43,8 @@
   --color-taka-yellow: #E5B800;
   --color-taka-red: #C41E3A;
   --color-taka-green: #147A32;   /* 4.9:1 avec le texte crème — AA */
+  --color-taka-blue: #1F5FA8;
+  --color-taka-light: #FFFFFF;   /* surfaces de formulaire sur fond crème */
 
   /* Polices */
   --font-display: var(--font-display);
@@ -158,6 +160,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 }
 
 /* ---------- Boutons ---------- */
+
 .btn {
   display: inline-flex;
   align-items: center;

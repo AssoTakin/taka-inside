@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 function blocksToText(blocks: unknown): string {
   if (!Array.isArray(blocks)) return "";
@@ -147,12 +149,18 @@ export default function BenevolePageClient({ content }: { content: Record<string
 
   return (
     <>
-      <section className="bg-taka-green text-[var(--color-background)] py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">{title}</h1>
-          <p className="text-lg md:text-xl text-[var(--color-background)]/90 max-w-2xl">{subtitle}</p>
-        </div>
-      </section>
+      <SectionRoot variant="green" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Rejoindre l'équipe"
+          eyebrowVariant="onRed"
+          title={title}
+          description={subtitle}
+          titleSize="lg"
+          descriptionMuted="strong"
+          rule
+        />
+      </SectionRoot>
 
       <section className="py-12 md:py-20 bg-taka-light">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">

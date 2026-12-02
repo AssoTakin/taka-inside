@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/api";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface Projet {
   [key: string]: unknown;
@@ -56,23 +57,22 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
     <>
       <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-4">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-              </svg>
-              Projets culturels, musicaux et sociaux
-            </div>
-            <h1 className="font-display text-3xl md:text-5xl font-bold">Nos <span className="text-taka-yellow">Projets</span></h1>
-            <p className="text-[var(--color-muted)] mt-4 max-w-xl">Découvrez les initiatives que nous portons pour promouvoir la culture béninoise et soutenir la communauté.</p>
-          </div>
+          <SectionHeader
+            as="h1"
+            eyebrow="Projets culturels, musicaux et sociaux"
+            title="Nos Projets"
+            accentWord="Projets"
+            description="Découvrez les initiatives que nous portons pour promouvoir la culture béninoise et soutenir la communauté."
+            titleSize="lg"
+            rule
+          />
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 -mt-2">
             {filters.map((f) => (
               <button
                 key={f.id}
                 onClick={() => setActiveFilter(f.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
+                className={`inline-flex items-center min-h-11 px-4 py-2 rounded-lg text-sm font-medium border transition-all ${
                   activeFilter === f.id
                     ? "border-taka-yellow text-taka-yellow bg-taka-yellow/10"
                     : "border-white/20 hover:border-taka-yellow hover:text-taka-yellow"
@@ -128,8 +128,8 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
                       <span className={`${statutColor(statut)} text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
                       {categorie ? <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{categorie}</span> : <span className="text-[var(--color-muted)] text-xs">Projet</span>}
                     </div>
-                    <Link href={`/projets/${slug}`}>
-                      <h3 className="font-display text-xl font-bold mb-2 text-[var(--color-card-foreground)] hover:text-[var(--color-accent)] transition-colors">{titre}</h3>
+                    <Link href={`/projets/${slug}`} className="block py-2">
+                      <h3 className="font-display text-xl font-bold mb-1 text-[var(--color-card-foreground)] hover:text-[var(--color-accent)] transition-colors">{titre}</h3>
                     </Link>
                     <p className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{description}</p>
                     <div className="mt-auto flex flex-wrap gap-2">

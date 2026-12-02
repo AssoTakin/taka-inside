@@ -1,4 +1,6 @@
 import SiteLayout from "@/components/layout/SiteLayout";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -9,11 +11,9 @@ export const metadata: Metadata = {
 export default function PolitiqueConfidentialitePage() {
   return (
     <SiteLayout>
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-3xl md:text-4xl font-bold">Politique de Confidentialité</h1>
-        </div>
-      </section>
+      <SectionRoot variant="black" spacing="sm" overflow="visible">
+        <SectionHeader as="h1" eyebrow="Informations légales" title="Politique de Confidentialité" titleSize="md" rule />
+      </SectionRoot>
 
       <section className="py-12 md:py-16 bg-[var(--color-background)]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">

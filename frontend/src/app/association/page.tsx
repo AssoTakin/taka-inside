@@ -1,4 +1,6 @@
 import SiteLayout from "@/components/layout/SiteLayout";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
@@ -48,19 +50,17 @@ export default async function AssociationPage() {
 
   return (
     <SiteLayout>
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-green/15 text-taka-green text-sm font-medium mb-4">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-              </svg>
-              Association à but non lucratif
-            </div>
-            <h1 className="font-display text-3xl md:text-5xl font-bold">Qui sommes-<span className="text-taka-green">nous ?</span></h1>
-          </div>
-        </div>
-      </section>
+      <SectionRoot variant="black" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Association à but non lucratif"
+          title="Qui sommes-nous ?"
+          accentWord="nous ?"
+          accent="green"
+          titleSize="lg"
+          rule
+        />
+      </SectionRoot>
 
       <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

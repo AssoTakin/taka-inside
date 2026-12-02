@@ -4,6 +4,7 @@ import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList, getImageUrl, renderRichText, fetchLabelMusicalPage as fetchLabelMusicalPageData } from "@/lib/api";
 import type { Artiste, LabelMusicalPage, CtaButton } from "@/types";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { pageTitle } from "@/lib/seo";
 
 function buildHeroCta(
@@ -174,22 +175,26 @@ export default async function LabelMusicalPage() {
           </div>
         )}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/15 text-taka-red text-sm font-medium mb-4">
-              <IconFor name={hero?.badgeIcon || "music"} />
-              {hero?.badgeText || "Label Musical"}
-            </div>
-            <h1 className="font-display text-4xl md:text-6xl lg:text-7xl font-bold mb-6">
-              {heroTitle} <span className="text-taka-red">{heroHighlighted}</span>
-            </h1>
-            {heroDescription && (
-              <div className="text-lg md:text-xl text-[var(--color-muted)] mb-8 leading-relaxed">{renderRichText(heroDescription)}</div>
-            )}
-            <div className="flex flex-wrap gap-4">
-              {heroPrimaryCta && <CtaButtonLink cta={heroPrimaryCta} variant="primary" />}
-              {heroSecondaryCta && <CtaButtonLink cta={heroSecondaryCta} variant="ghost" />}
-            </div>
-          </div>
+          <SectionHeader
+            as="h1"
+            className="max-w-3xl"
+            eyebrow={hero?.badgeText || "Label Musical"}
+            eyebrowVariant="red"
+            title={[heroTitle, heroHighlighted].filter(Boolean).join(" ")}
+            accentWord={heroHighlighted || undefined}
+            accent="red"
+            titleSize="xl"
+            description={heroDescription ? renderRichText(heroDescription) : undefined}
+            rule
+            cta={
+              (heroPrimaryCta || heroSecondaryCta) ? (
+                <div className="flex flex-wrap gap-4">
+                  {heroPrimaryCta && <CtaButtonLink cta={heroPrimaryCta} variant="primary" />}
+                  {heroSecondaryCta && <CtaButtonLink cta={heroSecondaryCta} variant="ghost" />}
+                </div>
+              ) : undefined
+            }
+          />
         </div>
       </section>
 

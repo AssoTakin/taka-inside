@@ -2,6 +2,8 @@ import SiteLayout from "@/components/layout/SiteLayout";
 import { Metadata } from "next";
 import { fetchPageContent, fetchSiteConfig, extractData } from "@/lib/api";
 import ContactForm from "@/components/ContactForm";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const raw = await fetchPageContent("contact");
@@ -38,12 +40,16 @@ export default async function ContactPage() {
 
   return (
     <SiteLayout>
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="font-display text-3xl md:text-5xl font-bold">{title}</h1>
-          <p className="mt-4 max-w-xl text-[var(--color-muted)]">{subtitle}</p>
-        </div>
-      </section>
+      <SectionRoot variant="black" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Écrivez-nous"
+          title={title}
+          description={subtitle}
+          titleSize="lg"
+          rule
+        />
+      </SectionRoot>
 
       <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

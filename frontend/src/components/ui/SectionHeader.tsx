@@ -1,10 +1,11 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { RastaLine } from "./RastaLine";
 
 type HeaderAlign = "left" | "center" | "right";
 type HeaderAccent = "yellow" | "red" | "green" | "black" | "white";
-type EyebrowVariant = "default" | "onDark" | "onYellow" | "onRed";
+type EyebrowVariant = "default" | "red" | "green" | "onDark" | "onYellow" | "onRed";
 type TitleSize = "sm" | "md" | "lg" | "xl";
 type DescriptionSize = "sm" | "md" | "lg";
 type DescriptionMuted = "default" | "strong" | "subtle";
@@ -17,9 +18,13 @@ export interface SectionHeaderProps {
   eyebrowVariant?: EyebrowVariant;
   title: React.ReactNode;
   accentWord?: string;
-  description?: string;
+  description?: React.ReactNode;
   cta?: React.ReactNode;
   titleSize?: TitleSize;
+  /** Niveau sémantique du titre : h2 dans une section, h1 pour un hero de page. */
+  as?: "h1" | "h2";
+  /** Filet signature sous le titre. */
+  rule?: boolean;
   descriptionSize?: DescriptionSize;
   descriptionMuted?: DescriptionMuted;
   "aria-label"?: string;
@@ -45,6 +50,8 @@ const eyebrowClasses: Record<EyebrowVariant, string> = {
   onDark: "bg-[var(--color-card)]/10 text-[var(--color-background)]",
   onYellow: "bg-[var(--color-foreground)]/10 text-taka-black",
   onRed: "bg-[var(--color-card)]/15 text-[var(--color-background)]",
+  red: "bg-taka-red/15 text-taka-red",
+  green: "bg-taka-green/15 text-taka-green",
 };
 
 const titleSizeClasses: Record<TitleSize, string> = {
@@ -77,6 +84,8 @@ export function SectionHeader({
   description,
   cta,
   titleSize = "md",
+  as: TitleTag = "h2",
+  rule = false,
   descriptionSize = "md",
   descriptionMuted = "default",
   "aria-label": ariaLabel,
@@ -119,19 +128,32 @@ export function SectionHeader({
             {eyebrow}
           </span>
         )}
-        <h2 className={cn("font-display font-bold leading-[1.05] tracking-tight", titleSizeClasses[titleSize])}>
+        <TitleTag className={cn("font-display font-bold leading-[1.05] tracking-tight", titleSizeClasses[titleSize])}>
           {renderTitle()}
-        </h2>
+        </TitleTag>
+        {rule && <RastaLine size="sm" className="mt-5 w-24 rounded-full overflow-hidden" />}
         {description && (
-          <p
-            className={cn(
-              "max-w-2xl leading-relaxed mt-3",
-              descriptionSizeClasses[descriptionSize],
-              descriptionMutedClasses[descriptionMuted]
-            )}
-          >
-            {description}
-          </p>
+          typeof description === "string" ? (
+            <p
+              className={cn(
+                "max-w-2xl leading-relaxed mt-3",
+                descriptionSizeClasses[descriptionSize],
+                descriptionMutedClasses[descriptionMuted]
+              )}
+            >
+              {description}
+            </p>
+          ) : (
+            <div
+              className={cn(
+                "max-w-2xl leading-relaxed mt-3",
+                descriptionSizeClasses[descriptionSize],
+                descriptionMutedClasses[descriptionMuted]
+              )}
+            >
+              {description}
+            </div>
+          )
         )}
       </div>
       {cta && <div className="flex-shrink-0">{cta}</div>}
