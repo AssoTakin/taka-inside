@@ -56,3 +56,7 @@ frontend/.env.local
 
 .vercel
 __pycache__/
+
+# Captures de recette design (régénérables, non versionnées)
+design-captures/
+design-captures-*.zip
