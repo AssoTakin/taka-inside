@@ -16,7 +16,6 @@
     "deploy:prod": "python3 scripts/safe-deploy.py && vercel deploy --prod"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1059.0",
     "@aws-sdk/s3-request-presigner": "^3.1059.0",
     "@stripe/react-stripe-js": "^6.5.0",
     "@stripe/stripe-js": "^9.7.0",
