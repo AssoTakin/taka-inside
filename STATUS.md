@@ -153,14 +153,15 @@
 
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
-| 1 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image ; l'image KIKOKO stockée sur R2 renvoie **400** → fiche produit sans visuel | assets + provider |
-| 2 | 🟡 P1 | Strapi : exposer les médias via une URL publique (bucket public ou domaine custom R2) au lieu de l'endpoint brut `*.r2.cloudflarestorage.com` | config Cloudflare |
-| 3 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | — |
-| 4 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`) | Sam |
-| 5 | 🟢 P2 | Champ `url_telechargement` du produit KIKOKO dans Strapi | — |
-| 6 | 🟢 P2 | Seed `page-contents` et `config-menus` | — |
-| 7 | 🔵 P3 | 3 erreurs `tsc` préexistantes dans `e2e/checkout-payment-methods.spec.ts` (`implicitly any`) | — |
-| 8 | 🔵 P3 | Renommer branche `master` → `main` (alignement convention) | — |
+| 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
+| 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image (fallback logo) ; images produits stockées sur R2 privé (400) — les pages utilisent des fallbacks `public/images/` | assets produits |
+| 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
+| 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
+| 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
+| 6 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
+| 7 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
+| 8 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
+| 9 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
 
 ---
 
