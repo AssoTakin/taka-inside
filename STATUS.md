@@ -104,7 +104,8 @@
 
 - `titre`, `prix`, `description`, `type` (`merch`/`ticket`/`digital`)
 - `image` (média upload Strapi — servi par le proxy `GET /api/media/<clé>` depuis R2)
-- `url_telechargement` (lien fichier digital)
+- `url_telechargement` (obsolète : le lien de téléchargement est généré par commande)
+- `fichier_numerique` (média Strapi du fichier livré — **source de vérité** de la livraison)
 - `slug` (URL SEO)
 
 ---
@@ -125,7 +126,7 @@
 |-----------|----------|--------|
 | Images Strapi | Cloudflare R2 (`taka-inside-digital`) via proxy Strapi `GET /api/media/<clé>` | ✅ Réparé (03/12/2026) |
 | Image KIKOKO | `frontend/public/images/kikoko-cover.jpg` + média R2 | ✅ Asset statique Vercel |
-| Fichiers digitaux | Cloudflare R2 (`taka-inside-digital`) | ✅ Privé, streaming serveur |
+| Fichiers digitaux | Cloudflare R2 via `fichier_numerique` → proxy Strapi | ✅ Livraison réparée (03/12/2026) |
 | Uploads futurs | R2 via API Strapi (S3 provider, `baseUrl = <PUBLIC_URL>/api/media`) | ✅ Opérationnel |
 
 **Chaîne du correctif (03/12/2026)** : bucket R2 privé (400) → proxy lecture `backend/src/api/media/{controllers,routes}/media.ts` (SDK S3, credentials serveur, `Cache-Control: immutable`) → `baseUrl` dans `backend/config/plugins.ts` pour que tout nouvel upload reçoive une URL `/api/media/...` → côté frontend `src/lib/media.ts#toPublicMediaUrl()` réécrit les URLs héritées `*.r2.cloudflarestorage.com`.
@@ -159,7 +160,7 @@
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
 | 2 | 🟡 P1 | Médias produits : visuels provisoires versionnés dans `frontend/public/images/produits/` (T-shirt et Single = **produits à finaliser**, pas de vrai visuel disponible). Stockage Strapi **réparé** (proxy R2). Reste : remplacer les visuels dès réception | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
-| 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
+| 4 | ✅ | Flux de livraison digital (token → quota 3 → proxy média → ZIP) vérifié en prod, SHA-256 identique à la source (`aa8243b`) ; reste à faire un vrai paiement Stripe live | — |
 | 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
 | 6 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
 | 7 | 🟢 P2 | R2 : bucket privé → domaine custom public (optionnel, perf) ; le proxy Strapi suffit fonctionnellement | Cloudflare (session navigateur requise) |
