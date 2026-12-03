@@ -56,7 +56,15 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
       </button>
 
       {mobileOpen && (
-        <div className="surface-dark lg:hidden fixed left-0 right-0 top-20 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-[var(--color-inverse)] border-t border-[var(--color-border)] shadow-2xl">
+        <>
+          <button
+            type="button"
+            aria-hidden="true"
+            tabIndex={-1}
+            onClick={() => setMobileOpen(false)}
+            className="lg:hidden fixed inset-0 top-20 z-30 bg-black/60 cursor-default"
+          />
+          <div className="surface-dark lg:hidden fixed left-0 right-0 top-20 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-2xl bg-[var(--color-inverse)] border-t border-b border-[var(--color-border)] shadow-2xl">
           <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
             {menuItems.map((item) => (
               <Link
@@ -78,7 +86,8 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
               {cta?.label || 'Faire un Don'}
             </Link>
           </div>
-        </div>
+          </div>
+        </>
       )}
     </>
   );
