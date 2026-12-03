@@ -20,8 +20,8 @@ const base = "relative inline-flex items-center justify-center font-display font
 const variants = {
   primary: "bg-[var(--color-accent)] text-[var(--color-primary-foreground)] hover:bg-[var(--color-accent-hover)] shadow-sm hover:shadow-md",
   secondary: "bg-[var(--color-primary)] text-[var(--color-primary-foreground)] hover:opacity-90",
-  outline: "border-2 border-current text-[var(--color-foreground)] hover:bg-[var(--color-foreground)] hover:text-[var(--color-background)]",
-  white: "bg-[var(--color-card)] text-taka-black hover:bg-[var(--color-muted-bg)]",
+  outline: "border-2 border-current text-[var(--color-foreground)] hover:bg-[var(--color-inverse)] hover:text-[var(--color-inverse-foreground)]",
+  white: "bg-[var(--color-card)] text-[var(--color-card-foreground)] hover:bg-[var(--color-muted-bg)]",
 };
 
 const sizes = {

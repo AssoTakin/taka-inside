@@ -133,7 +133,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               )}
               {isDigital && (
-                <span className="absolute top-4 left-4 bg-taka-red text-[var(--color-background)] text-xs font-bold px-3 py-1.5 rounded-lg">
+                <span className="absolute top-4 left-4 bg-taka-red text-[var(--color-inverse-foreground)] text-xs font-bold px-3 py-1.5 rounded-lg">
                   ALBUM DIGITAL
                 </span>
               )}
@@ -165,8 +165,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     <div>
-                      <p className="text-sm font-semibold text-taka-black">Téléchargement après achat</p>
-                      <p className="text-sm text-taka-black">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
+                      <p className="text-sm font-semibold text-[var(--color-foreground)]">Téléchargement après achat</p>
+                      <p className="text-sm text-[var(--color-foreground)]">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
                     </div>
                   </div>
                 </div>

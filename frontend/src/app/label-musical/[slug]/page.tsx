@@ -135,7 +135,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
   return (
     <SiteLayout>
       {/* Hero / Cover */}
-      <section className="surface-dark relative bg-[var(--color-foreground)] text-[var(--color-background)] overflow-hidden">
+      <section className="surface-dark relative bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] overflow-hidden">
         {coverUrl ? (
           <div className="absolute inset-0 z-0">
             <Image src={coverUrl} alt={nom} fill className="object-cover opacity-30" sizes="100vw" priority />
@@ -143,7 +143,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
           </div>
         ) : null}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
-          <Link href="/label-musical" className="text-[var(--color-muted)] hover:text-[var(--color-background)] transition-colors inline-flex items-center gap-2 mb-8">
+          <Link href="/label-musical" className="text-[var(--color-muted)] hover:text-[var(--color-inverse-foreground)] transition-colors inline-flex items-center gap-2 mb-8">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/>
             </svg>
@@ -171,8 +171,8 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       rel="noopener noreferrer"
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                         link.type === "streaming"
-                          ? "bg-taka-yellow text-taka-black hover:bg-[var(--color-card)]"
-                          : "bg-[var(--color-card)]/10 text-[var(--color-background)] hover:bg-[var(--color-card)] hover:text-taka-black"
+                          ? "bg-taka-yellow text-taka-black hover:brightness-95"
+                          : "bg-[var(--color-card)]/10 text-[var(--color-inverse-foreground)] hover:bg-[var(--color-card)] hover:text-[var(--color-foreground)]"
                       }`}
                     >
                       {platformIcons[link.platform] || shortLabels[link.platform] || link.platform}
@@ -193,15 +193,15 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               {/* Biographie */}
               {biographie ? (
                 <section>
-                  <h2 className="font-display text-2xl md:text-3xl font-bold text-taka-black mb-4">Biographie</h2>
-                  <div className="prose prose-lg max-w-none text-taka-black/80 whitespace-pre-line" dangerouslySetInnerHTML={{ __html: biographie }} />
+                  <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-foreground)] mb-4">Biographie</h2>
+                  <div className="prose prose-lg max-w-none text-[var(--color-foreground)]/80 whitespace-pre-line" dangerouslySetInnerHTML={{ __html: biographie }} />
                 </section>
               ) : null}
 
               {/* Discographie */}
               {discographie.length > 0 ? (
                 <section>
-                  <h2 className="font-display text-2xl md:text-3xl font-bold text-taka-black mb-6">Discographie</h2>
+                  <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-foreground)] mb-6">Discographie</h2>
                   <div className="grid sm:grid-cols-2 gap-6">
                     {discographie.map((album, idx) => {
                       const titre = asString(album.titre);
@@ -242,11 +242,11 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs text-taka-red font-semibold uppercase">{type}</p>
-                              <h3 className="font-display text-lg font-bold text-taka-black truncate">{titre}</h3>
+                              <h3 className="font-display text-lg font-bold text-[var(--color-foreground)] truncate">{titre}</h3>
                               {dateSortie ? <p className="text-sm text-[var(--color-muted)]">{dateSortie}</p> : null}
                             </div>
                           </div>
-                          {description ? <p className="text-sm text-taka-black/70 mt-3 line-clamp-3">{description}</p> : null}
+                          {description ? <p className="text-sm text-[var(--color-foreground)]/70 mt-3 line-clamp-3">{description}</p> : null}
                           {audioUrl ? (
                             <div className="mt-3">
                               <AudioPreviewPlayer url={audioUrl} title={`${titre} — ${audioType === "full" ? "morceau complet" : "extrait"}`} />
@@ -290,7 +290,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               {/* Actualités */}
               {actualites.length > 0 ? (
                 <section>
-                  <h2 className="font-display text-2xl md:text-3xl font-bold text-taka-black mb-6">Actualités</h2>
+                  <h2 className="font-display text-2xl md:text-3xl font-bold text-[var(--color-foreground)] mb-6">Actualités</h2>
                   <div className="space-y-6">
                     {actualites.map((actu, idx) => {
                       const titre = asString(actu.titre);
@@ -308,8 +308,8 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                             ) : null}
                             <div className="flex-1">
                               {date ? <time className="text-sm text-taka-red font-medium">{formatDate(date)}</time> : null}
-                              <h3 className="font-display text-xl font-bold text-taka-black mt-1">{titre}</h3>
-                              {contenu ? <div className="prose prose-sm max-w-none text-taka-black/80 mt-2" dangerouslySetInnerHTML={{ __html: contenu }} /> : null}
+                              <h3 className="font-display text-xl font-bold text-[var(--color-foreground)] mt-1">{titre}</h3>
+                              {contenu ? <div className="prose prose-sm max-w-none text-[var(--color-foreground)]/80 mt-2" dangerouslySetInnerHTML={{ __html: contenu }} /> : null}
                               {lien ? (
                                 <a href={lien} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-taka-red font-medium mt-3 hover:underline">
                                   Lire la suite
@@ -331,7 +331,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               {/* Concerts */}
               {concerts.length > 0 ? (
                 <section className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
-                  <h2 className="font-display text-xl font-bold text-taka-black mb-4">Prochains concerts</h2>
+                  <h2 className="font-display text-xl font-bold text-[var(--color-foreground)] mb-4">Prochains concerts</h2>
                   <div className="space-y-4">
                     {concerts.map((concert, idx) => {
                       const ville = asString(concert.ville);
@@ -341,7 +341,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                       return (
                         <div key={idx} className="border-l-4 border-taka-red pl-4">
                           <p className="text-sm text-taka-red font-semibold">{formatDate(dateRaw)}</p>
-                          <p className="font-bold text-taka-black">{ville}{salle ? ` — ${salle}` : ""}</p>
+                          <p className="font-bold text-[var(--color-foreground)]">{ville}{salle ? ` — ${salle}` : ""}</p>
                           {lienTicket ? (
                             <a href={lienTicket} target="_blank" rel="noopener noreferrer" className="text-sm text-taka-red hover:underline mt-1 inline-block">Billetterie →</a>
                           ) : null}
@@ -355,7 +355,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               {/* Produits liés */}
               {produits.length > 0 ? (
                 <section className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)] shadow-sm">
-                  <h2 className="font-display text-xl font-bold text-taka-black mb-4">Boutique &amp; billets</h2>
+                  <h2 className="font-display text-xl font-bold text-[var(--color-foreground)] mb-4">Boutique &amp; billets</h2>
                   <div className="space-y-4">
                     {produits.map((produit) => {
                       const image = produit.images?.[0]?.url ? getImageUrl(produit.images[0]) : null;
@@ -378,7 +378,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
                             )}
                           </div>
                           <div className="flex-1">
-                            <p className="font-bold text-taka-black group-hover:text-taka-yellow transition-colors">{produit.nom}</p>
+                            <p className="font-bold text-[var(--color-foreground)] group-hover:text-taka-yellow transition-colors">{produit.nom}</p>
                             <p className="text-sm text-[var(--color-muted)]">{produit.prix === 0 ? "Gratuit" : `${prix.toFixed(2)} ${symbol}`}</p>
                           </div>
                         </Link>
@@ -393,7 +393,7 @@ export default async function ArtistePage({ params }: { params: Promise<{ slug: 
               ) : null}
 
               {/* CTA Label */}
-              <section className="surface-dark bg-[var(--color-foreground)] rounded-2xl p-6 text-[var(--color-background)]">
+              <section className="surface-dark bg-[var(--color-inverse)] rounded-2xl p-6 text-[var(--color-inverse-foreground)]">
                 <h2 className="font-display text-xl font-bold mb-2">Découvrir le label</h2>
                 <p className="text-[var(--color-muted)] text-sm mb-4">Explorez tous les artistes, albums et projets du label Taka Inside.</p>
                 <Link href="/label-musical" className="btn btn-primary text-sm">

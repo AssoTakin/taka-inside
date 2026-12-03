@@ -24,7 +24,7 @@ function statutColor(s: string) {
     case 'en_cours': return 'bg-taka-green';
     case 'a_venir': return 'bg-taka-yellow text-taka-black';
     case 'urgent': return 'bg-taka-red';
-    case 'termine': return 'bg-taka-gray text-[var(--color-background)]';
+    case 'termine': return 'bg-taka-gray text-[var(--color-inverse-foreground)]';
     default: return 'bg-taka-gray';
   }
 }
@@ -194,7 +194,7 @@ export default async function HomePage() {
   return (
     <SiteLayout>
       {/* Hero */}
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] relative overflow-hidden">
+      <section className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] relative overflow-hidden">
         {heroBg && (
           <div className="absolute inset-0 -z-10">
             <Image src={getImageUrl({ url: heroBg }) || heroBg} alt="" fill className="object-cover opacity-30" priority />
@@ -219,7 +219,7 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-taka-cream to-transparent"></div>
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[var(--color-background)] to-transparent"></div>
       </section>
 
       {/* Dynamic sections */}
@@ -289,17 +289,17 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
   }
 
   return (
-    <SectionWrapper className="py-12 md:py-20 bg-taka-yellow relative overflow-hidden">
-      <svg className="absolute top-6 left-8 w-8 h-8 text-[var(--color-background)]/40 animate-float-note" style={{ animationDelay: '0s' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <SectionWrapper className="py-12 md:py-20 bg-taka-yellow text-taka-black relative overflow-hidden">
+      <svg className="absolute top-6 left-8 w-8 h-8 text-[var(--color-inverse-foreground)]/40 animate-float-note" style={{ animationDelay: '0s' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
       </svg>
-      <svg className="absolute top-12 right-20 w-7 h-7 text-[var(--color-background)]/30 animate-float-note" style={{ animationDelay: '1s' }} fill="currentColor" viewBox="0 0 24 24">
+      <svg className="absolute top-12 right-20 w-7 h-7 text-[var(--color-inverse-foreground)]/30 animate-float-note" style={{ animationDelay: '1s' }} fill="currentColor" viewBox="0 0 24 24">
         <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
       </svg>
-      <svg className="absolute bottom-8 left-1/4 w-6 h-6 text-[var(--color-background)]/25 animate-float-note" style={{ animationDelay: '2s' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <svg className="absolute bottom-8 left-1/4 w-6 h-6 text-[var(--color-inverse-foreground)]/25 animate-float-note" style={{ animationDelay: '2s' }} fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
       </svg>
-      <svg className="absolute bottom-10 right-1/3 w-7 h-7 text-[var(--color-background)]/35 animate-float-note" style={{ animationDelay: '0.5s' }} fill="currentColor" viewBox="0 0 24 24">
+      <svg className="absolute bottom-10 right-1/3 w-7 h-7 text-[var(--color-inverse-foreground)]/35 animate-float-note" style={{ animationDelay: '0.5s' }} fill="currentColor" viewBox="0 0 24 24">
         <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
       </svg>
 
@@ -310,7 +310,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
               {logo ? (
                 <Image src={getImageUrl({ url: logo }) || logo} alt={title} width={120} height={120} className="w-24 h-24 md:w-32 md:h-32 rounded-2xl object-contain relative z-10 hover:animate-spin-slow transition-transform duration-300" />
               ) : (
-                <div className="surface-dark w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-[var(--color-foreground)] flex items-center justify-center text-[var(--color-background)] font-display text-xl">
+                <div className="surface-dark w-24 h-24 md:w-32 md:h-32 rounded-2xl bg-[var(--color-inverse)] flex items-center justify-center text-[var(--color-inverse-foreground)] font-display text-xl">
                   {title.slice(0, 2).toUpperCase()}
                 </div>
               )}
@@ -361,7 +361,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
                   href={link.link}
                   target={link.isExternal ? "_blank" : undefined}
                   rel={link.isExternal ? "noopener noreferrer" : undefined}
-                  className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-foreground)] flex items-center justify-center text-[var(--color-background)] hover:bg-[var(--color-card)] hover:text-taka-black transition-all"
+                  className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-inverse)] flex items-center justify-center text-[var(--color-inverse-foreground)] hover:bg-[var(--color-inverse-foreground)] hover:text-[var(--color-inverse)] transition-all"
                   aria-label={link.label}
                 >
                   <SocialIcon platform={link.icon || link.label} />
@@ -374,14 +374,14 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-foreground)] flex items-center justify-center text-[var(--color-background)] hover:bg-[var(--color-card)] hover:text-taka-black transition-all"
+                  className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-inverse)] flex items-center justify-center text-[var(--color-inverse-foreground)] hover:bg-[var(--color-inverse-foreground)] hover:text-[var(--color-inverse)] transition-all"
                   aria-label={social.platform}
                 >
                   <SocialIcon platform={social.platform} />
                 </a>
               ))
             ) : (
-              <p className="text-taka-black/50 text-sm">Réseaux sociaux à venir...</p>
+              <p className="text-[var(--color-muted)] text-sm">Réseaux sociaux à venir...</p>
             )}
           </div>
         </div>
@@ -400,7 +400,7 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
   const lastWord = titleParts.pop() || '';
   const titleStart = titleParts.join(' ');
 
-  const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-taka-black'];
+  const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-[var(--color-foreground)]'];
 
   return (
     <SectionRoot variant="cream" spacing="md">
@@ -511,7 +511,7 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                 </div>
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`${statutColor(statut)} text-[var(--color-background)] text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
+                    <span className={`${statutColor(statut)} text-[var(--color-inverse-foreground)] text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
                     <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{String(projet.tags || 'Projet')}</span>
                   </div>
                   <Link href={`/projets/${slug}`} className="block py-2">
@@ -610,7 +610,7 @@ function FeaturedArtistsSection({ section, artistes }: { section: Record<string,
 function StatsSection({ section }: { section: Record<string, unknown> }) {
   const stats = (section.stats as Record<string, unknown>[] | undefined) || [];
 
-  const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-taka-black'];
+  const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-[var(--color-foreground)]'];
 
   return (
     <SectionWrapper className="py-16 md:py-24 bg-[var(--color-background)]">
@@ -639,12 +639,12 @@ function NewsletterSection({ section }: { section: Record<string, unknown> }) {
   const buttonText = String(section.buttonText || 'S\'inscrire');
 
   return (
-    <SectionWrapper className="surface-dark py-16 md:py-24 bg-[var(--color-foreground)] text-[var(--color-background)]">
+    <SectionWrapper className="surface-dark py-16 md:py-24 bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">{title}</h2>
         {description && <p className="text-[var(--color-muted)] mb-8 max-w-2xl mx-auto">{description}</p>}
         <form className="max-w-md mx-auto flex flex-col sm:flex-row gap-3">
-          <input type="email" placeholder={placeholder} className="flex-1 px-4 py-3 rounded-xl bg-[var(--color-card)]/10 border border-white/20 text-[var(--color-background)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-taka-yellow" />
+          <input type="email" placeholder={placeholder} className="flex-1 px-4 py-3 rounded-xl bg-[var(--color-card)]/10 border border-white/20 text-[var(--color-inverse-foreground)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-taka-yellow" />
           <button type="submit" className="btn btn-primary">{buttonText}</button>
         </form>
       </div>
@@ -667,7 +667,7 @@ function CtaDonSection({ section, benevoleSection }: { section: Record<string, u
     <SectionWrapper className="py-16 md:py-24 bg-taka-yellow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-2 gap-8 items-stretch">
-          <div className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] rounded-2xl p-6 sm:p-8 md:p-12 flex flex-col">
+          <div className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] rounded-2xl p-6 sm:p-8 md:p-12 flex flex-col">
             <div className="w-14 h-14 rounded-xl bg-taka-green/20 flex items-center justify-center mb-6">
               <svg className="w-7 h-7 text-taka-green" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
             </div>
@@ -752,7 +752,7 @@ function SocialSection({ section, socialLinks }: { section: Record<string, unkno
   return (
     <SectionWrapper className="py-12 bg-taka-yellow">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        {description && <p className="text-taka-black/70 mb-4">{description}</p>}
+        {description && <p className="text-[var(--color-foreground)]/70 mb-4">{description}</p>}
         <div className="flex justify-center gap-3">
           {links.length > 0 ? (
             links.map((social) => (
@@ -761,14 +761,14 @@ function SocialSection({ section, socialLinks }: { section: Record<string, unkno
                 href={social.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-foreground)] flex items-center justify-center text-[var(--color-background)] hover:bg-[var(--color-card)] hover:text-taka-black transition-all"
+                className="surface-dark w-12 h-12 rounded-xl bg-[var(--color-inverse)] flex items-center justify-center text-[var(--color-inverse-foreground)] hover:bg-[var(--color-inverse-foreground)] hover:text-[var(--color-inverse)] transition-all"
                 aria-label={social.platform}
               >
                 <SocialIcon platform={social.platform} />
               </a>
             ))
           ) : (
-            <p className="text-taka-black/50 text-sm">Réseaux sociaux à venir...</p>
+            <p className="text-[var(--color-muted)] text-sm">Réseaux sociaux à venir...</p>
           )}
         </div>
       </div>

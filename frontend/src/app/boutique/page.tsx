@@ -172,7 +172,7 @@ export default async function BoutiquePage() {
                       <span className="text-[var(--color-muted)]">Image produit</span>
                     )}
                     {product.type === "digital" && (
-                      <span className="absolute top-3 left-3 bg-taka-red text-[var(--color-background)] text-xs font-bold px-2 py-1 rounded-lg">
+                      <span className="absolute top-3 left-3 bg-taka-red text-[var(--color-inverse-foreground)] text-xs font-bold px-2 py-1 rounded-lg">
                         ALBUM DIGITAL
                       </span>
                     )}

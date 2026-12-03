@@ -18,7 +18,7 @@ export function RastaLine({ className, size = "md" }: RastaLineProps) {
       <span className="flex-1 bg-taka-red" />
       <span className="flex-1 bg-taka-yellow" />
       <span className="flex-1 bg-taka-green" />
-      <span className="flex-1 bg-[var(--color-foreground)]" />
+      <span className="flex-1 bg-[var(--color-inverse)]" />
     </div>
   );
 }

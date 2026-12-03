@@ -55,7 +55,7 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
 
   return (
     <>
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
+      <section className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             as="h1"

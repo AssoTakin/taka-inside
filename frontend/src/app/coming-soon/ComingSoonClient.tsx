@@ -60,7 +60,7 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
             height={96}
             className="h-24 w-24 rounded-full mx-auto mb-4 object-cover"
           />
-          <h1 className="font-display text-3xl font-bold text-taka-black">{title}</h1>
+          <h1 className="font-display text-3xl font-bold text-[var(--color-foreground)]">{title}</h1>
           <p className="text-[var(--color-muted)] mt-2">{tagline}</p>
         </div>
 
@@ -93,7 +93,7 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
             <button
               type="submit"
               disabled={loading || !password}
-              className="surface-dark w-full py-3 bg-[var(--color-foreground)] text-[var(--color-background)] rounded-xl font-semibold hover:bg-taka-yellow hover:text-taka-black transition-all disabled:opacity-50"
+              className="surface-dark w-full py-3 bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] rounded-xl font-semibold hover:bg-taka-yellow hover:text-taka-black transition-all disabled:opacity-50"
             >
               {loading ? "Vérification..." : "Accéder au site"}
             </button>

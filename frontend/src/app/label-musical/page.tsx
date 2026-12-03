@@ -167,7 +167,7 @@ export default async function LabelMusicalPage() {
   return (
     <SiteLayout>
       {/* Hero */}
-      <section id="top" className="surface-dark relative bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24 overflow-hidden">
+      <section id="top" className="surface-dark relative bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] py-16 md:py-24 overflow-hidden">
         {heroBgUrl && (
           <div className="absolute inset-0 z-0">
             <Image src={heroBgUrl} alt="" fill className="object-cover opacity-30" sizes="100vw" priority />
@@ -209,8 +209,8 @@ export default async function LabelMusicalPage() {
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-taka-red/10 text-taka-red mb-4">
                     <IconFor name={stat.icon} />
                   </div>
-                  <p className="font-display text-3xl md:text-4xl font-bold text-taka-black">{stat.value}</p>
-                  <p className="text-taka-black font-medium mt-1">{stat.label}</p>
+                  <p className="font-display text-3xl md:text-4xl font-bold text-[var(--color-foreground)]">{stat.value}</p>
+                  <p className="text-[var(--color-foreground)] font-medium mt-1">{stat.label}</p>
                   {stat.description && <p className="text-[var(--color-muted)] text-sm mt-1">{stat.description}</p>}
                 </div>
               ))}
@@ -225,7 +225,7 @@ export default async function LabelMusicalPage() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
               <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Artistes du label</span>
-              <h2 className="font-display text-3xl md:text-4xl font-bold text-taka-black mt-2">{artistsSectionTitle}</h2>
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--color-foreground)] mt-2">{artistsSectionTitle}</h2>
               {artistsSectionDescription && (
                 <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(artistsSectionDescription)}</div>
               )}
@@ -283,7 +283,7 @@ export default async function LabelMusicalPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
             <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Actualités du label</span>
-            <h2 className="font-display text-3xl md:text-4xl font-bold text-taka-black mt-2">{actualitesSectionTitle}</h2>
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--color-foreground)] mt-2">{actualitesSectionTitle}</h2>
             {actualitesSectionDescription && (
               <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(actualitesSectionDescription)}</div>
             )}
@@ -312,7 +312,7 @@ export default async function LabelMusicalPage() {
                     )}
                     <div className="p-6 flex-1 flex flex-col">
                       {date && <p className="text-taka-red text-sm font-medium mb-2">{date}</p>}
-                      <h3 className="font-display text-xl font-bold text-taka-black mb-2">{titre}</h3>
+                      <h3 className="font-display text-xl font-bold text-[var(--color-foreground)] mb-2">{titre}</h3>
                       {contenu && <div className="text-[var(--color-muted)] text-sm line-clamp-3 mb-4">{renderRichText(contenu)}</div>}
                       {lien && (
                         <span className="mt-auto inline-flex items-center text-taka-red font-semibold text-sm hover:underline">
@@ -339,7 +339,7 @@ export default async function LabelMusicalPage() {
 
       {/* Callout */}
       {callout && (
-        <section className="surface-dark py-16 md:py-24 bg-[var(--color-foreground)] text-[var(--color-background)]">
+        <section className="surface-dark py-16 md:py-24 bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)]">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="font-display text-3xl md:text-4xl font-bold mb-4">{callout.title}</h2>
             {callout.description && <div className="text-[var(--color-muted)] mb-8 text-lg">{renderRichText(callout.description)}</div>}

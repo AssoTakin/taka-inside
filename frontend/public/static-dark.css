@@ -1,0 +1,92 @@
+/* Thème sombre des pages statiques hors pipeline Tailwind :
+   /checkout.html et /faire-un-don.html. Chargé après leur <style> inline. */
+
+html.dark { color-scheme: dark; }
+
+html.dark body { background: #0F0F0E; color: #F2F0EB; }
+
+/* Le hero reste jaune : son texte doit rester noir dans les deux thèmes. */
+html.dark .hero h1 { color: #0A0A0A; }
+html.dark .hero p { color: #0A0A0A; }
+
+/* Surfaces */
+html.dark .card,
+html.dark .tabs-inner { background: #171716; border-color: #2A2A26; }
+html.dark .card h2,
+html.dark .card h3,
+html.dark .card label { color: #F2F0EB; }
+html.dark .info-box { background: #1C1C1A; }
+html.dark .cart-item { background: #1C1C1A; }
+html.dark .card-dark { background: #050505; }
+
+/* Formulaires */
+html.dark input,
+html.dark select,
+html.dark textarea,
+html.dark .amount-btn,
+html.dark .method-btn {
+  background: #0F0F0E;
+  color: #F2F0EB;
+  border-color: #2A2A26;
+}
+html.dark input::placeholder { color: #8A8A82; }
+html.dark .amount-btn:hover,
+html.dark .method-btn:hover,
+html.dark .shipping-option:hover { border-color: #3FAF62; color: #8BE0A3; }
+html.dark .amount-btn.selected,
+html.dark .method-btn.selected,
+html.dark .shipping-option.selected { background: #14301C; border-color: #3FAF62; color: #8BE0A3; }
+html.dark input.invalid { background: #2A1216; }
+html.dark input.valid { background: #122417; }
+html.dark .shipping-option { border-color: #2A2A26; }
+html.dark .shipping-disabled input,
+html.dark .shipping-disabled select { background: #141413; border-color: #2A2A26; }
+
+/* Encarts d'information écrits en styles inline dans checkout.html */
+html.dark #physical-notice { background: #332C0F !important; color: #F3D27A !important; }
+html.dark #mixed-notice { background: #1B2040 !important; color: #A9B4FF !important; }
+html.dark #digital-notice { color: #8BE0A3 !important; }
+
+/* Onglets */
+html.dark .tab { color: #A9A9A3; }
+html.dark .tab.active { background: #F2F0EB; color: #0F0F0E; }
+
+/* Textes secondaires */
+html.dark .info-box p:first-child,
+html.dark .help-text,
+html.dark .invoice-toggle-hint,
+html.dark .cart-item-info p,
+html.dark .shipping-option-desc,
+html.dark .card-dark p { color: #A9A9A3; }
+
+/* Séparateurs */
+html.dark .summary-line.total,
+html.dark .facturation-fields { border-color: #2A2A26; }
+html.dark .pac-container { background: #171716; border-color: #2A2A26; }
+
+/* Boutons pleins : inversés pour rester contrastés */
+html.dark .pay-btn { background: #F2F0EB; color: #0F0F0E; }
+
+/* Badges panier */
+html.dark .cart-badge.digital-only { background: #12331F; color: #8BE0A3; }
+html.dark .cart-badge.physical-only { background: #332C0F; color: #F3D27A; }
+html.dark .cart-badge.mixed { background: #1B2040; color: #A9B4FF; }
+
+/* Bascule de thème dans l'en-tête des pages statiques */
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: transparent;
+  color: #F5F3EF;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+.theme-btn:hover { background: rgba(255, 255, 255, 0.12); }
+@media (max-width: 768px) { .theme-btn { display: inline-flex; } }

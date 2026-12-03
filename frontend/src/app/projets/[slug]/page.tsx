@@ -41,7 +41,7 @@ function statutColor(s: string) {
     case "en_cours": return "bg-taka-green";
     case "a_venir": return "bg-taka-yellow text-taka-black";
     case "urgent": return "bg-taka-red";
-    case "termine": return "bg-taka-gray text-[var(--color-background)]";
+    case "termine": return "bg-taka-gray text-[var(--color-inverse-foreground)]";
     default: return "bg-taka-gray";
   }
 }
@@ -73,16 +73,16 @@ export default async function ProjetPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
+      <section className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <Link href="/projets" className="text-[var(--color-muted)] hover:text-[var(--color-background)] text-sm mb-4 inline-flex items-center gap-1">
+            <Link href="/projets" className="text-[var(--color-muted)] hover:text-[var(--color-inverse-foreground)] text-sm mb-4 inline-flex items-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
               Retour aux projets
             </Link>
           </div>
           <div className="flex items-center gap-2 mb-4">
-            <span className={`${statutColor(statut)} text-[var(--color-background)] text-xs font-semibold px-3 py-1 rounded-lg`}>
+            <span className={`${statutColor(statut)} text-[var(--color-inverse-foreground)] text-xs font-semibold px-3 py-1 rounded-lg`}>
               {statutLabel(statut)}
             </span>
             {tags && (

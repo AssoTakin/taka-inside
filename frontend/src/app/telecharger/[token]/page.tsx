@@ -47,7 +47,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
             <p className="text-[var(--color-muted)] mb-8">
               Ce lien de téléchargement n'est plus valide. Veuillez contacter notre support.
             </p>
-            <a href="/" className="surface-dark inline-block bg-[var(--color-foreground)] text-[var(--color-background)] px-8 py-3 rounded-xl font-semibold">
+            <a href="/" className="surface-dark inline-block bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] px-8 py-3 rounded-xl font-semibold">
               Retour à l'accueil
             </a>
           </div>

@@ -47,7 +47,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
   const req = (name: string) => (isRequired(name) ? " *" : "");
 
   const inputClass =
-    "w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-taka-light text-taka-black placeholder-taka-gray focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
+    "w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-foreground)] placeholder:text-[var(--color-muted)] focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
 
   const [form, setForm] = useState({
     lastName: "",
@@ -162,7 +162,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
         />
       </SectionRoot>
 
-      <section className="py-12 md:py-20 bg-taka-light">
+      <section className="py-12 md:py-20 bg-[var(--color-card)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           {body && (
             <div className="prose prose-lg text-[var(--color-muted)] mb-8">
@@ -229,7 +229,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     onClick={() => toggleArray("skills", skill)}
                     className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.skills.includes(skill)
-                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        ? "bg-taka-green text-[var(--color-inverse-foreground)] border-taka-green"
                         : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
@@ -257,7 +257,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     onClick={() => toggleArray("availabilities", a)}
                     className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.availabilities.includes(a)
-                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        ? "bg-taka-green text-[var(--color-inverse-foreground)] border-taka-green"
                         : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
