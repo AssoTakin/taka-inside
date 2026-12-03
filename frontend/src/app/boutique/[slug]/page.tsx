@@ -3,13 +3,13 @@ import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+import { resolveProductImage } from "@/lib/product-images";
 import AddToCartButton from "./AddToCartButton";
 import SupportButton from "./SupportButton";
 
 export const revalidate = 60; // ISR : rafraîchit la page toutes les 60s max
 
 const API_BASE = process.env.NEXT_PUBLIC_STRAPI_API_URL || "https://taka-inside-production.up.railway.app";
-const KIKOKO_FALLBACK_IMAGE = "/images/kikoko-cover.jpg";
 
 interface Product {
   id: number;
@@ -65,16 +65,8 @@ async function getProduct(slug: string): Promise<Product | null> {
   const data = await fetchStrapiList(`produits?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`);
   if (!data || data.length === 0) return null;
   const p = data[0];
-  let image = resolveImageUrl(p.image);
   const slugStr = String(p.slug || "");
-  const nomStr = String(p.titre || p.nom || "").toLowerCase();
-  // Fallback forcé pour KIKOKO — l'image Strapi est invalide
-  if (slugStr === "kikoko" || nomStr.includes("kikoko")) {
-    image = KIKOKO_FALLBACK_IMAGE;
-  }
-  if (!image) {
-    image = "/images/logo-taka-inside.jpg";
-  }
+  const image = resolveProductImage(slugStr, resolveImageUrl(p.image));
   return {
     id: Number(p.id) || 0,
     documentId: String(p.documentId || ""),

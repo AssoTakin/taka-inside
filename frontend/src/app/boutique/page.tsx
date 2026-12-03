@@ -5,6 +5,7 @@ import SiteLayout from "@/components/layout/SiteLayout";
 import { SectionRoot } from "@/components/ui/SectionRoot";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { fetchStrapiList } from "@/lib/api";
+import { resolveProductImage } from "@/lib/product-images";
 import { formatPrice } from "@/lib/price";
 
 export const metadata: Metadata = {
@@ -93,19 +94,7 @@ async function getProducts(): Promise<Product[]> {
   if (!data || !Array.isArray(data)) return [];
   return data.map((p: Record<string, unknown>) => {
     const slug = String(p.slug || p.documentId || "");
-    const nomStr = String(p.titre || p.nom || "").toLowerCase();
-    let image = resolveImageUrl(p.image);
-    // Fallback pour KIKOKO — l'image Strapi est parfois 404
-    if (slug === "kikoko" || nomStr.includes("kikoko")) {
-      image = "/images/kikoko-cover.jpg";
-    } else if (slug.includes("t-shirt")) {
-      image = "/images/logo-taka-inside.jpg";
-    } else if (slug.includes("ticket")) {
-      image = "/images/logo-taka-inside.jpg";
-    }
-    if (!image) {
-      image = "/images/logo-taka-inside.jpg";
-    }
+    const image = resolveProductImage(slug, resolveImageUrl(p.image));
     return {
       id: Number(p.id) || 0,
       documentId: String(p.documentId || ""),
