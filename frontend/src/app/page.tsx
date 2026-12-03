@@ -316,7 +316,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
               )}
             </div>
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-red/15 text-taka-red text-sm font-semibold mb-3 whitespace-nowrap">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-taka-black/10 text-taka-black text-sm font-semibold mb-3 whitespace-nowrap">
                 <span className="w-2 h-2 rounded-full bg-taka-red animate-pulse"></span>
                 EN DIRECT
                 <span className="hidden sm:flex items-end gap-[2px] h-3 ml-1" aria-hidden="true">

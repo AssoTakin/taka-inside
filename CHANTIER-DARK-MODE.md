@@ -56,3 +56,36 @@ le dark mode devient un chantier dédié.
 
 La PR #1 ne contient aucun code de thème sombre : rien à rollback. Le tag
 `pre-doctrine-2026-12-01` reste le point de retour du chantier design global.
+
+## Livraison (branche `design/dark-mode`, commit `9b14a4a`)
+
+Implémenté :
+
+- tokens `--color-inverse` / `--color-inverse-foreground` : surfaces qui restent
+  sombres dans les deux thèmes (hero, footer, boutons pleins) ;
+- `html.dark` redéfinit 13 tokens sémantiques + `--color-success` (#4ADE80) et
+  `--color-danger` (#FF8095) éclaircis pour rester AA sur fond sombre ;
+- `text-taka-red` / `text-taka-green` / `text-taka-blue` éclaircis en sombre,
+  **sauf** à l'intérieur d'une surface `bg-taka-yellow` ou `.hero` (rouge de marque) ;
+- `ThemeToggle` 44 × 44 px dans le header (desktop et mobile), `aria-pressed`,
+  persistance `localStorage["taka-theme"]`, classe posée avant le premier paint
+  par un script inline dans `layout.tsx` (pas de flash) ;
+- `.prose` (contenu Strapi) recoloré via les variables `--tw-prose-*` ;
+- pages statiques hors pipeline Tailwind (`public/checkout.html`,
+  `public/faire-un-don.html`) : `public/static-dark.css` + `public/theme-init.js`
+  partagés, avec leur propre bascule dans l'en-tête.
+
+Choix assumés :
+
+- **thème clair par défaut**, on ne suit pas encore `prefers-color-scheme` :
+  un utilisateur en OS sombre ne bascule pas automatiquement. À activer quand
+  l'audit contraste sera automatisé (voir plus bas) ;
+- images et logos inchangés (le logo est déjà sur fond sombre) ;
+- `.surface-dark` garde ses valeurs propres, indépendantes du thème.
+
+Vérifié le 2026-12-03 sur le déploiement Vercel `frontend-p5iutdayl-…` :
+bascule 44 × 44 px, persistance après rechargement, page statique alignée sur le
+thème du site, 10 pages capturées en clair et en sombre.
+
+Reste à faire : audit contraste automatisé (`axe-core`), activation de
+`prefers-color-scheme`, variante claire du logo si un jour le header s'éclaircit.
