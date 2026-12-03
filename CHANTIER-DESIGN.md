@@ -30,6 +30,7 @@ Repo : `/root/taka-inside` · Front : `frontend/` (Next 16 / React 19 / Tailwind
 | 8 | SEO/head : titres dupliqués `X \| Taka Inside \| Taka Inside`, `/boutique` et `/paiement` sans titre, h1 absent au SSR de la confirmation | `6534bde` | fait |
 | 9 | Pages intérieures : heros migrés sur `SectionRoot`/`SectionHeader` (`as`, `rule`, eyebrow red/green) — boutique, association, label, 3 pages légales, page de don statique | `3efdee6` | fait |
 | 10 | Cibles tactiles ≥ 44×44 px : `.tap-link`, header, footer, contact, puces bénévole, cartes projet — audit 390 px = 0 cible < 44 px sur 10 pages | `3c3a06a` | fait |
+| 13 | SEO : sitemap dynamique (projets, produits, artistes, pages CMS), canonique `.org`, `robots.txt` durci, `/radio` redirigé | `a2f6b21` | fait |
 | 12 | Routage : slugs inconnus → vrai 404 (fin du placeholder admin indexable), `/panier` → `/boutique` (308), 404 aux couleurs de la doctrine | `0264ff7` | fait |
 | 11 | Cohérence des CTA : un seul bouton plein par groupe, secondaire en bouton contour (`.btn-secondary`/`.btn-ghost`), primaire noir sur fond jaune, icônes CTA typées | `a8febc7` | fait |
 
