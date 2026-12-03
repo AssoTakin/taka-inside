@@ -90,3 +90,7 @@ html.dark .cart-badge.mixed { background: #1B2040; color: #A9B4FF; }
 }
 .theme-btn:hover { background: rgba(255, 255, 255, 0.12); }
 @media (max-width: 768px) { .theme-btn { display: inline-flex; } }
+
+/* États réseau du formulaire de don (pages statiques) */
+html.dark .loading-note { color: #A9A9A3; }
+html.dark .error { color: #FF8095; }
