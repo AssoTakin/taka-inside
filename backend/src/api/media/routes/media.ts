@@ -10,15 +10,5 @@ export default {
         middlewares: [],
       },
     },
-    {
-      method: "HEAD",
-      path: "/media/:key(.*)",
-      handler: "media.serve",
-      config: {
-        auth: false,
-        policies: [],
-        middlewares: [],
-      },
-    },
   ],
 };
