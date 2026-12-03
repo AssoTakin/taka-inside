@@ -3,6 +3,7 @@ import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+import { toPublicMediaUrl } from "@/lib/media";
 import { resolveProductImage } from "@/lib/product-images";
 import AddToCartButton from "./AddToCartButton";
 import SupportButton from "./SupportButton";
@@ -31,36 +32,30 @@ interface Product {
 
 function resolveImageUrl(image: unknown): string | null {
   if (!image || typeof image !== "object") return null;
-  
+
   const img = image as Record<string, unknown>;
-  
-  // Strapi v5 direct: image.url
-  if (typeof img.url === "string") {
-    const url = img.url;
-    if (url.startsWith("http")) return url;
-    return `${API_BASE}${url}`;
-  }
-  
-  // Strapi v4: image.data.attributes.url
+
+  const fromUrl = (value: unknown): string | null =>
+    typeof value === "string" ? toPublicMediaUrl(value, API_BASE) : null;
+
+  // Strapi v5 : image.url
+  const direct = fromUrl(img.url);
+  if (direct) return direct;
+
+  // Strapi v4 : image.data.attributes.url
   const data = img.data;
   if (data && typeof data === "object") {
     const dataObj = data as Record<string, unknown>;
     const firstItem = Array.isArray(dataObj) ? dataObj[0] : dataObj;
     if (firstItem && typeof firstItem === "object") {
-      const attrs = (firstItem as Record<string, unknown>).attributes || firstItem;
-      if (attrs && typeof attrs === "object") {
-        const url = (attrs as Record<string, unknown>).url;
-        if (typeof url === "string") {
-          if (url.startsWith("http")) return url;
-          return `${API_BASE}${url}`;
-        }
-      }
+      const attrs = ((firstItem as Record<string, unknown>).attributes || firstItem) as Record<string, unknown>;
+      const nested = fromUrl(attrs.url);
+      if (nested) return nested;
     }
   }
-  
+
   return null;
 }
-
 async function getProduct(slug: string): Promise<Product | null> {
   const data = await fetchStrapiList(`produits?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`);
   if (!data || data.length === 0) return null;
