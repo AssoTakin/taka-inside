@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 
 const CART_ITEM = {
   id: 'single-mc-takin-benin-remix',
@@ -16,13 +16,13 @@ const CUSTOMER = {
   telephone: '+229****3333',
 };
 
-async function injectCart(context) {
-  await context.addInitScript((items) => {
+async function injectCart(context: BrowserContext) {
+  await context.addInitScript((items: unknown[]) => {
     localStorage.setItem('taka-cart', JSON.stringify(items));
   }, [CART_ITEM]);
 }
 
-async function fillCustomerForm(page) {
+async function fillCustomerForm(page: Page) {
   await page.locator('#prenom').fill(CUSTOMER.prenom);
   await page.locator('#nom').fill(CUSTOMER.nom);
   await page.locator('#email').fill(CUSTOMER.email);
