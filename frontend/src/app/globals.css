@@ -1,132 +1,440 @@
 @import "tailwindcss";
 
+:root {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+
+  /* Palette sémantique — mode clair par défaut */
+  --color-background: #F5F3EF;
+  --color-foreground: #0A0A0A;
+  --color-muted: #6E6E68;   /* 4.6:1 sur fond crème — AA texte courant */
+  --color-muted-bg: #E8E6E2;
+  --color-accent: #E5B800;
+  --color-accent-hover: #D4A700;
+  --color-primary: #0A0A0A;
+  --color-primary-foreground: #F5F3EF;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0A0A0A;
+  --color-border: #E8E6E2;
+  --color-success: #147A32;
+  --color-danger: #C41E3A;
+}
+
+/* Mode sombre désactivé dans cette PR — le lot 6 a été limité aux tokens
+   sémantiques. Le thème sombre (toggle + prefers-color-scheme) est traité
+   dans un chantier dédié : CHANTIER-DARK-MODE.md. */
+
+/* Surfaces sombres : la couleur secondaire doit s'éclaircir.
+   À utiliser sur tout conteneur bg-[var(--color-foreground)] qui contient
+   du texte secondaire (var(--color-muted)). */
+.surface-dark {
+  --color-muted: #A9A9A3;   /* 8.4:1 sur noir */
+  --color-muted-bg: #232320;
+  --color-border: #2E2E2A;
+}
+
 @theme inline {
+  /* Couleurs fonctionnelles */
   --color-taka-black: #0A0A0A;
   --color-taka-cream: #F5F3EF;
   --color-taka-gray: #8A8A8A;
   --color-taka-gray-light: #E8E6E2;
   --color-taka-yellow: #E5B800;
   --color-taka-red: #C41E3A;
-  --color-taka-green: #1B8A3A;
+  --color-taka-green: #147A32;   /* 4.9:1 avec le texte crème — AA */
+  --color-taka-blue: #1F5FA8;
+  --color-taka-light: #FFFFFF;   /* surfaces de formulaire sur fond crème */
+
+  /* Polices */
   --font-display: var(--font-display);
   --font-body: var(--font-body);
+
+  /* Rayons */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
 }
 
-/* Base */
+
+/* ---------- Échelle typographique design system ---------- */
+.text-display-hero {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  font-weight: 700;
+}
+
+.text-display-xl {
+  font-size: clamp(2rem, 5vw, 3.75rem); /* 60px max */
+  line-height: 1.1;
+  font-weight: 700;
+}
+
+.text-display-lg {
+  font-size: clamp(1.75rem, 4vw, 3rem); /* 48px max */
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.text-display-md {
+  font-size: clamp(1.5rem, 3vw, 2.25rem); /* 36px max */
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.text-heading {
+  font-size: clamp(1.25rem, 2.5vw, 1.875rem); /* 30px max */
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.text-subheading {
+  font-size: clamp(1.125rem, 2vw, 1.25rem); /* 20px max */
+  line-height: 1.35;
+  font-weight: 600;
+}
+
+.text-body-xl {
+  font-size: clamp(1.125rem, 1.5vw, 1.25rem);
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.text-body-lg {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.text-body {
+  font-size: 1rem; /* 16px */
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.text-small {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+/* ---------- Espacement vertical de section ---------- */
+.section-spacing-sm { padding-top: 3rem; padding-bottom: 3rem; }
+.section-spacing-md { padding-top: 4rem; padding-bottom: 4rem; }
+.section-spacing-lg { padding-top: 6rem; padding-bottom: 6rem; }
+@media (min-width: 768px) {
+  .section-spacing-sm { padding-top: 4rem; padding-bottom: 4rem; }
+  .section-spacing-md { padding-top: 6rem; padding-bottom: 6rem; }
+  .section-spacing-lg { padding-top: 8rem; padding-bottom: 8rem; }
+}
+
+/* ---------- Tailles tactiles minimum ---------- */
+.touch-min {
+  min-height: 44px;
+  min-width: 44px;
+}
+/* Tailles tactiles minimum */
+.touch-min {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ---------- Rayons ---------- */
+.radius-sm {
+  border-radius: 0.5rem; /* 8px */
+}
+
+.radius-md {
+  border-radius: 0.75rem; /* 12px */
+}
+
+/* ---------- Base ---------- */
 body {
-  background-color: #F5F3EF;
-  color: #0A0A0A;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
   font-family: var(--font-body), system-ui, sans-serif;
 }
 
-/* Typography */
-.font-display {
+h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display), system-ui, sans-serif;
 }
 
-/* Rasta line decoration */
+/* ---------- Boutons ---------- */
+/* Cible tactile minimale 44×44 px (WCAG 2.5.5) pour les liens de navigation */
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  min-width: 44px;
+  padding-block: 0.25rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.btn-primary {
+  background-color: #E5B800;
+  color: #0A0A0A;
+}
+
+.btn-primary:hover {
+  background-color: #D4A700;
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+/* Sur fond jaune, le primaire passe en noir : sinon le bouton disparaît dans le fond. */
+.btn.btn-on-yellow {
+  background-color: #0A0A0A;
+  color: #F5F3EF;
+  box-shadow: 0 10px 24px rgba(10, 10, 10, 0.18);
+}
+
+.btn.btn-on-yellow:hover {
+  background-color: #232323;
+}
+
+/* Hiérarchie : un seul bouton plein (primaire) par groupe d'actions.
+   Toute action secondaire = bouton contour, jamais un lien nu. */
+.btn-secondary,
+.btn-ghost {
+  background-color: transparent;
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  text-decoration: none;
+}
+
+.btn-secondary:hover,
+.btn-ghost:hover {
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  border-color: color-mix(in srgb, currentColor 55%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Variantes inversées sur fond sombre */
+.btn-ghost-on-dark {
+  background-color: transparent;
+  color: var(--color-background);
+  border: 1px solid color-mix(in srgb, var(--color-background) 38%, transparent);
+  text-decoration: none;
+}
+
+.btn-ghost-on-dark:hover {
+  background-color: color-mix(in srgb, var(--color-background) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-background) 65%, transparent);
+  transform: translateY(-1px);
+}
+
+/* ---------- Section signature ---------- */
+.section-root {
+  position: relative;
+}
+
+.section-root::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 10;
+}
+
+.section-border-yellow::before { background-color: #E5B800; }
+.section-border-green::before { background-color: #1B8A3A; }
+.section-border-red::before { background-color: #C41E3A; }
+.section-border-black::before { background-color: #0A0A0A; }
+
+.section-header {
+  margin-bottom: 2rem;
+}
+
+.section-kicker {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.section-title {
+  font-size: 1.875rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+/* Rasta line decoration (ancien, conservé pour compatibilité) */
 .rasta-line {
   background: linear-gradient(90deg, #1B8A3A 33%, #E5B800 33%, #E5B800 66%, #C41E3A 66%);
 }
 
-/* Smooth scroll */
+/* ---------- Smooth scroll ---------- */
 html {
   scroll-behavior: smooth;
 }
 
-/* ========== ANIMATIONS RADIO ========== */
-
-/* 1. Rotation lente du logo */
+/* ---------- Animations ---------- */
 @keyframes spin-slow {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
 }
+
 .animate-spin-slow {
   animation: spin-slow 8s linear infinite;
 }
 
-/* 2. Halo pulsant autour du logo */
 @keyframes pulse-ring {
   0%   { transform: scale(1);   opacity: 0.6; }
   50%  { transform: scale(1.15); opacity: 0.3; }
   100% { transform: scale(1);   opacity: 0.6; }
 }
+
 .animate-pulse-ring {
   animation: pulse-ring 2s ease-in-out infinite;
 }
 
-/* 3. Égaliseur audio */
 @keyframes equalizer {
   0%, 100% { height: 20%; }
   50%      { height: 100%; }
 }
+
 .animate-equalizer {
   animation: equalizer 0.6s ease-in-out infinite;
 }
 
-/* 4. Léger rebond */
 @keyframes bounce-subtle {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-6px); }
 }
+
 .animate-bounce-subtle {
   animation: bounce-subtle 2s ease-in-out infinite;
 }
 
-/* 5. Effet shimmer / brillant */
 @keyframes shimmer {
   0%   { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
+
 .animate-shimmer {
   background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
 }
 
-/* 6. Glow pulsant sur bouton */
 @keyframes glow-pulse {
   0%, 100% { box-shadow: 0 0 5px rgba(229, 184, 0, 0.3); }
   50%      { box-shadow: 0 0 25px rgba(229, 184, 0, 0.7), 0 0 50px rgba(229, 184, 0, 0.3); }
 }
+
 .animate-glow {
   animation: glow-pulse 2s ease-in-out infinite;
 }
 
-/* 7. Note de musique flottante */
 @keyframes float-note {
   0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
   20%  { transform: translateY(-20px) rotate(10deg);  opacity: 1; }
   80%  { transform: translateY(-60px) rotate(-10deg); opacity: 1; }
   100% { transform: translateY(-80px) rotate(0deg);   opacity: 0; }
 }
+
 .animate-float-note {
   animation: float-note 3s ease-in-out infinite;
 }
 
-/* Selection */
+/* Respect de prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-spin-slow,
+  .animate-pulse-ring,
+  .animate-equalizer,
+  .animate-bounce-subtle,
+  .animate-shimmer,
+  .animate-glow,
+  .animate-float-note {
+    animation: none !important;
+  }
+}
+
+/* ---------- Sélection & focus ---------- */
 ::selection {
   background-color: #E5B800;
   color: #0A0A0A;
 }
 
-/* Focus visible */
 :focus-visible {
   outline: 2px solid #E5B800;
   outline-offset: 2px;
 }
 
-/* Custom scrollbar */
+/* ---------- Scrollbar ---------- */
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: #F5F3EF;
 }
+
 ::-webkit-scrollbar-thumb {
   background: #8A8A8A;
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: #0A0A0A;
+}
+
+
+/* Lot 7 — focus et micro-interactions */
+*:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

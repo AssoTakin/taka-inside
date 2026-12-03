@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    title: "Devenir Bénévole | Taka Inside",
+    title: "Devenir Bénévole",
     description: "Rejoignez l'équipe Taka Inside et participez à nos projets culturels et musicaux au Bénin.",
   };
 }

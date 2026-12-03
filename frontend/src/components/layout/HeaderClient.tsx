@@ -18,14 +18,14 @@ export function CartButton() {
   return (
     <button
       onClick={() => setIsOpen(true)}
-      className="relative p-2 rounded-lg hover:bg-white/10 transition-colors"
+      className="relative inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
       aria-label={`Panier (${displayCount} articles)`}
     >
       <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
       </svg>
       <span
-        className={`absolute -top-1 -right-1 bg-taka-red text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center transition-opacity ${
+        className={`absolute -top-1 -right-1 bg-taka-red text-[var(--color-background)] text-xs font-bold w-5 h-5 rounded-lg flex items-center justify-center transition-opacity ${
           displayCount > 0 ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -42,7 +42,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
     <>
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="p-2 rounded-lg hover:bg-white/10 transition-colors"
+        className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg hover:bg-[var(--color-card)]/10 transition-colors"
         aria-label="Menu"
         aria-expanded={mobileOpen}
       >
@@ -56,7 +56,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
       </button>
 
       {mobileOpen && (
-        <div className="lg:hidden bg-taka-black border-t border-white/10">
+        <div className="surface-dark lg:hidden bg-[var(--color-foreground)] border-t border-[var(--color-border)]">
           <div className="max-w-7xl mx-auto px-4 py-4 space-y-2">
             {menuItems.map((item) => (
               <Link
@@ -64,7 +64,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
                 href={(item.link as string) || '/'}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                className="block text-sm font-medium text-taka-gray hover:text-white py-2"
+                className="flex items-center min-h-11 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-background)]"
                 onClick={() => setMobileOpen(false)}
               >
                 {(item.label as string) || 'Lien'}
@@ -72,7 +72,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
             ))}
             <Link
               href={cta?.link || "/faire-un-don"}
-              className="block text-sm font-medium bg-taka-yellow text-taka-black px-4 py-2 rounded-lg text-center"
+              className="btn btn-primary text-sm text-center"
               onClick={() => setMobileOpen(false)}
             >
               {cta?.label || 'Faire un Don'}

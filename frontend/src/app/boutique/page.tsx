@@ -1,8 +1,17 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { Metadata } from "next";
 import SiteLayout from "@/components/layout/SiteLayout";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+
+export const metadata: Metadata = {
+  title: "Boutique",
+  description:
+    "Les créations Taka Inside : vinyles, textiles et objets édités par l'association. Chaque achat soutient nos projets culturels au Bénin.",
+};
 
 interface Product {
   id: number;
@@ -116,37 +125,30 @@ export default async function BoutiquePage() {
 
   return (
     <SiteLayout>
-      <section className="bg-taka-black text-white py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-taka-yellow/15 text-taka-yellow text-sm font-medium mb-4">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-              </svg>
-              Boutique en ligne
-            </div>
-            <h1 className="font-display text-3xl md:text-5xl font-bold">
-              Notre <span className="text-taka-yellow">Boutique</span>
-            </h1>
-            <p className="text-taka-gray mt-4 max-w-xl">
-              CDs, t-shirts, produits dérivés et artisanat béninois. Livraison via BeniExpress ou retrait sur place à Cotonou.
-            </p>
-          </div>
-        </div>
-      </section>
+      <SectionRoot variant="black" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Boutique en ligne"
+          title="Notre Boutique"
+          accentWord="Boutique"
+          description="CDs, t-shirts, produits dérivés et artisanat béninois. Livraison via BeniExpress ou retrait sur place à Cotonou."
+          titleSize="lg"
+          rule
+        />
+      </SectionRoot>
 
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
             <h2 className="font-display text-2xl font-bold">Nos produits</h2>
-            <div className="text-sm text-taka-gray">
+            <div className="text-sm text-[var(--color-muted)]">
               Paiement sécurisé via <span className="font-semibold">Stripe</span> · <span className="font-semibold">Mobile Money</span>
             </div>
           </div>
 
           {products.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-taka-gray">Aucun produit disponible pour le moment.</p>
+              <p className="text-[var(--color-muted)]">Aucun produit disponible pour le moment.</p>
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -154,9 +156,9 @@ export default async function BoutiquePage() {
                 <Link
                   key={product.id}
                   href={`/boutique/${product.slug}`}
-                  className="block bg-white rounded-2xl overflow-hidden border border-taka-gray-light hover:shadow-lg hover:-translate-y-1 transition-all group"
+                  className="block bg-[var(--color-card)] rounded-2xl overflow-hidden border border-[var(--color-border)] hover:shadow-lg hover:-translate-y-1 transition-all group"
                 >
-                  <div className="aspect-square bg-taka-gray-light flex items-center justify-center relative overflow-hidden">
+                  <div className="aspect-square bg-[var(--color-muted-bg)] flex items-center justify-center relative overflow-hidden">
                     {product.image ? (
                       <Image
                         src={product.image}
@@ -167,10 +169,10 @@ export default async function BoutiquePage() {
                         unoptimized={product.image.startsWith('http')}
                       />
                     ) : (
-                      <span className="text-taka-gray">Image produit</span>
+                      <span className="text-[var(--color-muted)]">Image produit</span>
                     )}
                     {product.type === "digital" && (
-                      <span className="absolute top-3 left-3 bg-taka-red text-white text-xs font-bold px-2 py-1 rounded-lg">
+                      <span className="absolute top-3 left-3 bg-taka-red text-[var(--color-background)] text-xs font-bold px-2 py-1 rounded-lg">
                         ALBUM DIGITAL
                       </span>
                     )}

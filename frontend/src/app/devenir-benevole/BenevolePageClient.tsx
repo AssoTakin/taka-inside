@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 function blocksToText(blocks: unknown): string {
   if (!Array.isArray(blocks)) return "";
@@ -45,7 +47,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
   const req = (name: string) => (isRequired(name) ? " *" : "");
 
   const inputClass =
-    "w-full px-4 py-3 rounded-lg border border-taka-gray-light bg-taka-light text-taka-black placeholder-taka-gray focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
+    "w-full px-4 py-3 rounded-lg border border-[var(--color-border)] bg-taka-light text-taka-black placeholder-taka-gray focus:outline-none focus:border-taka-green focus:ring-1 focus:ring-taka-green";
 
   const [form, setForm] = useState({
     lastName: "",
@@ -147,17 +149,23 @@ export default function BenevolePageClient({ content }: { content: Record<string
 
   return (
     <>
-      <section className="bg-taka-green text-white py-16 md:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl md:text-5xl font-bold mb-4">{title}</h1>
-          <p className="text-lg md:text-xl text-white/90 max-w-2xl">{subtitle}</p>
-        </div>
-      </section>
+      <SectionRoot variant="green" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Rejoindre l'équipe"
+          eyebrowVariant="onRed"
+          title={title}
+          description={subtitle}
+          titleSize="lg"
+          descriptionMuted="strong"
+          rule
+        />
+      </SectionRoot>
 
       <section className="py-12 md:py-20 bg-taka-light">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           {body && (
-            <div className="prose prose-lg text-taka-gray mb-8">
+            <div className="prose prose-lg text-[var(--color-muted)] mb-8">
               {body.split("\n").map((line, i) => (
                 <p key={i}>{line}</p>
               ))}
@@ -182,7 +190,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 md:p-8 border border-taka-gray-light space-y-6">
+          <form onSubmit={handleSubmit} className="bg-[var(--color-card)] rounded-2xl p-6 md:p-8 border border-[var(--color-border)] space-y-6">
             <div className="grid md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="lastName" className="block text-sm font-semibold mb-1">{labels.lastName || "Nom"}{req("lastName")}</label>
@@ -219,10 +227,10 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     type="button"
                     aria-pressed={form.skills.includes(skill)}
                     onClick={() => toggleArray("skills", skill)}
-                    className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                    className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.skills.includes(skill)
-                        ? "bg-taka-green text-white border-taka-green"
-                        : "border-taka-gray-light hover:border-taka-green hover:text-taka-green"
+                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
                     {skill}
@@ -247,10 +255,10 @@ export default function BenevolePageClient({ content }: { content: Record<string
                     type="button"
                     aria-pressed={form.availabilities.includes(a)}
                     onClick={() => toggleArray("availabilities", a)}
-                    className={`px-4 py-2 rounded-lg border text-sm transition-all ${
+                    className={`inline-flex items-center justify-center min-h-11 px-4 py-2 rounded-lg border text-sm transition-all ${
                       form.availabilities.includes(a)
-                        ? "bg-taka-green text-white border-taka-green"
-                        : "border-taka-gray-light hover:border-taka-green hover:text-taka-green"
+                        ? "bg-taka-green text-[var(--color-background)] border-taka-green"
+                        : "border-[var(--color-border)] hover:border-taka-green hover:text-taka-green"
                     }`}
                   >
                     {a}
@@ -264,7 +272,7 @@ export default function BenevolePageClient({ content }: { content: Record<string
               <textarea id="motivation" name="motivation" rows={4} required={isRequired("motivation")} value={form.motivation} onChange={(e) => setForm((p) => ({ ...p, motivation: e.target.value }))} className={`${inputClass} resize-none`} placeholder={placeholders.motivation || "Pourquoi souhaitez-vous rejoindre Taka Inside ?"} />
             </div>
 
-            <button type="submit" disabled={status === "submitting"} className="w-full bg-taka-green text-white font-semibold py-4 rounded-xl hover:bg-opacity-90 transition-all disabled:opacity-60">
+            <button type="submit" disabled={status === "submitting"} className="btn btn-primary w-full justify-center disabled:opacity-60 disabled:translate-y-0">
               {status === "submitting" ? "Envoi en cours…" : submitButton}
             </button>
           </form>

@@ -113,11 +113,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
   return (
     <SiteLayout>
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8 md:gap-12">
             {/* Image */}
-            <div className="relative aspect-square bg-taka-gray-light rounded-2xl overflow-hidden">
+            <div className="relative aspect-square bg-[var(--color-muted-bg)] rounded-2xl overflow-hidden">
               {product.image ? (
                 <Image
                   src={product.image}
@@ -128,12 +128,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   priority
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-taka-gray">
+                <div className="w-full h-full flex items-center justify-center text-[var(--color-muted)]">
                   Image produit
                 </div>
               )}
               {isDigital && (
-                <span className="absolute top-4 left-4 bg-taka-red text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                <span className="absolute top-4 left-4 bg-taka-red text-[var(--color-background)] text-xs font-bold px-3 py-1.5 rounded-lg">
                   ALBUM DIGITAL
                 </span>
               )}
@@ -146,24 +146,29 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="flex items-center gap-3 mb-6">
                 <span className="text-2xl font-bold text-taka-red">{formatPrice(product.prix)}</span>
                 {isDigital && (
-                  <span className="text-sm text-taka-gray bg-taka-gray-light px-2 py-1 rounded">Téléchargement digital</span>
+                  <span className="text-sm text-[var(--color-muted)] bg-[var(--color-muted-bg)] px-2 py-1 rounded">Téléchargement digital</span>
                 )}
               </div>
 
               {product.description ? (
                 <div className="prose prose-sm max-w-none mb-8">
-                  <p className="text-taka-gray leading-relaxed whitespace-pre-line">{product.description}</p>
+                  <p className="text-[var(--color-muted)] leading-relaxed whitespace-pre-line">{product.description}</p>
                 </div>
               ) : (
-                <p className="text-taka-gray mb-8">Aucune description disponible.</p>
+                <p className="text-[var(--color-muted)] mb-8">Aucune description disponible.</p>
               )}
 
               {isDigital && (
                 <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-4 mb-6">
-                  <p className="text-sm text-taka-black">
-                    <span className="font-semibold">📥 Téléchargement après achat</span><br />
-                    Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).
-                  </p>
+                  <div className="flex items-start gap-3">
+                    <svg className="w-5 h-5 text-taka-yellow flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <div>
+                      <p className="text-sm font-semibold text-taka-black">Téléchargement après achat</p>
+                      <p className="text-sm text-taka-black">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
+                    </div>
+                  </div>
                 </div>
               )}
 
@@ -172,7 +177,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <SupportButton product={product} />
               </div>
 
-              <div className="mt-6 flex items-center gap-4 text-sm text-taka-gray">
+              <div className="mt-6 flex items-center gap-4 text-sm text-[var(--color-muted)]">
                 <span className="flex items-center gap-1">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                   Paiement sécurisé

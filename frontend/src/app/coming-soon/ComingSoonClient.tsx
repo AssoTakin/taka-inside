@@ -49,7 +49,7 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-taka-cream flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[var(--color-background)] flex items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
         {/* Logo */}
         <div className="mb-8">
@@ -61,16 +61,16 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
             className="h-24 w-24 rounded-full mx-auto mb-4 object-cover"
           />
           <h1 className="font-display text-3xl font-bold text-taka-black">{title}</h1>
-          <p className="text-taka-gray mt-2">{tagline}</p>
+          <p className="text-[var(--color-muted)] mt-2">{tagline}</p>
         </div>
 
         {/* Compte à rebours ou message */}
-        <div className="bg-white rounded-2xl p-8 border-2 border-taka-gray-light mb-8">
+        <div className="bg-[var(--color-card)] rounded-2xl p-8 border-2 border-[var(--color-border)] mb-8">
           <div className="text-6xl mb-4">{emoji}</div>
           <h2 className="font-display text-2xl font-bold mb-4">Site en construction</h2>
-          <p className="text-taka-gray mb-6">{body || "Notre nouveau site arrive bientôt. Restez connectés pour découvrir Taka Inside."}</p>
+          <p className="text-[var(--color-muted)] mb-6">{body || "Notre nouveau site arrive bientôt. Restez connectés pour découvrir Taka Inside."}</p>
           
-          <div className="flex items-center justify-center gap-2 text-sm text-taka-gray">
+          <div className="flex items-center justify-center gap-2 text-sm text-[var(--color-muted)]">
             {badges.map((badge, i) => (
               <span key={i}>{i > 0 && <span className="mx-1">•</span>}{badge}</span>
             ))}
@@ -87,13 +87,13 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Mot de passe..."
-              className="w-full px-4 py-3 rounded-xl border border-taka-gray-light text-center focus:outline-none focus:border-taka-green"
+              className="w-full px-4 py-3 rounded-xl border border-[var(--color-border)] text-center focus:outline-none focus:border-taka-green"
               disabled={loading}
             />
             <button
               type="submit"
               disabled={loading || !password}
-              className="w-full py-3 bg-taka-black text-white rounded-xl font-semibold hover:bg-taka-yellow hover:text-taka-black transition-all disabled:opacity-50"
+              className="surface-dark w-full py-3 bg-[var(--color-foreground)] text-[var(--color-background)] rounded-xl font-semibold hover:bg-taka-yellow hover:text-taka-black transition-all disabled:opacity-50"
             >
               {loading ? "Vérification..." : "Accéder au site"}
             </button>
@@ -105,7 +105,7 @@ export default function ComingSoonPage({ content }: ComingSoonPageProps) {
         </div>
 
         {/* Contact */}
-        <p className="text-sm text-taka-gray mt-6">
+        <p className="text-sm text-[var(--color-muted)] mt-6">
           Questions ? Contactez l'équipe :{" "}
           <a href={`mailto:${contactEmail}`} className="text-taka-green hover:underline">
             {contactEmail}

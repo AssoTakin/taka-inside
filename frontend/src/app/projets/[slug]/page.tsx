@@ -19,9 +19,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const normalizedSlug = slug.toLowerCase();
   const p = await fetchStrapiSingle(`projets?filters[slug][$eqi]=${normalizedSlug}&populate=*`);
-  if (!p) return { title: "Projet | Taka Inside" };
+  if (!p) return { title: "Projet" };
   return {
-    title: `${p.titre} | Taka Inside`,
+    title: String(p.titre || "Projet"),
     description: String(p.description || "").substring(0, 160),
   };
 }
@@ -41,7 +41,7 @@ function statutColor(s: string) {
     case "en_cours": return "bg-taka-green";
     case "a_venir": return "bg-taka-yellow text-taka-black";
     case "urgent": return "bg-taka-red";
-    case "termine": return "bg-taka-gray text-white";
+    case "termine": return "bg-taka-gray text-[var(--color-background)]";
     default: return "bg-taka-gray";
   }
 }
@@ -73,25 +73,25 @@ export default async function ProjetPage({ params }: Props) {
 
   return (
     <SiteLayout>
-      <section className="bg-taka-black text-white py-16 md:py-24">
+      <section className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <Link href="/projets" className="text-taka-gray hover:text-white text-sm mb-4 inline-flex items-center gap-1">
+            <Link href="/projets" className="text-[var(--color-muted)] hover:text-[var(--color-background)] text-sm mb-4 inline-flex items-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7"/></svg>
               Retour aux projets
             </Link>
           </div>
           <div className="flex items-center gap-2 mb-4">
-            <span className={`${statutColor(statut)} text-white text-xs font-semibold px-3 py-1 rounded-full`}>
+            <span className={`${statutColor(statut)} text-[var(--color-background)] text-xs font-semibold px-3 py-1 rounded-lg`}>
               {statutLabel(statut)}
             </span>
             {tags && (
-              <span className="text-taka-gray text-xs">{tags}</span>
+              <span className="text-[var(--color-muted)] text-xs">{tags}</span>
             )}
           </div>
           <h1 className="font-display text-3xl md:text-5xl font-bold">{titre}</h1>
           {localisation && (
-            <p className="text-taka-gray mt-2 flex items-center gap-1">
+            <p className="text-[var(--color-muted)] mt-2 flex items-center gap-1">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
               {localisation}
             </p>
@@ -99,28 +99,28 @@ export default async function ProjetPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="py-16 md:py-24 bg-taka-cream">
+      <section className="py-16 md:py-24 bg-[var(--color-background)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12">
             <div>
               {coverUrl ? (
-                <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-xl relative bg-white">
+                <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-xl relative bg-[var(--color-card)]">
                   <Image src={coverUrl} alt={titre} fill className="object-contain" sizes="(max-width: 1024px) 100vw, 50vw" />
                 </div>
               ) : (
-                <div className="aspect-[4/3] rounded-2xl bg-taka-gray-light flex items-center justify-center">
-                  <span className="text-taka-gray">Image du projet</span>
+                <div className="aspect-[4/3] rounded-2xl bg-[var(--color-muted-bg)] flex items-center justify-center">
+                  <span className="text-[var(--color-muted)]">Image du projet</span>
                 </div>
               )}
 
               <div className="mt-8 grid gap-4">
                 {ctaDon && (
-                  <a href="/faire-un-don" className="bg-taka-yellow text-taka-black px-6 py-3 rounded-xl font-semibold text-center hover:bg-opacity-90 transition-all">
+                  <a href="/faire-un-don" className="btn btn-primary w-full justify-center">
                     Soutenir ce projet
                   </a>
                 )}
                 {ctaBenevole && (
-                  <Link href="/devenir-benevole" className="border-2 border-taka-black text-taka-black px-6 py-3 rounded-xl font-semibold text-center hover:bg-taka-black hover:text-white transition-all">
+                  <Link href="/devenir-benevole" className="btn btn-secondary w-full justify-center">
                     Devenir bénévole
                   </Link>
                 )}
@@ -134,7 +134,7 @@ export default async function ProjetPage({ params }: Props) {
                     href="https://www.madeinbeninradio.bj"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 bg-taka-red text-white px-5 py-3 rounded-xl font-semibold hover:bg-red-700 transition-all"
+                    className="btn btn-primary"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
@@ -146,7 +146,7 @@ export default async function ProjetPage({ params }: Props) {
                     href="https://play.google.com/store/apps/details?id=com.radioking.mibradio"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 border-2 border-taka-black text-taka-black px-5 py-3 rounded-xl font-semibold hover:bg-taka-black hover:text-white transition-all"
+                    className="btn btn-secondary"
                   >
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                       <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 010 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.303 2.303-8.633-8.635z"/>
@@ -158,25 +158,25 @@ export default async function ProjetPage({ params }: Props) {
               {description && (
                 <div>
                   <h2 className="font-display text-xl font-bold mb-3">Description</h2>
-                  <div className="text-taka-gray leading-relaxed whitespace-pre-line">{description}</div>
+                  <div className="text-[var(--color-muted)] leading-relaxed whitespace-pre-line">{description}</div>
                 </div>
               )}
               {objectifs && (
                 <div>
                   <h2 className="font-display text-xl font-bold mb-3">Objectifs</h2>
-                  <div className="text-taka-gray leading-relaxed whitespace-pre-line">{objectifs}</div>
+                  <div className="text-[var(--color-muted)] leading-relaxed whitespace-pre-line">{objectifs}</div>
                 </div>
               )}
               {partenaires && slug !== "made-in-benin-radio" && (
                 <div>
                   <h2 className="font-display text-xl font-bold mb-3">Partenaires</h2>
-                  <p className="text-taka-gray">{partenaires}</p>
+                  <p className="text-[var(--color-muted)]">{partenaires}</p>
                 </div>
               )}
               {(dateDebut || dateFin) && (
                 <div>
                   <h2 className="font-display text-xl font-bold mb-3">Dates</h2>
-                  <p className="text-taka-gray">
+                  <p className="text-[var(--color-muted)]">
                     {dateDebut && `Début : ${dateDebut}`}
                     {dateDebut && dateFin && " · "}
                     {dateFin && `Fin : ${dateFin}`}

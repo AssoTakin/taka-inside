@@ -149,15 +149,17 @@
 
 ## 8. 📋 TODO RESTANT
 
+> Vérifié le 2026-12-03. Le chantier design suit son propre tableau : `CHANTIER-DESIGN.md`.
+
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
-| 1 | 🟡 P1 | Configurer provider S3/R2 côté Strapi pour uploads persistants | — |
-| 2 | 🟡 P1 | Ajouter images pour T-Shirt et Ticket (actuellement `null`) | — |
-| 3 | 🟡 P1 | Tester flux d'achat digital complet (paiement → token → téléchargement) | — |
+| 1 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image ; l'image KIKOKO stockée sur R2 renvoie **400** → fiche produit sans visuel | assets + provider |
+| 2 | 🟡 P1 | Strapi : exposer les médias via une URL publique (bucket public ou domaine custom R2) au lieu de l'endpoint brut `*.r2.cloudflarestorage.com` | config Cloudflare |
+| 3 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | — |
 | 4 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`) | Sam |
-| 5 | 🟢 P2 | Ajouter champ `url_telechargement` au produit KIKOKO dans Strapi | — |
-| 6 | 🟢 P2 | Seed données `page-contents` et `config-menus` | — |
-| 7 | 🟢 P2 | Mettre en place Jest + Playwright tests | — |
+| 5 | 🟢 P2 | Champ `url_telechargement` du produit KIKOKO dans Strapi | — |
+| 6 | 🟢 P2 | Seed `page-contents` et `config-menus` | — |
+| 7 | 🔵 P3 | 3 erreurs `tsc` préexistantes dans `e2e/checkout-payment-methods.spec.ts` (`implicitly any`) | — |
 | 8 | 🔵 P3 | Renommer branche `master` → `main` (alignement convention) | — |
 
 ---
@@ -193,7 +195,7 @@
 
 ---
 
-*Dernière MAJ : 2026-06-30*
+*Dernière MAJ : 2026-12-03*
 *URL production : https://takainside.org (canonical) + https://frontend-kx2bq6oer-sam-takas-projects.vercel.app (Vercel)*
-*Commit actuel : `46f9fd0`*
+*Commit actuel : `a2f6b21` (branche `design/doctrine-pass-lot5`, PR #1)*
 

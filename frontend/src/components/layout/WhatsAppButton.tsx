@@ -9,7 +9,7 @@ export default function WhatsAppButton() {
       href={`https://wa.me/${phone}?text=${message}`}
       target="_blank"
       rel="noopener noreferrer"
-      className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-3.5 rounded-full shadow-lg hover:shadow-xl transition-all hover:scale-110 flex items-center gap-2"
+      className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-[var(--color-background)] p-3.5 rounded-2xl shadow-lg hover:shadow-xl transition-all hover:scale-110 flex items-center gap-2"
       aria-label="Contacter via WhatsApp"
     >
       <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">

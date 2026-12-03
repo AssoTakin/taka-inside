@@ -43,11 +43,11 @@ export function AudioPreviewPlayer({ url, title }: { url: string; title?: string
   };
 
   return (
-    <div className="flex items-center gap-3 bg-taka-cream border border-taka-gray-light rounded-full px-4 py-2 w-full max-w-md">
+    <div className="flex items-center gap-3 bg-[var(--color-background)] border border-[var(--color-border)] rounded-2xl px-4 py-2 w-full max-w-md">
       <button
         onClick={toggle}
         aria-label={playing ? "Pause" : `Lire l'extrait ${title || ""}`}
-        className="w-10 h-10 rounded-full bg-taka-black text-white flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
+        className="surface-dark w-10 h-10 rounded-xl bg-[var(--color-foreground)] text-[var(--color-background)] flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
       >
         {playing ? (
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -57,14 +57,14 @@ export function AudioPreviewPlayer({ url, title }: { url: string; title?: string
       </button>
       <div className="flex-1 min-w-0">
         <p className="text-xs font-medium text-taka-black truncate">{title || "Écouter un extrait"}</p>
-        <div className="h-1 bg-taka-gray-light rounded-full mt-1 overflow-hidden">
+        <div className="h-1 bg-[var(--color-muted-bg)] rounded-full mt-1 overflow-hidden">
           <div
             className="h-full bg-taka-red rounded-full transition-all"
             style={{ width: duration ? `${(currentTime / duration) * 100}%` : "0%" }}
           />
         </div>
       </div>
-      <span className="text-xs text-taka-gray flex-shrink-0">{format(currentTime)} / {format(duration)}</span>
+      <span className="text-xs text-[var(--color-muted)] flex-shrink-0">{format(currentTime)} / {format(duration)}</span>
       <audio ref={audioRef} src={url} preload="metadata" className="hidden" />
     </div>
   );

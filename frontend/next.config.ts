@@ -10,7 +10,17 @@ const nextConfig: NextConfig = {
     ],
   },
   env: {
-    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "https://takainside.vercel.app",
+    NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || "https://takainside.org",
+  },
+  async redirects() {
+    // /panier n'est pas une page : le panier est un tiroir global (CartDrawer).
+    // On renvoie les anciens liens vers la boutique au lieu de servir un 404.
+    return [
+      { source: "/panier", destination: "/boutique", permanent: true },
+      // /radio n'a jamais été une page : le direct est une section de l'accueil.
+      // On garde le lien historique vivant au lieu de servir un 404.
+      { source: "/radio", destination: "/#radio", permanent: true },
+    ];
   },
   async rewrites() {
     return [];

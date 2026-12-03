@@ -72,12 +72,12 @@ export default function SupportButton({ product }: SupportButtonProps) {
       {!isOpen ? (
         <button
           onClick={() => setOpen(true)}
-          className="w-full md:w-auto min-w-[240px] h-16 flex items-center justify-center rounded-xl font-bold text-base transition-all bg-taka-black text-white hover:bg-taka-yellow hover:text-white"
+          className="btn btn-secondary min-w-[240px] h-16 justify-center"
         >
           {label}
         </button>
       ) : (
-        <div className="w-full md:w-[300px] bg-white rounded-xl border border-taka-yellow p-4 shadow-lg">
+        <div className="w-full md:w-[300px] bg-[var(--color-card)] rounded-xl border border-taka-yellow p-4 shadow-lg">
           <p className="font-bold text-black mb-2">{title}</p>
           <p className="text-sm text-gray-700 mb-3">{message}</p>
           <form onSubmit={handleSubmit} className="space-y-3">
@@ -98,14 +98,14 @@ export default function SupportButton({ product }: SupportButtonProps) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex-1 px-4 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="btn btn-ghost flex-1 justify-center"
               >
                 Annuler
               </button>
               <button
                 type="submit"
                 disabled={!isValid}
-                className="flex-1 px-4 py-2 rounded-lg bg-taka-yellow text-black font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary flex-1 justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:translate-y-0"
               >
                 {validateLabel}
               </button>
