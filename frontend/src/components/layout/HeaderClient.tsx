@@ -56,15 +56,15 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
       </button>
 
       {mobileOpen && (
-        <div className="surface-dark lg:hidden bg-[var(--color-inverse)] border-t border-[var(--color-border)]">
-          <div className="max-w-7xl mx-auto px-4 py-4 space-y-2">
+        <div className="surface-dark lg:hidden fixed left-0 right-0 top-20 z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto bg-[var(--color-inverse)] border-t border-[var(--color-border)] shadow-2xl">
+          <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
             {menuItems.map((item) => (
               <Link
                 key={item.id as string}
                 href={(item.link as string) || '/'}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                className="flex items-center min-h-11 text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-inverse-foreground)]"
+                className="flex items-center min-h-11 px-1 text-base font-medium text-[var(--color-inverse-foreground)]/85 hover:text-[var(--color-inverse-foreground)]"
                 onClick={() => setMobileOpen(false)}
               >
                 {(item.label as string) || 'Lien'}
@@ -72,7 +72,7 @@ export function MobileMenu({ menuItems, siteName, cta }: { menuItems: Record<str
             ))}
             <Link
               href={cta?.link || "/faire-un-don"}
-              className="btn btn-primary text-sm text-center"
+              className="btn btn-primary text-sm text-center mt-2"
               onClick={() => setMobileOpen(false)}
             >
               {cta?.label || 'Faire un Don'}
