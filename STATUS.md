@@ -154,7 +154,7 @@
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
-| 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image (fallback logo) ; images produits stockées sur R2 privé (400) — les pages utilisent des fallbacks `public/images/` | assets produits |
+| 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin ont `image: []` dans Strapi ; KIKOKO pointe une URL R2 privée (400). Le frontend masque ça avec des visuels de `public/images/` — il manque les vrais assets | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
 | 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
 | 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
@@ -162,6 +162,8 @@
 | 7 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
 | 8 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
 | 9 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
+| 10 | ✅ | **Mode sombre complet** (PR #2, branche `design/dark-mode`) : tokens, bascule 44 px, pages statiques, menu mobile corrigé. Attente de merge. | Sam |
+| 11 | ✅ | Builds Vercel : `next/font/google` remplacé par `next/font/local` (woff2 variable auto-hébergés) + `VERCEL_FORCE_NO_BUILD_CACHE=1` — les échecs « queries have exactly one entry » ne bloquent plus les déploiements. | — |
 
 ---
 
