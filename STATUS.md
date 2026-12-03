@@ -103,7 +103,7 @@
 ### Champs produit
 
 - `titre`, `prix`, `description`, `type` (`merch`/`ticket`/`digital`)
-- `image` (média upload Strapi — ⚠️ URLs relatives `/uploads/...` éphémères)
+- `image` (média upload Strapi — servi par le proxy `GET /api/media/<clé>` depuis R2)
 - `url_telechargement` (lien fichier digital)
 - `slug` (URL SEO)
 
@@ -123,10 +123,13 @@
 
 | Ressource | Solution | Statut |
 |-----------|----------|--------|
-| Images Strapi | Railway filesystem local | ⚠️ Éphémère (disparaît au redémarrage) |
-| Image KIKOKO | `frontend/public/images/kikoko-cover.jpg` | ✅ Asset statique Vercel |
+| Images Strapi | Cloudflare R2 (`taka-inside-digital`) via proxy Strapi `GET /api/media/<clé>` | ✅ Réparé (03/12/2026) |
+| Image KIKOKO | `frontend/public/images/kikoko-cover.jpg` + média R2 | ✅ Asset statique Vercel |
 | Fichiers digitaux | Cloudflare R2 (`taka-inside-digital`) | ✅ Privé, streaming serveur |
-| Uploads futurs | R2 via API Strapi (S3 provider) | 🔲 À configurer |
+| Uploads futurs | R2 via API Strapi (S3 provider, `baseUrl = <PUBLIC_URL>/api/media`) | ✅ Opérationnel |
+
+**Chaîne du correctif (03/12/2026)** : bucket R2 privé (400) → proxy lecture `backend/src/api/media/{controllers,routes}/media.ts` (SDK S3, credentials serveur, `Cache-Control: immutable`) → `baseUrl` dans `backend/config/plugins.ts` pour que tout nouvel upload reçoive une URL `/api/media/...` → côté frontend `src/lib/media.ts#toPublicMediaUrl()` réécrit les URLs héritées `*.r2.cloudflarestorage.com`.
+**Piège** : Strapi n'accepte que `GET/POST/PUT/PATCH/DELETE/ALL` dans une route — une route `HEAD` fait échouer le démarrage (`Invalid route config`), d'où un premier déploiement en 502.
 
 ---
 
@@ -154,12 +157,12 @@
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
-| 2 | 🟡 P1 | Médias produits : visuels versionnés dans `frontend/public/images/produits/` et branchés via `src/lib/product-images.ts` (T-shirt = visuel du print, Single = pochette typographique). **Reste à remplacer par les vrais fichiers** et à rétablir le stockage média Strapi (bucket R2 privé → 400, `/uploads/` volatil) | assets produits + accès Cloudflare |
+| 2 | 🟡 P1 | Médias produits : visuels provisoires versionnés dans `frontend/public/images/produits/` (T-shirt et Single = **produits à finaliser**, pas de vrai visuel disponible). Stockage Strapi **réparé** (proxy R2). Reste : remplacer les visuels dès réception | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
 | 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
 | 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
 | 6 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
-| 7 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
+| 7 | 🟢 P2 | R2 : bucket privé → domaine custom public (optionnel, perf) ; le proxy Strapi suffit fonctionnellement | Cloudflare (session navigateur requise) |
 | 8 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
 | 9 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
 | 10 | ✅ | **Mode sombre complet** (PR #2, branche `design/dark-mode`) : tokens, bascule 44 px, pages statiques, menu mobile corrigé. Attente de merge. | Sam |
