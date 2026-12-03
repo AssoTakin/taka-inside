@@ -6,6 +6,13 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
     config: {
       provider: 'aws-s3',
       providerOptions: {
+        // Le bucket R2 est privé : les fichiers sont lus via le proxy
+        // Strapi `GET /api/media/:key` (src/api/media). Sans ce baseUrl,
+        // Strapi renvoie des URLs *.r2.cloudflarestorage.com qui répondent 400.
+        baseUrl: env(
+          'R2_PUBLIC_BASE_URL',
+          'https://taka-inside-production.up.railway.app/api/media'
+        ),
         s3Options: {
           credentials: {
             accessKeyId: env('R2_ACCESS_KEY_ID'),
