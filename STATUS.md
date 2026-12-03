@@ -154,7 +154,7 @@
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
-| 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin ont `image: []` dans Strapi ; KIKOKO pointe une URL R2 privée (400). Le frontend masque ça avec des visuels de `public/images/` — il manque les vrais assets | assets produits |
+| 2 | 🟡 P1 | Médias produits : visuels versionnés dans `frontend/public/images/produits/` et branchés via `src/lib/product-images.ts` (T-shirt = visuel du print, Single = pochette typographique). **Reste à remplacer par les vrais fichiers** et à rétablir le stockage média Strapi (bucket R2 privé → 400, `/uploads/` volatil) | assets produits + accès Cloudflare |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
 | 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
 | 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
