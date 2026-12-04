@@ -149,19 +149,20 @@
 
 ## 8. 📋 TODO RESTANT
 
-> Vérifié le 2026-12-03. Le chantier design suit son propre tableau : `CHANTIER-DESIGN.md`.
+> Vérifié le 2026-12-04. Le chantier design suit son propre tableau : `CHANTIER-DESIGN.md`.
 
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
 | 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image (fallback logo) ; images produits stockées sur R2 privé (400) — les pages utilisent des fallbacks `public/images/` | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
-| 4 | 🟡 P1 | Tester le flux d'achat digital complet (paiement → token → téléchargement) | Stripe live |
-| 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
-| 6 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
-| 7 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
-| 8 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
-| 9 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
+| 4 | ✅ | Flux d'achat digital réparé et vérifié : commande créée par le webhook (`362b8f4`), token → `/api/telecharger/<token>` → ZIP 127 028 626 octets, SHA-256 identique à la source (`20077a02…b5399`) | — |
+| 5 | 🔴 P0 | **E-mails transactionnels hors service** : la clé `RESEND_API_KEY` de Vercel renvoie 401 et `takainside.org` n'est pas vérifié dans Resend (aucun domaine déclaré). Confirmation d'achat, contact et bénévolat échouent donc tous. DNS chez Hostinger (`orbit/horizon.dns-parking.com`) : ajouter le domaine dans Resend puis les enregistrements DKIM/SPF. | Sam (Resend + Hostinger) |
+| 6 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
+| 7 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
+| 8 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
+| 9 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
+| 10 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
 
 ---
 
@@ -172,6 +173,7 @@
 | `STRIPE_SECRET_KEY` | Vercel env + local `.env` | ✅ Configuré |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Vercel env | ✅ Configuré |
 | `FEDAPAY_SECRET_KEY` | Vercel env | ✅ Configuré |
+| `RESEND_API_KEY` | Vercel env | ❌ **401 « API key is invalid »** — à régénérer (domaine `takainside.org` également non vérifié dans Resend) |
 | `R2_ACCESS_KEY_ID` | Vercel env | ✅ Configuré |
 | `R2_SECRET_ACCESS_KEY` | Vercel env | ✅ Configuré |
 | `R2_ENDPOINT` | Vercel env | ✅ Configuré |
