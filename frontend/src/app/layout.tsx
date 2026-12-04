@@ -1,18 +1,23 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { fetchSiteConfig, extractData, extractImage } from "@/lib/api";
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
+// Polices auto-hébergées (sous-ensemble latin, variable) : plus de requête
+// vers fonts.googleapis.com au build, ce qui cassait les builds Turbopack
+// Vercel avec « next/font/google queries have exactly one entry ».
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk-latin-var.woff2",
   variable: "--font-display",
-  weight: ["400", "500", "600", "700"],
+  weight: "400 700",
+  display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/inter-latin-var.woff2",
   variable: "--font-body",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "300 700",
+  display: "swap",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
