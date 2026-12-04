@@ -421,7 +421,7 @@ ${appUrl}
 
   try {
     const emailApiUrl = `${appUrl}/api/email/send`;
-    await fetch(emailApiUrl, {
+    const res = await fetch(emailApiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -429,9 +429,17 @@ ${appUrl}
         subject,
         text: body,
         html,
-        from: "Taka Inside <commandes@takainside.org>",
+        from: process.env.EMAIL_FROM || "Taka Inside <commandes@takainside.org>",
       }),
     });
+
+    // Ne jamais annoncer un envoi réussi sans vérifier la réponse du fournisseur :
+    // une clé Resend invalide ou un domaine non vérifié renvoyait 500 en silence.
+    if (!res.ok) {
+      const detail = await res.text();
+      console.error(`[Email] Échec envoi à ${email} (${res.status}) : ${detail.slice(0, 400)}`);
+      return;
+    }
 
     console.log("[Email] Confirmation envoyée à", email);
   } catch (err) {
