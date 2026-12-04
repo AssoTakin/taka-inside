@@ -28,15 +28,17 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
   }
 
-  // Répondre 200 rapidement à Stripe pour éviter les retries
-  const response = NextResponse.json({ received: true });
+  // Traitement attendu : sur Vercel la fonction peut être gelée dès la réponse,
+  // une promesse non attendue n'est jamais garantie d'aboutir (commande perdue).
+  try {
+    await processEvent(event);
+  } catch (err: unknown) {
+    console.error("[Stripe Webhook] Échec du traitement:", err);
+    // 500 → Stripe rejoue l'événement (idempotence assurée par stripe_event_id)
+    return NextResponse.json({ error: "Processing failed" }, { status: 500 });
+  }
 
-  // Traitement asynchrone
-  processEvent(event).catch((err) => {
-    console.error("[Stripe Webhook] Erreur traitement async:", err);
-  });
-
-  return response;
+  return NextResponse.json({ received: true });
 }
 
 async function processEvent(event: Stripe.Event) {
@@ -105,7 +107,9 @@ async function createOrderFromStripeSession(session: Stripe.Checkout.Session, ev
     || stripeAddr?.country
     || "FR";
 
-  const type_livraison = meta.type_livraison || (cartHasPhysical ? "physique" : "digital");
+  const rawTypeLivraison = meta.type_livraison || (cartHasPhysical ? "physique" : "numerique");
+  // L'enum Strapi n'accepte que physique | numerique | ticket ; le panier envoie "digital".
+  const type_livraison = rawTypeLivraison === "digital" ? "numerique" : rawTypeLivraison;
   const cout_livraison = Number(meta.cout_livraison) || 0;
   const poids_kg = Number(meta.poids_kg) || 0;
   const shipping_type = sanitizeString(meta.shipping_type, 50) || 'standard';
@@ -191,7 +195,9 @@ async function createOrderFromPaymentIntent(paymentIntent: Stripe.PaymentIntent,
   const ville = sanitizeString(meta.ville, 100) || (needsInvoice ? "" : "N/A");
   const code_postal = sanitizeString(meta.code_postal, 20) || (needsInvoice ? "" : "N/A");
   const pays = sanitizeString(meta.pays, 50) || "FR";
-  const type_livraison = meta.type_livraison || (cartHasPhysical ? "physique" : "digital");
+  const rawTypeLivraison = meta.type_livraison || (cartHasPhysical ? "physique" : "numerique");
+  // L'enum Strapi n'accepte que physique | numerique | ticket ; le panier envoie "digital".
+  const type_livraison = rawTypeLivraison === "digital" ? "numerique" : rawTypeLivraison;
   const cout_livraison = Number(meta.cout_livraison) || 0;
   const shipping_type = sanitizeString(meta.shipping_type, 50) || 'standard';
 
@@ -415,7 +421,7 @@ ${appUrl}
 
   try {
     const emailApiUrl = `${appUrl}/api/email/send`;
-    await fetch(emailApiUrl, {
+    const res = await fetch(emailApiUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -423,9 +429,17 @@ ${appUrl}
         subject,
         text: body,
         html,
-        from: "Taka Inside <commandes@takainside.org>",
+        from: process.env.EMAIL_FROM || "Taka Inside <commandes@takainside.org>",
       }),
     });
+
+    // Ne jamais annoncer un envoi réussi sans vérifier la réponse du fournisseur :
+    // une clé Resend invalide ou un domaine non vérifié renvoyait 500 en silence.
+    if (!res.ok) {
+      const detail = await res.text();
+      console.error(`[Email] Échec envoi à ${email} (${res.status}) : ${detail.slice(0, 400)}`);
+      return;
+    }
 
     console.log("[Email] Confirmation envoyée à", email);
   } catch (err) {

@@ -153,21 +153,22 @@
 
 ## 8. 📋 TODO RESTANT
 
-> Vérifié le 2026-12-03. Le chantier design suit son propre tableau : `CHANTIER-DESIGN.md`.
+> Vérifié le 2026-12-04. Le chantier design suit son propre tableau : `CHANTIER-DESIGN.md`.
 
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
 | 2 | 🟡 P1 | Médias produits : visuels provisoires versionnés dans `frontend/public/images/produits/` (T-shirt et Single = **produits à finaliser**, pas de vrai visuel disponible). Stockage Strapi **réparé** (proxy R2). Reste : remplacer les visuels dès réception | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
-| 4 | ✅ | Flux de livraison digital (token → quota 3 → proxy média → ZIP) vérifié en prod, SHA-256 identique à la source (`aa8243b`) ; reste à faire un vrai paiement Stripe live | — |
-| 5 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
-| 6 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
-| 7 | 🟢 P2 | R2 : bucket privé → domaine custom public (optionnel, perf) ; le proxy Strapi suffit fonctionnellement | Cloudflare (session navigateur requise) |
-| 8 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
-| 9 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
-| 10 | ✅ | **Mode sombre complet** (PR #2, branche `design/dark-mode`) : tokens, bascule 44 px, pages statiques, menu mobile corrigé. Attente de merge. | Sam |
-| 11 | ✅ | Builds Vercel : `next/font/google` remplacé par `next/font/local` (woff2 variable auto-hébergés) + `VERCEL_FORCE_NO_BUILD_CACHE=1` — les échecs « queries have exactly one entry » ne bloquent plus les déploiements. | — |
+| 4 | ✅ | Flux d'achat digital réparé et vérifié : commande créée par le webhook (`362b8f4`), token → `/api/telecharger/<token>` → ZIP 127 028 626 octets, SHA-256 identique à la source (`20077a02…b5399`) | — |
+| 5 | 🔴 P0 | **E-mails transactionnels hors service** : la clé `RESEND_API_KEY` de Vercel renvoie 401 et `takainside.org` n'est pas vérifié dans Resend (aucun domaine déclaré). Confirmation d'achat, contact et bénévolat échouent donc tous. DNS chez Hostinger (`orbit/horizon.dns-parking.com`) : ajouter le domaine dans Resend puis les enregistrements DKIM/SPF. | Sam (Resend + Hostinger) |
+| 6 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
+| 7 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
+| 8 | 🟢 P2 | R2 : bucket privé → domaine custom public (optionnel, perf) ; le proxy Strapi suffit fonctionnellement | Cloudflare (session navigateur requise) |
+| 9 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
+| 10 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
+| 11 | ✅ | **Mode sombre complet** (PR #2, branche `design/dark-mode`) : tokens, bascule 44 px, pages statiques, menu mobile corrigé. Attente de merge. | Sam |
+| 12 | ✅ | Builds Vercel : `next/font/google` remplacé par `next/font/local` (woff2 variable auto-hébergés) + `VERCEL_FORCE_NO_BUILD_CACHE=1` — les échecs « queries have exactly one entry » ne bloquent plus les déploiements. | — |
 
 ---
 
@@ -178,6 +179,7 @@
 | `STRIPE_SECRET_KEY` | Vercel env + local `.env` | ✅ Configuré |
 | `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Vercel env | ✅ Configuré |
 | `FEDAPAY_SECRET_KEY` | Vercel env | ✅ Configuré |
+| `RESEND_API_KEY` | Vercel env | ❌ **401 « API key is invalid »** — à régénérer (domaine `takainside.org` également non vérifié dans Resend) |
 | `R2_ACCESS_KEY_ID` | Vercel env | ✅ Configuré |
 | `R2_SECRET_ACCESS_KEY` | Vercel env | ✅ Configuré |
 | `R2_ENDPOINT` | Vercel env | ✅ Configuré |
