@@ -16,7 +16,14 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/coming-soon") ||
     pathname.startsWith("/devenir-benevole") ||
     pathname === "/favicon.ico" ||
-    pathname === "/icon.png";
+    pathname === "/icon.png" ||
+    // Fichiers SEO : ne jamais les réécrire vers coming-soon, sinon les
+    // robots voient du HTML à la place du sitemap.
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt" ||
+    pathname === "/manifest.webmanifest" ||
+    pathname.startsWith("/opengraph-image") ||
+    pathname.startsWith("/apple-icon");
 
   if (isPublicPath) {
     return NextResponse.next();
