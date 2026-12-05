@@ -130,13 +130,13 @@
   <div class="main">
     <div class="main-inner">
       <div class="tabs">
-        <div class="tabs-inner">
-          <button class="tab active" onclick="setFrequency('one-time')" id="tab-one">Don ponctuel</button>
-          <button class="tab" onclick="setFrequency('monthly')" id="tab-monthly">Don mensuel</button>
+        <div class="tabs-inner" role="tablist" aria-label="Fréquence du don">
+          <button class="tab active" type="button" role="tab" aria-selected="true" aria-controls="don-form" onclick="setFrequency('one-time')" id="tab-one">Don ponctuel</button>
+          <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="don-form" onclick="setFrequency('monthly')" id="tab-monthly">Don mensuel</button>
         </div>
       </div>
 
-      <div class="grid">
+      <div class="grid" id="don-form" role="tabpanel" aria-live="polite">
         <div class="card">
           <h3 id="don-title">Don ponctuel</h3>
 
@@ -327,8 +327,12 @@
       document.getElementById('provider-name').textContent = provider;
 
       // Tabs
-      document.getElementById('tab-one').className = 'tab ' + (state.frequency === 'one-time' ? 'active' : '');
-      document.getElementById('tab-monthly').className = 'tab ' + (state.frequency === 'monthly' ? 'active' : '');
+      const tabOne = document.getElementById('tab-one');
+      const tabMonthly = document.getElementById('tab-monthly');
+      tabOne.className = 'tab ' + (state.frequency === 'one-time' ? 'active' : '');
+      tabMonthly.className = 'tab ' + (state.frequency === 'monthly' ? 'active' : '');
+      tabOne.setAttribute('aria-selected', String(state.frequency === 'one-time'));
+      tabMonthly.setAttribute('aria-selected', String(state.frequency === 'monthly'));
 
       // Title
       document.getElementById('don-title').textContent = state.frequency === 'one-time' ? 'Don ponctuel' : 'Don mensuel';
@@ -379,7 +383,7 @@
               amount: final,
               frequency: state.frequency,
               successUrl: window.location.origin + '/paiement/confirmation?status=success',
-              cancelUrl: window.location.origin + '/faire-un-don.html?status=cancelled',
+              cancelUrl: window.location.origin + '/faire-un-don?status=cancelled',
             }),
           });
           const data = await res.json();

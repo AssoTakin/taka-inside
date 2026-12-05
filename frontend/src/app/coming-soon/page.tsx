@@ -9,6 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: String(seo?.metaTitle || "Taka Inside"),
     description: String(seo?.metaDescription || "L'Art au Service de l'Humain"),
+    // Tant que le gate est actif, cette page ne doit jamais être indexée :
+    // sinon Google référence « Site en construction » à la place du vrai site.
+    robots: { index: false, follow: false },
   };
 }
 

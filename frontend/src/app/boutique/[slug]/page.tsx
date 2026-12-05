@@ -28,6 +28,7 @@ interface Product {
   soutien_message?: string;
   soutien_titre_dialogue?: string;
   soutien_label_valider?: string;
+  hasDigitalFile: boolean;
 }
 
 function resolveImageUrl(image: unknown): string | null {
@@ -78,6 +79,7 @@ async function getProduct(slug: string): Promise<Product | null> {
     soutien_message: String(p.soutien_message || ""),
     soutien_titre_dialogue: String(p.soutien_titre_dialogue || "Soutenir ce produit"),
     soutien_label_valider: String(p.soutien_label_valider || "Ajouter au panier"),
+    hasDigitalFile: Boolean(p.fichier_numerique),
   };
 }
 
@@ -97,6 +99,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   if (!product) notFound();
 
   const isDigital = product.type === "digital" || product.type === "album" || product.type === "single";
+  // Un produit digital sans fichier ne doit jamais être achetable : le lien de
+  // téléchargement renverrait une 404 après paiement.
+  const unavailable = isDigital && !product.hasDigitalFile;
 
   return (
     <SiteLayout>
@@ -145,7 +150,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <p className="text-[var(--color-muted)] mb-8">Aucune description disponible.</p>
               )}
 
-              {isDigital && (
+              {isDigital && !unavailable && (
                 <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-4 mb-6">
                   <div className="flex items-start gap-3">
                     <svg className="w-5 h-5 text-taka-yellow flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -160,8 +165,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               )}
 
               <div className="mt-auto flex flex-col sm:flex-row gap-4">
-                <AddToCartButton product={product} />
-                <SupportButton product={product} />
+                {unavailable ? (
+                  <div className="flex-1">
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="w-full min-h-11 px-6 py-3 rounded-full bg-[var(--color-muted-bg)] text-[var(--color-muted)] font-semibold cursor-not-allowed"
+                    >
+                      Bientôt disponible
+                    </button>
+                    <p className="mt-3 text-sm text-[var(--color-muted)]">
+                      Le fichier de ce single n&apos;est pas encore publié. Revenez bientôt : la vente
+                      ouvrira dès sa mise en ligne.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <AddToCartButton product={product} />
+                    <SupportButton product={product} />
+                  </>
+                )}
               </div>
 
               <div className="mt-6 flex items-center gap-4 text-sm text-[var(--color-muted)]">

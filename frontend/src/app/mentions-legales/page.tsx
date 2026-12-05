@@ -52,7 +52,13 @@ export default function MentionsLegalesPage() {
 
             <article>
               <h2 className="font-display text-xl font-bold mb-3">5. Cookies</h2>
-              <p className="text-[var(--color-muted)]">Le site utilise des cookies à des fins de sécurité et d'analyse de trafic. Vous pouvez désactiver les cookies dans les paramètres de votre navigateur.</p>
+              <p className="text-[var(--color-muted)]">
+                Le site n&apos;utilise que des cookies et stockages locaux strictement nécessaires à son
+                fonctionnement : contenu du panier, préférence de thème (clair/sombre) et session d&apos;aperçu
+                réservée à l&apos;équipe. Aucun cookie publicitaire, de profilage ou de mesure d&apos;audience
+                n&apos;est déposé. Vous pouvez supprimer ces données à tout moment depuis les réglages de
+                votre navigateur.
+              </p>
             </article>
 
             <article>

@@ -1,33 +1,135 @@
-# Taka Inside - Développement Local
+# Taka Inside — site officiel
 
-Stack : Next.js 14 + Strapi v5 + PostgreSQL 15
+Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
+Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
 
-## Démarrage rapide
+- Production : <https://takainside.org>
+- CMS (Strapi 5) : <https://taka-inside-production.up.railway.app> · admin sur `/taka-admin-2026`
+- Projet Vercel : `prj_8h5X7oZAbC02gjW6nIxw6rL5bToc` (repo `AssoTakin/taka-inside`, branche `master`)
+
+## Stack
+
+| Couche | Techno |
+| --- | --- |
+| Frontend | Next.js 16 (App Router), React 19, Tailwind CSS 4, TypeScript |
+| CMS | Strapi 5 (PostgreSQL, Railway) |
+| Paiement | Stripe Checkout (LIVE) — FedaPay Mobile Money (Bénin) |
+| E-mails | Resend (`commandes@takainside.org`, domaine vérifié) |
+| Médias | Cloudflare R2 **privé**, servis via le proxy Strapi |
+| Hébergement | Vercel (auto-deploy sur push `master`) |
+
+## Structure
+
+```
+frontend/            Application Next.js
+  src/app/           Routes App Router (pages + API)
+  src/components/    UI, layout, panier
+  src/lib/           Accès Strapi, médias, prix, livraison
+  src/proxy.ts       Gate « site en construction » (+ exemptions SEO)
+  src/app/sitemap.ts Sitemap généré (routes statiques + contenus Strapi)
+  src/app/robots.ts  Robots.txt
+  public/            Assets statiques
+backend/             Strapi 5 (config, content-types, seed)
+scripts/             setup-dev.sh, utilitaires
+STATUS.md            État des chantiers et des blocages
+```
+
+## Démarrage local
+
+### Stack complet (Docker)
 
 ```bash
 ./scripts/setup-dev.sh
 ```
 
-Ce script vérifie Docker et Node 20, crée le `.env` et lance le stack.
+Vérifie Docker et Node 20, crée le `.env` et lance les services :
 
-## Services
-
-| Service      | Port local | Description           |
-|--------------|------------|-----------------------|
-| Frontend     | 3000       | Next.js (hot reload)  |
-| Backend      | 1337       | Strapi v5             |
-| PostgreSQL   | 5432       | Base de données       |
-| pgAdmin      | 5050       | Administration PG     |
-
-## Commandes utiles
+| Service | Port | Description |
+| --- | --- | --- |
+| Frontend | 3000 | Next.js (hot reload) |
+| Backend | 1337 | Strapi 5 |
+| PostgreSQL | 5432 | Base de données |
+| pgAdmin | 5050 | Administration PG |
 
 ```bash
 docker compose up -d --build    # (re)construire et lancer
-docker compose logs -f backend  # suivre les logs Strapi
+docker compose logs -f backend  # logs Strapi
 docker compose down             # arrêter
-docker compose down -v          # arrêter + supprimer volumes
+docker compose down -v          # arrêter + supprimer les volumes
 ```
 
-## Variables d'environnement
+### Frontend seul (CMS de production)
 
-Copier `.env.example` en `.env` et adapter les secrets Strapi.
+```bash
+cd frontend
+cp .env.example .env.local     # renseigner les variables
+npm ci
+npm run dev                    # http://localhost:3000
+```
+
+Par défaut le frontend lit **Strapi production** (`NEXT_PUBLIC_STRAPI_API_URL`).
+Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
+
+### Variables d'environnement (frontend)
+
+| Variable | Rôle |
+| --- | --- |
+| `NEXT_PUBLIC_STRAPI_API_URL` | URL du CMS (défaut : prod Railway) |
+| `STRAPI_API_TOKEN` | lecture serveur du CMS |
+| `NEXT_PUBLIC_STRAPI_API_TOKEN` | lecture côté client (champs publics) |
+| `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | paiement carte |
+| `STRIPE_WEBHOOK_SECRET` | vérification du webhook |
+| `FEDA_API_KEY` / `FEDA_*` | Mobile Money (optionnel) |
+| `RESEND_API_KEY` / `EMAIL_FROM` | e-mails transactionnels |
+| `NEXT_PUBLIC_SITE_URL` | URL canonique (`https://takainside.org`) |
+
+> Aucun secret n'est commité. Les valeurs de production vivent dans Vercel → Settings → Environment Variables.
+
+## Scripts
+
+```bash
+npm run dev          # dev
+npm run build        # build production (à faire passer avant tout commit)
+npm run start        # serveur production local
+npm run lint         # ESLint
+npm run deploy:prod  # build + vercel --prod (vérifier .vercel/project.json avant)
+npx playwright test  # tests E2E
+```
+
+## Déploiement
+
+1. `npm run build` doit être vert.
+2. `git push origin master` → déploiement Vercel automatique (intégration GitHub).
+3. Healthcheck obligatoire : `https://takainside.org` (gate) et `?preview=taka2026` (site complet).
+
+**Gate** : le site public affiche « Site en construction » ; l'aperçu complet s'obtient avec
+`?preview=taka2026`. Les fichiers SEO (`/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`,
+`/opengraph-image*`, `/apple-icon*`) ne sont **jamais** réécrits par le gate.
+
+## Conventions de code
+
+- Couleurs uniquement via les tokens CSS (`var(--color-*)`), jamais de hex en dur.
+- Cibles tactiles ≥ **44 × 44 px** (`.tap-link`, `min-h-11`).
+- Doctrine CTA : un seul bouton plein par groupe d'actions, le secondaire en contour.
+- Un commit = un lot cohérent ; pas de merge sans build vert + vérification visuelle.
+- Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
+- Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
+
+## CMS — types de contenu
+
+`produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`.
+Les médias sont uploadés dans Strapi (bucket R2 privé) et exposés via `/api/media/*` ;
+le frontend ne contacte jamais `*.r2.cloudflarestorage.com`.
+
+Un produit digital **sans fichier** (`fichier_numerique` vide) ne doit jamais être achetable :
+la page produit affiche « Bientôt disponible » et le bouton est désactivé.
+
+## E-mails
+
+Resend, domaine `takainside.org` vérifié (DKIM + SPF sur le sous-domaine `send`).
+Envoi depuis `commandes@takainside.org` via `/api/email/send`. Le SPF racine ne doit
+jamais être remplacé, uniquement fusionné.
+
+## Suivi
+
+L'état détaillé (fait / en cours / bloqué) est tenu dans [`STATUS.md`](./STATUS.md).
