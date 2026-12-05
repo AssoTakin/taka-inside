@@ -34,10 +34,12 @@ const METHOD_FALLBACK: Record<string, { label: string; description: string }> = 
   },
 };
 
-function mapCode(name: string | undefined): Method["code"] {
+function mapCode(name: string | undefined): Method["code"] | null {
   const n = (name || "").toLowerCase();
   if (n.includes("mobile") || n.includes("fedapay") || n.includes("momo")) return "fedapay";
-  return "stripe";
+  if (n.includes("stripe") || n.includes("carte") || n.includes("card")) return "stripe";
+  // PayPal et tout fournisseur non branché sont ignorés : pas de bouton mort.
+  return null;
 }
 
 function formatEuro(value: number): string {
@@ -76,7 +78,7 @@ export default function DonationForm() {
         const data = await res.json();
         const list: Method[] = (Array.isArray(data?.data) ? data.data : [])
           .map((item: ApiMethod) => ({ ...item, code: mapCode(item.name) }))
-          .filter((item: Method) => item.isActive !== false)
+          .filter((item: Method | { code: null }): item is Method => item.code !== null && (item as Method).isActive !== false)
           .sort((a: Method, b: Method) => (a.displayOrder || 0) - (b.displayOrder || 0));
 
         if (id !== requestId.current) return;

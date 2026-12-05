@@ -36,7 +36,7 @@
 ### Design et accessibilité
 - PR #2 (dark mode, visuels, doctrine CTA) **mergée** dans `master`.
 - Cibles tactiles 44 × 44 px, un seul CTA plein par groupe, thème sombre sur `html.dark` + `localStorage["taka-theme"]`.
-- Page don : onglets `role="tab"` + `aria-selected` synchronisés, `cancel_url` alignée sur `/faire-un-don`.
+- Page don : réécrite en composant React (`src/app/faire-un-don/DonationForm.tsx`) — montants rendus au SSR donc visibles dès le premier affichage, y compris en navigation client ; moyens de paiement chargés en arrière-plan (timeout 6 s, retry, message + « Réessayer »). L'ancien `public/faire-un-don.html` est supprimé et redirigé en 308.
 - Page « Site en construction » : `robots: noindex, nofollow` — Google ne peut pas référencer la page d'attente à la place du site.
 
 ### Qualité
@@ -56,12 +56,11 @@
 | 2 | 🟡 P1 | **Single MC Takin** : `fichier_numerique` vide → produit non vendable (bouton désactivé). Uploader l'audio dans Strapi puis republier. | fichier audio |
 | 3 | 🟡 P1 | **T-shirt** : visuel provisoire en place ; remplacer par la photo définitive. | Sam |
 | 4 | 🟡 P1 | Search Console : soumettre `https://takainside.org/sitemap.xml` une fois le gate levé. | après lancement |
-| 5 | 🟢 P2 | Remplacer `public/faire-un-don.html` (page legacy) par une page React ; en attendant, onglets et annulation sont harmonisés. | — |
-| 6 | 🟢 P2 | PayPal : routes présentes, clés absentes, aucun bouton affiché → à brancher ou supprimer. | reporté |
-| 7 | 🟢 P2 | `page-contents` : 4 entrées seulement ; compléter les textes éditoriaux dans Strapi. | Sam |
-| 8 | 🟢 P2 | Seed `config-menus` ou suppression du content-type inutilisé. | — |
-| 9 | 🔵 P3 | Renommer `master` → `main` depuis le dashboard Vercel (impossible par API : `productionBranch` non exposé). | dashboard |
-| 10 | 🔵 P3 | Tests E2E : rejouer avec `BASE_URL=<déploiement>` à chaque lot (30 specs vertes au 2026-12-05). | — |
+| 5 | 🟢 P2 | PayPal : routes présentes, clés absentes, aucun bouton affiché → à brancher ou supprimer. | reporté |
+| 6 | 🟢 P2 | `page-contents` : 4 entrées seulement ; compléter les textes éditoriaux dans Strapi. | Sam |
+| 7 | 🟢 P2 | Seed `config-menus` ou suppression du content-type inutilisé. | — |
+| 8 | 🔵 P3 | Renommer `master` → `main` depuis le dashboard Vercel (impossible par API : `productionBranch` non exposé). | dashboard |
+| 9 | 🔵 P3 | Tests E2E : rejouer avec `BASE_URL=<déploiement>` à chaque lot (31 specs vertes au 2026-12-05). | — |
 
 ---
 
