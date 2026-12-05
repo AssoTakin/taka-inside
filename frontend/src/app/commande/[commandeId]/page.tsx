@@ -86,7 +86,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
               }[step.icon];
               return (
                 <div key={step.id} className={`flex items-center gap-4 ${isPast ? '' : 'opacity-40'}`}>
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isActive ? 'bg-[var(--color-foreground)] text-[var(--color-background)]' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-[var(--color-muted-bg)]'}`}>
+                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm ${isActive ? 'bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)]' : isPast ? 'bg-taka-green/20 text-taka-green' : 'bg-[var(--color-muted-bg)]'}`}>
                     {isPast && !isActive ? (
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7"/>

@@ -103,8 +103,9 @@
 ### Champs produit
 
 - `titre`, `prix`, `description`, `type` (`merch`/`ticket`/`digital`)
-- `image` (média upload Strapi — ⚠️ URLs relatives `/uploads/...` éphémères)
-- `url_telechargement` (lien fichier digital)
+- `image` (média upload Strapi — servi par le proxy `GET /api/media/<clé>` depuis R2)
+- `url_telechargement` (obsolète : le lien de téléchargement est généré par commande)
+- `fichier_numerique` (média Strapi du fichier livré — **source de vérité** de la livraison)
 - `slug` (URL SEO)
 
 ---
@@ -123,10 +124,13 @@
 
 | Ressource | Solution | Statut |
 |-----------|----------|--------|
-| Images Strapi | Railway filesystem local | ⚠️ Éphémère (disparaît au redémarrage) |
-| Image KIKOKO | `frontend/public/images/kikoko-cover.jpg` | ✅ Asset statique Vercel |
-| Fichiers digitaux | Cloudflare R2 (`taka-inside-digital`) | ✅ Privé, streaming serveur |
-| Uploads futurs | R2 via API Strapi (S3 provider) | 🔲 À configurer |
+| Images Strapi | Cloudflare R2 (`taka-inside-digital`) via proxy Strapi `GET /api/media/<clé>` | ✅ Réparé (03/12/2026) |
+| Image KIKOKO | `frontend/public/images/kikoko-cover.jpg` + média R2 | ✅ Asset statique Vercel |
+| Fichiers digitaux | Cloudflare R2 via `fichier_numerique` → proxy Strapi | ✅ Livraison réparée (03/12/2026) |
+| Uploads futurs | R2 via API Strapi (S3 provider, `baseUrl = <PUBLIC_URL>/api/media`) | ✅ Opérationnel |
+
+**Chaîne du correctif (03/12/2026)** : bucket R2 privé (400) → proxy lecture `backend/src/api/media/{controllers,routes}/media.ts` (SDK S3, credentials serveur, `Cache-Control: immutable`) → `baseUrl` dans `backend/config/plugins.ts` pour que tout nouvel upload reçoive une URL `/api/media/...` → côté frontend `src/lib/media.ts#toPublicMediaUrl()` réécrit les URLs héritées `*.r2.cloudflarestorage.com`.
+**Piège** : Strapi n'accepte que `GET/POST/PUT/PATCH/DELETE/ALL` dans une route — une route `HEAD` fait échouer le démarrage (`Invalid route config`), d'où un premier déploiement en 502.
 
 ---
 
@@ -154,15 +158,17 @@
 | # | Priorité | Tâche | Blocage |
 |---|----------|-------|---------|
 | 1 | 🔴 P0 | **Site public gated** : `takainside.org` sert « Site en construction » via `src/proxy.ts` (bypass `?preview=taka2026`). Aucune page réelle n'est visible ni indexable. Décision de lancement à prendre. | Sam |
-| 2 | 🟡 P1 | Médias produits : T-Shirt et Single MC Takin sans image (fallback logo) ; images produits stockées sur R2 privé (400) — les pages utilisent des fallbacks `public/images/` | assets produits |
+| 2 | 🟡 P1 | Médias produits : visuels provisoires versionnés dans `frontend/public/images/produits/` (T-shirt et Single = **produits à finaliser**, pas de vrai visuel disponible). Stockage Strapi **réparé** (proxy R2). Reste : remplacer les visuels dès réception | assets produits |
 | 3 | 🟡 P1 | Single MC Takin : `type: digital` mais `fichier_numerique` vide → achat sans livraison | fichier audio |
 | 4 | ✅ | Flux d'achat digital réparé et vérifié : commande créée par le webhook (`362b8f4`), token → `/api/telecharger/<token>` → ZIP 127 028 626 octets, SHA-256 identique à la source (`20077a02…b5399`) | — |
 | 5 | 🔴 P0 | **E-mails transactionnels hors service** : la clé `RESEND_API_KEY` de Vercel renvoie 401 et `takainside.org` n'est pas vérifié dans Resend (aucun domaine déclaré). Confirmation d'achat, contact et bénévolat échouent donc tous. DNS chez Hostinger (`orbit/horizon.dns-parking.com`) : ajouter le domaine dans Resend puis les enregistrements DKIM/SPF. | Sam (Resend + Hostinger) |
 | 6 | 🟢 P2 | Activer PayPal (besoin `PAYPAL_CLIENT_ID` + `PAYPAL_SECRET`, absents des env Vercel) | Sam |
 | 7 | 🟢 P2 | Seed `page-contents` (4 entrées OK) et `config-menus` (collection **vide**) | — |
-| 8 | 🟢 P2 | R2 : bucket privé → URL publique (bucket public ou domaine custom) pour les visuels CMS | Cloudflare (session navigateur requise) |
+| 8 | 🟢 P2 | R2 : bucket privé → domaine custom public (optionnel, perf) ; le proxy Strapi suffit fonctionnellement | Cloudflare (session navigateur requise) |
 | 9 | 🔵 P3 | Renommer `master` → `main` : bloqué, Vercel n'expose pas `productionBranch` en API (les pushes sur `main` partaient en preview). Renommage annulé, à faire depuis le dashboard Vercel. | dashboard Vercel |
 | 10 | ✅ | `tsc --noEmit` : 0 erreur depuis `d52daa5` | — |
+| 11 | ✅ | **Mode sombre complet** (PR #2, branche `design/dark-mode`) : tokens, bascule 44 px, pages statiques, menu mobile corrigé. Attente de merge. | Sam |
+| 12 | ✅ | Builds Vercel : `next/font/google` remplacé par `next/font/local` (woff2 variable auto-hébergés) + `VERCEL_FORCE_NO_BUILD_CACHE=1` — les échecs « queries have exactly one entry » ne bloquent plus les déploiements. | — |
 
 ---
 

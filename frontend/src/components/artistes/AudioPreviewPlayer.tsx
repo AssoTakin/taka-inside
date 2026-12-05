@@ -47,7 +47,7 @@ export function AudioPreviewPlayer({ url, title }: { url: string; title?: string
       <button
         onClick={toggle}
         aria-label={playing ? "Pause" : `Lire l'extrait ${title || ""}`}
-        className="surface-dark w-10 h-10 rounded-xl bg-[var(--color-foreground)] text-[var(--color-background)] flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
+        className="surface-dark w-10 h-10 rounded-xl bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] flex items-center justify-center hover:bg-taka-red transition-colors flex-shrink-0"
       >
         {playing ? (
           <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
@@ -56,7 +56,7 @@ export function AudioPreviewPlayer({ url, title }: { url: string; title?: string
         )}
       </button>
       <div className="flex-1 min-w-0">
-        <p className="text-xs font-medium text-taka-black truncate">{title || "Écouter un extrait"}</p>
+        <p className="text-xs font-medium text-[var(--color-foreground)] truncate">{title || "Écouter un extrait"}</p>
         <div className="h-1 bg-[var(--color-muted-bg)] rounded-full mt-1 overflow-hidden">
           <div
             className="h-full bg-taka-red rounded-full transition-all"

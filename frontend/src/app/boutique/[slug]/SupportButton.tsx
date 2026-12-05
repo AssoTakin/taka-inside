@@ -78,10 +78,10 @@ export default function SupportButton({ product }: SupportButtonProps) {
         </button>
       ) : (
         <div className="w-full md:w-[300px] bg-[var(--color-card)] rounded-xl border border-taka-yellow p-4 shadow-lg">
-          <p className="font-bold text-black mb-2">{title}</p>
-          <p className="text-sm text-gray-700 mb-3">{message}</p>
+          <p className="font-bold text-[var(--color-card-foreground)] mb-2">{title}</p>
+          <p className="text-sm text-[var(--color-muted)] mb-3">{message}</p>
           <form onSubmit={handleSubmit} className="space-y-3">
-            <label className="block text-sm text-gray-800">
+            <label className="block text-sm text-[var(--color-card-foreground)]">
               {priceLabel}
               <input
                 type="number"
@@ -91,7 +91,7 @@ export default function SupportButton({ product }: SupportButtonProps) {
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 placeholder={`Min. ${formatPrice(minAmount)}`}
-                className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-black focus:border-taka-yellow focus:ring-taka-yellow"
+                className="mt-1 block w-full rounded-lg border border-[var(--color-border)] px-3 py-2 text-[var(--color-foreground)] bg-[var(--color-background)] focus:border-taka-yellow focus:ring-taka-yellow"
               />
             </label>
             <div className="flex gap-2">

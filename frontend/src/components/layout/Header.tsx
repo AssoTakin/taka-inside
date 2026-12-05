@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { fetchSiteConfig, fetchMenuItems, extractData, extractImage } from '@/lib/api';
 import { CartButton, MobileMenu } from './HeaderClient';
+import ThemeToggle from '@/components/theme/ThemeToggle';
 
 export default async function Header() {
   const configRaw = await fetchSiteConfig();
@@ -21,7 +22,7 @@ export default async function Header() {
   const mobileCta = cta ? { label: String(cta.label || 'Faire un Don'), link: String(cta.link || '/faire-un-don') } : undefined;
 
   return (
-    <header className="surface-dark sticky top-0 z-50 bg-[var(--color-foreground)] text-[var(--color-background)]">
+    <header className="surface-dark sticky top-0 z-50 bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)]">
       <div className="rasta-line h-1"></div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
@@ -52,11 +53,14 @@ export default async function Header() {
                 href={(item.link as string) || '/'}
                 target={item.isExternal ? '_blank' : undefined}
                 rel={item.isExternal ? 'noopener noreferrer' : undefined}
-                className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-background)] transition-colors"
+                className="text-sm font-medium text-[var(--color-muted)] hover:text-[var(--color-inverse-foreground)] transition-colors"
               >
                 {(item.label as string) || 'Lien'}
               </Link>
             ))}
+
+            {/* Thème clair / sombre */}
+            <ThemeToggle />
 
             {/* Don CTA — server rendered, simple link */}
             <DonCta />
@@ -67,6 +71,7 @@ export default async function Header() {
 
           {/* Mobile controls */}
           <div className="flex items-center gap-2 lg:hidden">
+            <ThemeToggle />
             <CartButton />
             <MobileMenu menuItems={menuItems} siteName={siteName} cta={mobileCta} />
           </div>

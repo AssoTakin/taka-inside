@@ -45,7 +45,7 @@ export default async function AssociationPage() {
         { number: "10+", label: "Projets réalisés", color: "text-taka-yellow" },
         { number: "5+", label: "Artistes signés", color: "text-taka-red" },
         { number: "3", label: "Années d'existence", color: "text-taka-green" },
-        { number: "50+", label: "Bénévoles actifs", color: "text-taka-black" },
+        { number: "50+", label: "Bénévoles actifs", color: "text-[var(--color-foreground)]" },
       ];
 
   return (
@@ -129,7 +129,7 @@ export default async function AssociationPage() {
       <section className="py-16 md:py-24 bg-taka-yellow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8">
-            <div className="surface-dark bg-[var(--color-foreground)] text-[var(--color-background)] rounded-2xl p-8 md:p-12">
+            <div className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] rounded-2xl p-8 md:p-12">
               <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Soutenez-nous</h3>
               <p className="text-[var(--color-muted)] mb-6">Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.</p>
               <Link href="/faire-un-don" className="btn btn-primary w-full text-center justify-center">Je fais un don</Link>

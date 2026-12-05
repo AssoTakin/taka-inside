@@ -19,11 +19,58 @@
   --color-border: #E8E6E2;
   --color-success: #147A32;
   --color-danger: #C41E3A;
+
+  /* Surfaces « inverses » (hero noir, footer, CTA sombres) : elles restent
+     sombres dans les deux thèmes, donc elles ne suivent pas --color-foreground. */
+  --color-inverse: #0A0A0A;
+  --color-inverse-foreground: #F5F3EF;
 }
 
-/* Mode sombre désactivé dans cette PR — le lot 6 a été limité aux tokens
-   sémantiques. Le thème sombre (toggle + prefers-color-scheme) est traité
-   dans un chantier dédié : CHANTIER-DARK-MODE.md. */
+/* ---------- Thème sombre ----------
+   Activé par la classe .dark sur <html>. Les surfaces inverses (hero, footer,
+   CTA) conservent leur noir via --color-inverse*. */
+html.dark {
+  color-scheme: dark;
+  --color-background: #0F0F0E;
+  --color-foreground: #F2F0EB;
+  --color-muted: #A9A9A3;
+  --color-muted-bg: #1C1C1A;
+  --color-card: #171716;
+  --color-card-foreground: #F2F0EB;
+  --color-border: #2A2A26;
+  --color-primary: #F2F0EB;
+  --color-primary-foreground: #0F0F0E;
+  --color-inverse: #050505;
+  --color-inverse-foreground: #F5F3EF;
+  /* Ajustés pour rester AA sur fond sombre (les valeurs claires y perdaient ~3:1) */
+  --color-success: #4ADE80;
+  --color-danger: #FF8095;
+}
+
+/* Le rouge et le vert de marque sont trop sombres sur fond sombre :
+   on les éclaircit, sauf sur les surfaces jaunes où le rouge de marque
+   reste le seul lisible (>= 3:1 en grand texte). */
+html.dark .text-taka-red { color: #FF8095; }
+html.dark .text-taka-green { color: #4ADE80; }
+html.dark .text-taka-blue { color: #8AB4F8; }
+html.dark .bg-taka-yellow .text-taka-red,
+html.dark .bg-taka-yellow .text-taka-green,
+html.dark .hero .text-taka-red { color: var(--color-taka-red); }
+
+/* Contenu riche (Strapi) : Tailwind Typography fixe ses propres gris. */
+html.dark .prose {
+  color: var(--color-foreground);
+  --tw-prose-body: var(--color-foreground);
+  --tw-prose-headings: var(--color-foreground);
+  --tw-prose-bold: var(--color-foreground);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bullets: var(--color-muted);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-quotes: var(--color-foreground);
+  --tw-prose-quote-borders: var(--color-border);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-captions: var(--color-muted);
+}
 
 /* Surfaces sombres : la couleur secondaire doit s'éclaircir.
    À utiliser sur tout conteneur bg-[var(--color-foreground)] qui contient
@@ -232,14 +279,14 @@ h1, h2, h3, h4, h5, h6, .font-display {
 /* Variantes inversées sur fond sombre */
 .btn-ghost-on-dark {
   background-color: transparent;
-  color: var(--color-background);
-  border: 1px solid color-mix(in srgb, var(--color-background) 38%, transparent);
+  color: var(--color-inverse-foreground);
+  border: 1px solid color-mix(in srgb, var(--color-inverse-foreground) 38%, transparent);
   text-decoration: none;
 }
 
 .btn-ghost-on-dark:hover {
-  background-color: color-mix(in srgb, var(--color-background) 12%, transparent);
-  border-color: color-mix(in srgb, var(--color-background) 65%, transparent);
+  background-color: color-mix(in srgb, var(--color-inverse-foreground) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-inverse-foreground) 65%, transparent);
   transform: translateY(-1px);
 }
 

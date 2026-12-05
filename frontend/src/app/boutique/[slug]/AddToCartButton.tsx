@@ -40,7 +40,7 @@ export default function AddToCartButton({ product }: { product: Product }) {
       onClick={handleAdd}
       className={`btn w-full md:w-auto min-w-[240px] h-16 justify-center ${
         added
-          ? "bg-taka-green text-[var(--color-background)]"
+          ? "bg-taka-green text-[var(--color-inverse-foreground)]"
           : "btn-primary"
       }`}
     >

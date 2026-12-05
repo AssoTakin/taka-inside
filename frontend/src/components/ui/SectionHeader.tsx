@@ -44,14 +44,14 @@ const accentWordClasses: Record<HeaderAccent, string> = {
   red: "text-taka-red",
   green: "text-taka-green",
   black: "text-[var(--color-foreground)]",
-  white: "text-[var(--color-background)]",
+  white: "text-[var(--color-inverse-foreground)]",
 };
 
 const eyebrowClasses: Record<EyebrowVariant, string> = {
   default: "bg-taka-yellow/15 text-taka-yellow",
-  onDark: "bg-[var(--color-card)]/10 text-[var(--color-background)]",
-  onYellow: "bg-[var(--color-foreground)]/10 text-taka-black",
-  onRed: "bg-[var(--color-card)]/15 text-[var(--color-background)]",
+  onDark: "bg-[var(--color-card)]/10 text-[var(--color-inverse-foreground)]",
+  onYellow: "bg-[var(--color-inverse)]/10 text-taka-black",
+  onRed: "bg-[var(--color-card)]/15 text-[var(--color-inverse-foreground)]",
   red: "bg-taka-red/15 text-taka-red",
   green: "bg-taka-green/15 text-taka-green",
 };

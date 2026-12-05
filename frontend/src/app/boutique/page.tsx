@@ -5,6 +5,8 @@ import SiteLayout from "@/components/layout/SiteLayout";
 import { SectionRoot } from "@/components/ui/SectionRoot";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { fetchStrapiList } from "@/lib/api";
+import { toPublicMediaUrl } from "@/lib/media";
+import { resolveProductImage } from "@/lib/product-images";
 import { formatPrice } from "@/lib/price";
 
 export const metadata: Metadata = {
@@ -57,55 +59,36 @@ const API_BASE = process.env.NEXT_PUBLIC_STRAPI_API_URL || "https://taka-inside-
 
 function resolveImageUrl(image: unknown): string | null {
   if (!image || typeof image !== "object") return null;
-  
+
   const img = image as Record<string, unknown>;
-  
-  // Strapi v5 direct: image.url
-  if (typeof img.url === "string") {
-    const url = img.url;
-    if (url.startsWith("http")) return url;
-    return `${API_BASE}${url}`;
-  }
-  
-  // Strapi v4: image.data.attributes.url
+
+  const fromUrl = (value: unknown): string | null =>
+    typeof value === "string" ? toPublicMediaUrl(value, API_BASE) : null;
+
+  // Strapi v5 : image.url
+  const direct = fromUrl(img.url);
+  if (direct) return direct;
+
+  // Strapi v4 : image.data.attributes.url
   const data = img.data;
   if (data && typeof data === "object") {
     const dataObj = data as Record<string, unknown>;
-    // data might be an array
     const firstItem = Array.isArray(dataObj) ? dataObj[0] : dataObj;
     if (firstItem && typeof firstItem === "object") {
-      const attrs = (firstItem as Record<string, unknown>).attributes || firstItem;
-      if (attrs && typeof attrs === "object") {
-        const url = (attrs as Record<string, unknown>).url;
-        if (typeof url === "string") {
-          if (url.startsWith("http")) return url;
-          return `${API_BASE}${url}`;
-        }
-      }
+      const attrs = ((firstItem as Record<string, unknown>).attributes || firstItem) as Record<string, unknown>;
+      const nested = fromUrl(attrs.url);
+      if (nested) return nested;
     }
   }
-  
+
   return null;
 }
-
 async function getProducts(): Promise<Product[]> {
   const data = await fetchStrapiList("produits?populate=*");
   if (!data || !Array.isArray(data)) return [];
   return data.map((p: Record<string, unknown>) => {
     const slug = String(p.slug || p.documentId || "");
-    const nomStr = String(p.titre || p.nom || "").toLowerCase();
-    let image = resolveImageUrl(p.image);
-    // Fallback pour KIKOKO — l'image Strapi est parfois 404
-    if (slug === "kikoko" || nomStr.includes("kikoko")) {
-      image = "/images/kikoko-cover.jpg";
-    } else if (slug.includes("t-shirt")) {
-      image = "/images/logo-taka-inside.jpg";
-    } else if (slug.includes("ticket")) {
-      image = "/images/logo-taka-inside.jpg";
-    }
-    if (!image) {
-      image = "/images/logo-taka-inside.jpg";
-    }
+    const image = resolveProductImage(slug, resolveImageUrl(p.image));
     return {
       id: Number(p.id) || 0,
       documentId: String(p.documentId || ""),
@@ -172,7 +155,7 @@ export default async function BoutiquePage() {
                       <span className="text-[var(--color-muted)]">Image produit</span>
                     )}
                     {product.type === "digital" && (
-                      <span className="absolute top-3 left-3 bg-taka-red text-[var(--color-background)] text-xs font-bold px-2 py-1 rounded-lg">
+                      <span className="absolute top-3 left-3 bg-taka-red text-[var(--color-inverse-foreground)] text-xs font-bold px-2 py-1 rounded-lg">
                         ALBUM DIGITAL
                       </span>
                     )}

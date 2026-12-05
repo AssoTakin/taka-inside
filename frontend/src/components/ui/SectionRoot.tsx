@@ -18,10 +18,10 @@ export interface SectionRootProps extends React.HTMLAttributes<HTMLElement> {
 
 const variantClasses: Record<SectionVariant, string> = {
   cream: "bg-[var(--color-background)] text-[var(--color-foreground)]",
-  black: "surface-dark bg-[var(--color-foreground)] text-[var(--color-background)]",
+  black: "surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)]",
   yellow: "bg-taka-yellow text-taka-black",
-  red: "bg-taka-red text-[var(--color-background)]",
-  green: "bg-taka-green text-[var(--color-background)]",
+  red: "bg-taka-red text-[var(--color-inverse-foreground)]",
+  green: "bg-taka-green text-[var(--color-inverse-foreground)]",
   white: "bg-[var(--color-card)] text-[var(--color-card-foreground)]",
 };
 

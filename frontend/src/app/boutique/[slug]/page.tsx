@@ -3,13 +3,14 @@ import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+import { toPublicMediaUrl } from "@/lib/media";
+import { resolveProductImage } from "@/lib/product-images";
 import AddToCartButton from "./AddToCartButton";
 import SupportButton from "./SupportButton";
 
 export const revalidate = 60; // ISR : rafraîchit la page toutes les 60s max
 
 const API_BASE = process.env.NEXT_PUBLIC_STRAPI_API_URL || "https://taka-inside-production.up.railway.app";
-const KIKOKO_FALLBACK_IMAGE = "/images/kikoko-cover.jpg";
 
 interface Product {
   id: number;
@@ -31,50 +32,36 @@ interface Product {
 
 function resolveImageUrl(image: unknown): string | null {
   if (!image || typeof image !== "object") return null;
-  
+
   const img = image as Record<string, unknown>;
-  
-  // Strapi v5 direct: image.url
-  if (typeof img.url === "string") {
-    const url = img.url;
-    if (url.startsWith("http")) return url;
-    return `${API_BASE}${url}`;
-  }
-  
-  // Strapi v4: image.data.attributes.url
+
+  const fromUrl = (value: unknown): string | null =>
+    typeof value === "string" ? toPublicMediaUrl(value, API_BASE) : null;
+
+  // Strapi v5 : image.url
+  const direct = fromUrl(img.url);
+  if (direct) return direct;
+
+  // Strapi v4 : image.data.attributes.url
   const data = img.data;
   if (data && typeof data === "object") {
     const dataObj = data as Record<string, unknown>;
     const firstItem = Array.isArray(dataObj) ? dataObj[0] : dataObj;
     if (firstItem && typeof firstItem === "object") {
-      const attrs = (firstItem as Record<string, unknown>).attributes || firstItem;
-      if (attrs && typeof attrs === "object") {
-        const url = (attrs as Record<string, unknown>).url;
-        if (typeof url === "string") {
-          if (url.startsWith("http")) return url;
-          return `${API_BASE}${url}`;
-        }
-      }
+      const attrs = ((firstItem as Record<string, unknown>).attributes || firstItem) as Record<string, unknown>;
+      const nested = fromUrl(attrs.url);
+      if (nested) return nested;
     }
   }
-  
+
   return null;
 }
-
 async function getProduct(slug: string): Promise<Product | null> {
   const data = await fetchStrapiList(`produits?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`);
   if (!data || data.length === 0) return null;
   const p = data[0];
-  let image = resolveImageUrl(p.image);
   const slugStr = String(p.slug || "");
-  const nomStr = String(p.titre || p.nom || "").toLowerCase();
-  // Fallback forcé pour KIKOKO — l'image Strapi est invalide
-  if (slugStr === "kikoko" || nomStr.includes("kikoko")) {
-    image = KIKOKO_FALLBACK_IMAGE;
-  }
-  if (!image) {
-    image = "/images/logo-taka-inside.jpg";
-  }
+  const image = resolveProductImage(slugStr, resolveImageUrl(p.image));
   return {
     id: Number(p.id) || 0,
     documentId: String(p.documentId || ""),
@@ -133,7 +120,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               )}
               {isDigital && (
-                <span className="absolute top-4 left-4 bg-taka-red text-[var(--color-background)] text-xs font-bold px-3 py-1.5 rounded-lg">
+                <span className="absolute top-4 left-4 bg-taka-red text-[var(--color-inverse-foreground)] text-xs font-bold px-3 py-1.5 rounded-lg">
                   ALBUM DIGITAL
                 </span>
               )}
@@ -165,8 +152,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                     <div>
-                      <p className="text-sm font-semibold text-taka-black">Téléchargement après achat</p>
-                      <p className="text-sm text-taka-black">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
+                      <p className="text-sm font-semibold text-[var(--color-foreground)]">Téléchargement après achat</p>
+                      <p className="text-sm text-[var(--color-foreground)]">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
                     </div>
                   </div>
                 </div>
