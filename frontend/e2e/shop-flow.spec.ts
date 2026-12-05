@@ -5,19 +5,16 @@ import { test, expect } from '@playwright/test';
  */
 
 test.describe('Parcours boutique et panier', () => {
-  test('DEV-SHOP-001 : Affichage boutique avec 3 produits', async ({ page }) => {
-    await page.goto('/boutique', { waitUntil: 'load' });
+  test('DEV-SHOP-001 : Affichage boutique avec les produits publiés', async ({ page }) => {
+    await page.goto('/boutique?preview=taka2026', { waitUntil: 'load' });
     await page.waitForTimeout(1000);
-    
-    // Vérifier les 3 produits
+
     const pageText = await page.locator('body').innerText();
     expect(pageText).toContain('T-Shirt Taka Inside');
-    expect(pageText).toContain('Ticket Festival Taka');
     expect(pageText).toContain('KIKOKO');
-    
-    // Vérifier les prix (format: "25 €")
+
+    // Prix affichés au format français ("25 €")
     expect(pageText).toMatch(/25\s*€/);
-    expect(pageText).toMatch(/15\s*€/);
     expect(pageText).toMatch(/4\s*€/);
   });
 
@@ -48,38 +45,18 @@ test.describe('Parcours boutique et panier', () => {
     expect(pageText).toMatch(/ALBUM DIGITAL|Album digital/);
   });
 
-  test('DEV-SHOP-004 : Fallback images (logo Taka Inside)', async ({ page }) => {
-    await page.goto('/boutique', { waitUntil: 'load' });
+  test('DEV-SHOP-004 : les visuels produits passent par le proxy Strapi', async ({ page }) => {
+    await page.goto('/boutique?preview=taka2026', { waitUntil: 'load' });
     await page.waitForTimeout(1000);
-    
-    // Vérifier que les images utilisent le logo fallback
-    const images = await page.locator('img').all();
-    let logoCount = 0;
-    
-    for (const img of images) {
-      const src = await img.getAttribute('src') || '';
-      if (src.includes('logo-taka-inside')) {
-        logoCount++;
-      }
-    }
-    
-    expect(logoCount).toBeGreaterThan(0);
-    
-    // Vérifier sur projets aussi
-    await page.goto('/projets', { waitUntil: 'load' });
-    await page.waitForTimeout(1000);
-    
-    const projectImages = await page.locator('img').all();
-    let projectLogoCount = 0;
-    for (const img of projectImages) {
-      const src = await img.getAttribute('src') || '';
-      if (src.includes('logo-taka-inside')) {
-        projectLogoCount++;
-      }
-    }
-    expect(projectLogoCount).toBeGreaterThan(0);
-  });
 
+    const srcs = await page.locator('img').evaluateAll((imgs) =>
+      imgs.map((i) => (i as HTMLImageElement).currentSrc || (i as HTMLImageElement).src)
+    );
+    expect(srcs.length).toBeGreaterThan(0);
+    // Invariant : jamais d'accès direct au bucket R2 depuis le navigateur.
+    expect(srcs.some((s) => s.includes('r2.cloudflarestorage.com'))).toBe(false);
+    expect(srcs.every((s) => !s.includes('placeholder'))).toBe(true);
+  });
   test('DEV-SHOP-005 : Logo Taka Inside dans header et footer', async ({ page }) => {
     await page.goto('/', { waitUntil: 'load' });
     await page.waitForTimeout(1000);

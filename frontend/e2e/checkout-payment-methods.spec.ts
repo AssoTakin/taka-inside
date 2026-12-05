@@ -5,7 +5,7 @@ const CART_ITEM = {
   name: 'Single MC Takin - Bénin Remix',
   price: 1,
   quantity: 1,
-  image: 'https://9c330323a1895c9f923862371ec9acfe.r2.cloudflarestorage.com/taka-inside-digital/single-cover.webp',
+  image: '/images/kikoko-cover.jpg',
   productType: 'digital',
 };
 
@@ -13,7 +13,7 @@ const CUSTOMER = {
   prenom: 'Baba',
   nom: 'Babba',
   email: 'wwx@gmail.com',
-  telephone: '+229****3333',
+  telephone: '+22997000000',
 };
 
 async function injectCart(context: BrowserContext) {
@@ -46,7 +46,7 @@ test.describe('Paiement single — méthodes de paiement', () => {
   test('DEV-CHK-PM-002 : Mobile Money redirige vers FedaPay', async ({ page, context }) => {
     await injectCart(context);
 
-    await page.route('/api/fedapay/create-transaction', async (route) => {
+    await page.route('**/api/fedapay/create-transaction', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -62,7 +62,7 @@ test.describe('Paiement single — méthodes de paiement', () => {
     await fillCustomerForm(page);
 
     const [response] = await Promise.all([
-      page.waitForResponse('/api/fedapay/create-transaction'),
+      page.waitForResponse('**/api/fedapay/create-transaction'),
       page.locator('#pay-btn').click(),
     ]);
 
@@ -85,7 +85,7 @@ test.describe('Paiement single — méthodes de paiement', () => {
   test('DEV-CHK-PM-003 : Carte Bancaire redirige vers Stripe', async ({ page, context }) => {
     await injectCart(context);
 
-    await page.route('/api/create-checkout-session', async (route) => {
+    await page.route('**/api/create-checkout-session', async (route) => {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -101,7 +101,7 @@ test.describe('Paiement single — méthodes de paiement', () => {
     await fillCustomerForm(page);
 
     const [response] = await Promise.all([
-      page.waitForResponse('/api/create-checkout-session'),
+      page.waitForResponse('**/api/create-checkout-session'),
       page.locator('#pay-btn').click(),
     ]);
 
