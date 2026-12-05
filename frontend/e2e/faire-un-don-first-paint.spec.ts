@@ -13,7 +13,7 @@ test('les montants sont rendus avant la réponse de /api/payment-methods', async
     await route.continue();
   });
 
-  await page.goto('/faire-un-don.html?preview=taka2026', { waitUntil: 'commit' });
+  await page.goto('/faire-un-don?preview=taka2026', { waitUntil: 'commit' });
 
   // Les montants doivent être là immédiatement, API toujours en attente.
   await expect(page.locator('#amount-grid .amount-btn')).toHaveCount(6);
@@ -31,7 +31,7 @@ test('un échec réseau affiche une erreur et un bouton Réessayer', async ({ pa
   const abort = (route: import('@playwright/test').Route) => (fail ? route.abort() : route.continue());
   await page.route('**/api/payment-methods', abort);
 
-  await page.goto('/faire-un-don.html?preview=taka2026', { waitUntil: 'commit' });
+  await page.goto('/faire-un-don?preview=taka2026', { waitUntil: 'commit' });
 
   await expect(page.locator('#amount-grid .amount-btn')).toHaveCount(6);
   await expect(page.locator('#methods-error')).toContainText('Impossible de charger', { timeout: 20_000 });
@@ -40,6 +40,22 @@ test('un échec réseau affiche une erreur et un bouton Réessayer', async ({ pa
 
   fail = false;
   await page.locator('#method-grid .method-btn').click();
+  await expect(page.locator('#method-grid .method-btn')).toHaveCount(2, { timeout: 15_000 });
+  await expect(page.locator('#pay-btn')).toBeEnabled();
+});
+
+// Régression du 2026-12-05 : en navigation client (clic depuis le header),
+// l'ancienne page injectait un document HTML complet via innerHTML — les
+// scripts inline ne s'exécutaient pas et le formulaire restait vide jusqu'au
+// refresh. La page est désormais un vrai composant React : le formulaire doit
+// être complet même sans rechargement.
+test('le formulaire est complet après une navigation client depuis le header', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('header a', { hasText: /faire un don/i }).first().click();
+  await expect(page).toHaveURL(/\/faire-un-don/);
+
+  await expect(page.locator('#amount-grid .amount-btn')).toHaveCount(6);
+  await expect(page.locator('#amount-grid .amount-btn', { hasText: '15 €' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#method-grid .method-btn')).toHaveCount(2, { timeout: 15_000 });
   await expect(page.locator('#pay-btn')).toBeEnabled();
 });

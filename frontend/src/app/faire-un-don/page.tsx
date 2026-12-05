@@ -1,15 +1,42 @@
-import fs from 'fs';
-import path from 'path';
+import type { Metadata } from "next";
+import SiteLayout from "@/components/layout/SiteLayout";
+import { SectionRoot } from "@/components/ui/SectionRoot";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import DonationForm from "./DonationForm";
 
-export default async function FaireUnDonPage() {
-  const filePath = path.join(process.cwd(), 'public', 'faire-un-don.html');
-  const html = fs.readFileSync(filePath, 'utf-8');
+export const metadata: Metadata = {
+  title: "Faire un don",
+  description:
+    "Soutenez Taka Inside : vos dons financent la promotion des cultures béninoises en France et au Bénin. Paiement sécurisé par carte bancaire ou Mobile Money.",
+};
 
-  // On retourne le HTML vanilla en pleine page SANS layout Next.js,
-  // pour éviter les erreurs d'hydratation et le double footer.
+export const dynamic = "force-dynamic";
+
+export default function FaireUnDonPage() {
   return (
-    <div className="html-vanilla-page" dangerouslySetInnerHTML={{ __html: html }} />
+    <SiteLayout>
+      <SectionRoot variant="black" spacing="md" overflow="visible">
+        <SectionHeader
+          as="h1"
+          eyebrow="Soutenir l'association"
+          title="Faire un don"
+          description="Chaque don soutient nos projets culturels au Bénin et la diffusion des artistes que nous accompagnons."
+          titleSize="lg"
+          rule
+        />
+      </SectionRoot>
+
+      <section className="bg-[var(--color-background)] py-12 md:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <DonationForm />
+
+          <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-[var(--color-muted)]">
+            Taka Inside est une association loi 1901 reconnue d&apos;intérêt général. Vos dons ouvrent droit à
+            une réduction d&apos;impôt de 66&nbsp;% dans les conditions prévues par les articles 200 et 238 bis
+            du Code général des impôts. Un reçu fiscal vous est adressé.
+          </p>
+        </div>
+      </section>
+    </SiteLayout>
   );
 }
-
-export const dynamic = 'force-dynamic';

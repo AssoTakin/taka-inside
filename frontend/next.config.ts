@@ -17,6 +17,8 @@ const nextConfig: NextConfig = {
     // On renvoie les anciens liens vers la boutique au lieu de servir un 404.
     return [
       { source: "/panier", destination: "/boutique", permanent: true },
+      // Ancien fichier statique remplacé par la page React (plus de scripts inline).
+      { source: "/faire-un-don.html", destination: "/faire-un-don", permanent: true },
       // /radio n'a jamais été une page : le direct est une section de l'accueil.
       // On garde le lien historique vivant au lieu de servir un 404.
       { source: "/radio", destination: "/#radio", permanent: true },

@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
         }],
         mode: mode as "payment" | "subscription",
         success_url: successUrl || `${req.nextUrl.origin}/paiement/confirmation?status=success`,
-        cancel_url: cancelUrl || `${req.nextUrl.origin}/faire-un-don.html?status=cancelled`,
+        cancel_url: cancelUrl || `${req.nextUrl.origin}/faire-un-don?status=cancelled`,
         metadata: {
           type: "don",
           amount: String(amount),
