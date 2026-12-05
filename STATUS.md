@@ -37,6 +37,10 @@
 - PR #2 (dark mode, visuels, doctrine CTA) **mergée** dans `master`.
 - Cibles tactiles 44 × 44 px, un seul CTA plein par groupe, thème sombre sur `html.dark` + `localStorage["taka-theme"]`.
 - Page don : onglets `role="tab"` + `aria-selected` synchronisés, `cancel_url` alignée sur `/faire-un-don`.
+- Page « Site en construction » : `robots: noindex, nofollow` — Google ne peut pas référencer la page d'attente à la place du site.
+
+### Qualité
+- Playwright : **30/30 specs vertes** contre le déploiement de production (boutique, panier, checkout Stripe/FedaPay, dons, formulaires, gate). Trois tests étaient cassés par des sélecteurs obsolètes (glob d'URL sans `**`, téléphone masqué `+229****3333`, catalogue 2024) — corrigés, pas de régression produit.
 
 ### E-mails
 - `takainside.org` vérifié chez Resend (DKIM + SPF sur le sous-domaine `send`, MX feedback) ; envoi depuis `commandes@takainside.org`.
@@ -57,7 +61,7 @@
 | 7 | 🟢 P2 | `page-contents` : 4 entrées seulement ; compléter les textes éditoriaux dans Strapi. | Sam |
 | 8 | 🟢 P2 | Seed `config-menus` ou suppression du content-type inutilisé. | — |
 | 9 | 🔵 P3 | Renommer `master` → `main` depuis le dashboard Vercel (impossible par API : `productionBranch` non exposé). | dashboard |
-| 10 | 🔵 P3 | Tests E2E Playwright : mettre à jour `baseURL` et rejouer après chaque lot. | — |
+| 10 | 🔵 P3 | Tests E2E : rejouer avec `BASE_URL=<déploiement>` à chaque lot (30 specs vertes au 2026-12-05). | — |
 
 ---
 
@@ -85,6 +89,8 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-05 | `d038bf2` | E2E : sélecteurs corrigés, 30/30 vertes |
+| 2026-12-05 | `113fe43` | Garde-fou boutique digitale, a11y don, noindex coming-soon, docs |
 | 2026-12-05 | merge PR #2 | Dark mode, visuels produits, doctrine CTA |
 | 2026-12-05 | — | Resend : domaine vérifié, 3 envois réels, rotation de clé |
 | 2026-12-05 | `9b825a9` | SEO : sitemap et robots exemptés du gate |

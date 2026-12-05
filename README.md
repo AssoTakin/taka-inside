@@ -93,7 +93,7 @@ npm run build        # build production (à faire passer avant tout commit)
 npm run start        # serveur production local
 npm run lint         # ESLint
 npm run deploy:prod  # build + vercel --prod (vérifier .vercel/project.json avant)
-npx playwright test  # tests E2E
+BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 30 specs (hors *-real)
 ```
 
 ## Déploiement
