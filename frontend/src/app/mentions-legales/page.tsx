@@ -20,7 +20,19 @@ export default function MentionsLegalesPage() {
           <div className="bg-[var(--color-card)] rounded-2xl p-6 md:p-8 border border-[var(--color-border)] space-y-8">
             <article>
               <h2 className="font-display text-xl font-bold mb-3">1. Éditeur du site</h2>
-              <p className="text-[var(--color-muted)]">Le site <strong>takainside.org</strong> est édité par l'association culturelle Taka Inside.</p>
+              <p className="text-[var(--color-muted)]">
+                Le site <strong>takainside.org</strong> est édité par l&apos;association culturelle
+                <strong> Taka Inside</strong>, association déclarée (loi du 1<sup>er</sup> juillet 1901),
+                dont l&apos;objet est la promotion des cultures et des artistes, « L&apos;Art au Service de l&apos;Humain ».
+              </p>
+              <ul className="mt-4 space-y-1.5 text-[var(--color-muted)]">
+                <li><strong className="text-[var(--color-foreground)]">Siège social :</strong> 1 boulevard de la Pérouse, 13008 Marseille, France</li>
+                <li><strong className="text-[var(--color-foreground)]">N° RNA :</strong> W133035692</li>
+                <li><strong className="text-[var(--color-foreground)]">SIREN :</strong> 914 156 666</li>
+                <li><strong className="text-[var(--color-foreground)]">SIRET (siège) :</strong> 914 156 666 00010</li>
+                <li><strong className="text-[var(--color-foreground)]">Code APE :</strong> 9001Z — Arts du spectacle vivant</li>
+                <li><strong className="text-[var(--color-foreground)]">Contact :</strong> kwabo@takainside.org</li>
+              </ul>
             </article>
 
             <article>
