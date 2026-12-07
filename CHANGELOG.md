@@ -1,86 +1,106 @@
 # CHANGELOG
 
-Toutes les modifications notables du projet Taka Inside seront documentées ici.
+Toutes les modifications notables du projet Taka Inside sont documentées ici.
 
-Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
-et ce projet adhère à [Semantic Versioning](https://semver.org/lang/fr/spec/v2.0.0.html).
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
+versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-### Fixed
-- fix(homepage) : les 3 cartes Projets en vedette affichaient un degrade vide au lieu des visuels des projets. La homepage app/page.tsx n utilisait pas le pattern slug-based deja en place dans /projets et /projets/[slug]. Aligne sur le pattern existant. (commit 46f9fd0)
+Aucune modification en attente : `master` est déployé telle quelle sur `takainside.org`.
 
-### Known
-- known(ssl) : le cert SSL de takainside.org est emis par Let s Encrypt YR2 (nouvelle chaine 2024). Certains reseaux (WiFi public, proxy d entreprise, FAI) ne reconnaissent pas encore YR2 et affichent NET::ERR_CERT_AUTHORITY_INVALID. Workaround cote visiteur : 4G/5G, VPN, ou Firefox. Cf docs/RAPPORT_SSL.md pour le detail.
+## [0.6.0] - 2026-12-07
 
-## [Unreleased-archive]
+### Ajouté
+- Manifest d'application web (`src/app/manifest.ts` → `/manifest.webmanifest`) : nom, icônes, `display: standalone`, couleurs de thème. Le gate ne réécrit pas cette route.
+- `CHANGELOG.md` remis à jour depuis mai 2026 ; `README.md` aligné sur l'état réel (31 tests E2E, arborescence, page don).
 
-### Added
-- `feat(devise)` : Conversion universelle FCFA → EUR via helper `formatPrice()` (taux 655.957)
-- `feat(devise)` : API Stripe reçoit montants bruts FCFA, convertit en centimes EUR (`toEURCents`)
-- `feat(r2)` : Streaming direct depuis Cloudflare R2 pour téléchargement albums (`/api/telecharger/[token]`)
-- `feat(r2)` : Variables d'environnement R2 configurées sur Vercel (production/preview/development)
-- `feat(boutique)` : Fiche produit SSG (`/boutique/[slug]`) avec image, description, badge "ALBUM DIGITAL"
-- `feat(boutique)` : Liens "En savoir plus →" sur cartes produits vers fiche détaillée
-- `feat(boutique)` : Fallback image KIKOKO hébergé localement (`public/images/kikoko-cover.jpg`)
-- `feat(boutique)` : Résolution URLs image absolues côté serveur (`/api/produits`)
-- `docs` : `STATUS.md` mis à jour avec état complet infrastructure + système de devise
-- Tests Jest + React Testing Library pour le fetcher API Strapi
-- Tests E2E Playwright (9 scénarios de navigation)
-- Configuration CI/CD GitHub Actions supportant `master`, `main`, `develop`
-- Fichier `CHANGELOG.md` pour le versionning
+### Modifié
+- README : date de dernière mise à jour, lien vers ce journal, structure (`manifest.ts`, `CHANGELOG.md`) et conventions (aucun HTML injecté sur les pages d'action).
 
-### Changed
-- `frontend/src/lib/price.ts` : nouveau helper `formatPrice()` avec heuristique FCFA→EUR
-- `frontend/src/components/ui/CartDrawer.tsx` : total en EUR via `formatPrice()`
-- `frontend/src/app/checkout/page.tsx` : récapitulatifs et bouton paiement en EUR
-- `frontend/src/app/commande/[commandeId]/page.tsx` : total et livraison en EUR
-- `frontend/src/app/faire-un-don/page.tsx` : montants dons en EUR
-- `frontend/src/app/page.tsx` : badges dons accueil en EUR
-- `frontend/src/app/conditions-generales-vente/page.tsx` : texte légal "prix en EUR"
-- `frontend/src/components/payments/DonStripeForm.tsx` : bouton don en EUR
-- `frontend/src/components/payments/PayPalDonForm.tsx` : confirmation don en EUR
-- `frontend/src/components/payments/FedaPayDonButton.tsx` : description don en EUR
-- `.github/workflows/backend.yml` : trigger sur `master`, `main`, `develop`
-- `.github/workflows/frontend.yml` : trigger sur `master`, `main`, `develop`
-- `frontend/package.json` : ajout des scripts `test`, `test:watch`, `test:coverage`, `test:e2e`
-- `.gitignore` : exclusion des résultats Playwright
+## [0.5.1] - 2026-12-05
 
-### Fixed
-- `fix(devise)` : Panier, checkout, commande, dons affichaient FCFA au lieu d'EUR
-- `fix(devise)` : Stripe API créait des payment intents en XOF au lieu d'EUR
-- `fix(image)` : Images produits retournaient 404 (URLs relatives Strapi sur filesystem éphémère Railway)
-- `fix(image)` : Image KIKOKO ne s'affichait pas (bucket R2 privé, 401 sur URLs publiques)
-- CI/CD ne se déclenchait jamais car workflows surveillaient uniquement `main`/`develop`, pas `master`
+### Corrigé
+- **Page de don incomplète au premier affichage** : la route injectait `public/faire-un-don.html` via `dangerouslySetInnerHTML` ; les `<script>` inline ne s'exécutant pas, montants et moyens de paiement n'apparaissaient qu'après un rechargement complet.
+- Remplacée par un composant React natif (`DonationForm.tsx`) : les 6 montants sont rendus côté serveur, les moyens de paiement sont chargés en arrière-plan (timeout 6 s, une relance, message + « Réessayer »). Test de non-régression sur la navigation client.
+- `public/faire-un-don.html` supprimé ; `/faire-un-don.html` redirige en 308 vers `/faire-un-don`. `cancel_url` Stripe alignée sur la nouvelle page.
+- Les fournisseurs de paiement non branchés (PayPal) ne produisent plus de bouton mort : `mapCode()` renvoie `null` et ils sont filtrés.
+
+## [0.5.0] - 2026-12-05
+
+### Ajouté
+- Identité légale complète dans les mentions légales (RNA, SIREN, SIRET, siège, APE) et section cookies (aucun analytics).
+- Garde-fou produit digital : un produit sans `fichier_numerique` affiche « Bientôt disponible » et n'est pas achetable.
+- E-mails transactionnels Resend opérationnels (`commandes@takainside.org`, domaine vérifié) ; l'API vérifie la réponse Resend au lieu d'annoncer un succès.
+- Livraison des achats digitaux : le fichier réel est servi via un jeton, plus de clé devinée.
+- Sitemap dynamique (20 URLs) et `robots.txt` générés par Next.js ; `noindex, nofollow` sur la page « site en construction ».
+
+### Modifié
+- Les fichiers SEO (`/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, `/opengraph-image*`, `/apple-icon*`) ne sont jamais réécrits par le gate.
+- Polices Inter et Space Grotesk auto-hébergées (fin des builds fragiles).
+- Schéma `commandes` aligné sur le webhook Stripe (poids, facturation, type numérique).
+
+### Corrigé
+- URLs média R2 héritées réécrites vers le proxy Strapi (`/api/media/*`) ; le bucket reste privé.
+- Route média en GET uniquement (Strapi refuse HEAD).
+- Sélecteurs E2E obsolètes (globs d'URL, téléphone masqué, catalogue) corrigés — **31 specs vertes**.
+
+## [0.4.0] - 2026-12-03
+
+### Ajouté
+- Doctrine de design (lots 1 à 13) : échelle typographique, rayons, boutons, `SectionRoot`/`SectionHeader`/`RastaLine`, cartes projet uniformes, icônes SVG.
+- Mode sombre complet via tokens sémantiques et `ThemeProvider` (bascule `html.dark`, `localStorage["taka-theme"]`).
+- Cibles tactiles ≥ 44 × 44 px sur la navigation, focus visible, respect de `prefers-reduced-motion`.
+- Sitemap et `robots.txt` durcis ; slugs inconnus en vrai 404 ; `/panier` redirige vers la boutique.
+
+### Modifié
+- Couleurs exclusivement via `var(--color-*)` ; un seul bouton plein par groupe d'actions, secondaires en contour.
+- Héros homogènes sur les pages intérieures ; titres et métadonnées SEO dédoublonnés.
+
+## [0.3.0] - 2026-10-26
+
+### Ajouté
+- En-têtes de sécurité dont une Content-Security-Policy.
+- Page Label Musical : ancres internes, grille configurable, section actualités toujours rendue.
+- Revalidation ISR (60 s) pour refléter les modifications Strapi.
+
+### Modifié
+- Checkout : le type produit (digital/physique) est conservé lors d'un soutien à prix libre.
+- `vercel.json` explicite le framework Next.js ; déploiement CLI redondant supprimé (auto-deploy GitHub).
+
+## Archive — fonctionnalités antérieures (avant 0.3.0)
+
+### Ajouté
+- Conversion universelle FCFA → EUR (`formatPrice()`, taux 655,957) ; Stripe reçoit des centimes EUR.
+- Téléchargement des albums via `/api/telecharger/[token]` (streaming R2).
+- Fiche produit SSG `/boutique/[slug]` (image, description, badge « ALBUM DIGITAL »), fallback visuel KIKOKO local.
+- Tests Jest + React Testing Library (`lib/api.ts`) et scénarios E2E Playwright.
+- CI/CD GitHub Actions sur `master`, `main`, `develop`.
+
+### Corrigé
+- Panier, checkout, commande et dons affichaient des FCFA au lieu d'EUR ; Stripe créait des paiements en XOF.
+- Images produits en 404 (URLs relatives Strapi sur filesystem éphémère Railway ; bucket R2 privé).
 
 ## [0.2.0] - 2026-05-31
 
-### Added
-- `feat(tests)` : Jest + Playwright
-- `feat(tests)` : Tests unitaires `lib/api.ts`
-- `feat(tests)` : 9 scénarios E2E navigation
-- `docs` : `STATUS.md` infrastructure réelle
+### Ajouté
+- Tests Jest + Playwright, tests unitaires `lib/api.ts`, 9 scénarios E2E.
 
-### Fixed
-- `fix(ci)` : Workflows CI/CD supportent `master`/`main`/`develop`
+### Corrigé
+- Workflows CI/CD déclenchés sur `master`/`main`/`develop`.
 
 ## [0.1.1] - 2026-05-30
 
-### Fixed
-- `fix(homepage)` : cohérence couleurs CTA et hover
-- `fix(homepage)` : couleur CTA En savoir plus en noir comme catalogue
-- `fix(homepage)` : CTA Soutenir/Bénévolat sur cartes Projets en vedette
+### Corrigé
+- Cohérence des couleurs et libellés des CTA de la page d'accueil.
 
 ## [0.1.0] - 2026-05-30
 
-### Added
-- Next.js 16.2.6 + Tailwind CSS v4
-- Strapi v5.47.0 backend
-- 17 pages frontend + 6 routes API
-- 9 content-types Strapi
-- Intégrations Stripe, PayPal, FedaPay
-- Seed script pour données initiales
+### Ajouté
+- Next.js 16 + Tailwind CSS 4, Strapi 5, 17 pages, 6 routes API, 9 content-types.
+- Intégrations Stripe, FedaPay (PayPal reporté) et script de seed.
 
 [Unreleased]: https://github.com/AssoTakin/taka-inside/compare/v0.2.0...master
+[0.6.0]: https://github.com/AssoTakin/taka-inside/compare/v0.2.0...master
 [0.2.0]: https://github.com/AssoTakin/taka-inside/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/AssoTakin/taka-inside/compare/v0.1.0...v0.1.1

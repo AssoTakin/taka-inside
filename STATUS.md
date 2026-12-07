@@ -1,6 +1,6 @@
 # STATUS — Taka Inside
 
-## Session : 2026-12-05 · site takainside.org
+## Session : 2026-12-07 · site takainside.org
 
 | Domaine | État |
 | --- | --- |
@@ -40,7 +40,12 @@
 - Page « Site en construction » : `robots: noindex, nofollow` — Google ne peut pas référencer la page d'attente à la place du site.
 
 ### Qualité
-- Playwright : **30/30 specs vertes** contre le déploiement de production (boutique, panier, checkout Stripe/FedaPay, dons, formulaires, gate). Trois tests étaient cassés par des sélecteurs obsolètes (glob d'URL sans `**`, téléphone masqué `+229****3333`, catalogue 2024) — corrigés, pas de régression produit.
+- Playwright : **31/31 specs vertes** contre le déploiement de production (boutique, panier, checkout Stripe/FedaPay, dons, formulaires, gate). Trois tests étaient cassés par des sélecteurs obsolètes (glob d'URL sans `**`, téléphone masqué `+229****3333`, catalogue 2024) — corrigés, pas de régression produit.
+
+### Documentation
+- `README.md` aligné sur l'état déployé (31 tests, arborescence, page don React, manifest).
+- `CHANGELOG.md` remis à jour depuis mai 2026 (versions 0.3.0 à 0.6.0).
+- Manifest PWA ajouté (`src/app/manifest.ts` → `/manifest.webmanifest`) : la route exemptée du gate existe désormais réellement.
 
 ### E-mails
 - `takainside.org` vérifié chez Resend (DKIM + SPF sur le sous-domaine `send`, MX feedback) ; envoi depuis `commandes@takainside.org`.
@@ -88,6 +93,9 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-07 | (à venir) | Docs README/CHANGELOG + manifest PWA |
+| 2026-12-05 | `0049582` | Don : fournisseurs non branchés filtrés, statut |
+| 2026-12-05 | `6cb6a23` | Don : page React native (fin du HTML injecté) |
 | 2026-12-05 | `d038bf2` | E2E : sélecteurs corrigés, 30/30 vertes |
 | 2026-12-05 | `113fe43` | Garde-fou boutique digitale, a11y don, noindex coming-soon, docs |
 | 2026-12-05 | merge PR #2 | Dark mode, visuels produits, doctrine CTA |
@@ -99,4 +107,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-12-05 — Hermes (profil taka-inside)*
+*Dernière mise à jour : 2026-12-07 — Hermes (profil taka-inside)*

@@ -1,5 +1,7 @@
 # Taka Inside — site officiel
 
+> Dernière mise à jour : 2026-12-07 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
 
@@ -28,10 +30,12 @@ frontend/            Application Next.js
   src/proxy.ts       Gate « site en construction » (+ exemptions SEO)
   src/app/sitemap.ts Sitemap généré (routes statiques + contenus Strapi)
   src/app/robots.ts  Robots.txt
+  src/app/manifest.ts Manifest PWA (/manifest.webmanifest)
   public/            Assets statiques
 backend/             Strapi 5 (config, content-types, seed)
 scripts/             setup-dev.sh, utilitaires
 STATUS.md            État des chantiers et des blocages
+CHANGELOG.md         Historique daté des versions
 ```
 
 ## Démarrage local
@@ -93,7 +97,7 @@ npm run build        # build production (à faire passer avant tout commit)
 npm run start        # serveur production local
 npm run lint         # ESLint
 npm run deploy:prod  # build + vercel --prod (vérifier .vercel/project.json avant)
-BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 30 specs (hors *-real)
+BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 31 tests (hors *-real)
 ```
 
 ## Déploiement
@@ -113,6 +117,7 @@ BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 30 specs (hors 
 - Doctrine CTA : un seul bouton plein par groupe d'actions, le secondaire en contour.
 - Un commit = un lot cohérent ; pas de merge sans build vert + vérification visuelle.
 - Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
+- Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
 
 ## CMS — types de contenu
@@ -133,3 +138,5 @@ jamais être remplacé, uniquement fusionné.
 ## Suivi
 
 L'état détaillé (fait / en cours / bloqué) est tenu dans [`STATUS.md`](./STATUS.md).
+L'historique daté des versions est dans [`CHANGELOG.md`](./CHANGELOG.md) ; toute évolution
+significative (fonctionnalité, configuration, procédure) met à jour les deux fichiers.
