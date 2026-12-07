@@ -93,7 +93,7 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
-| 2026-12-07 | (à venir) | Docs README/CHANGELOG + manifest PWA |
+| 2026-12-07 | `ca7ee42` | Docs README/CHANGELOG + manifest PWA |
 | 2026-12-05 | `0049582` | Don : fournisseurs non branchés filtrés, statut |
 | 2026-12-05 | `6cb6a23` | Don : page React native (fin du HTML injecté) |
 | 2026-12-05 | `d038bf2` | E2E : sélecteurs corrigés, 30/30 vertes |
