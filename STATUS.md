@@ -94,6 +94,8 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-13 | `89bf3f6` | Sécurité : prix/noms/types du panier relus dans Strapi, montant affiché vérifié (`409` si écart), soutien borné, 10 tests unitaires |
+| 2026-12-13 | `555cd0d` | Docs : procédure d'ajout d'un produit numérique |
 | 2026-12-13 | `44465e0` | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
 | 2026-12-13 | `4a15909` | Checkout : message d'erreur CGV lisible, footer mobile sans chevauchement |
 | 2026-12-07 | `ca7ee42` | Docs README/CHANGELOG + manifest PWA |

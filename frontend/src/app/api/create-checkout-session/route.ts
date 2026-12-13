@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { assertTotalsMatch, cartTotal, CartPricingError } from "@/lib/cart-pricing";
+import { resolveCartItems } from "@/lib/cart-pricing-server";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -69,8 +71,21 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Prix, noms et types viennent du catalogue Strapi, jamais du navigateur.
+    const priced = await resolveCartItems(items);
+    const lines = priced.map((item, index) => ({
+      ...item,
+      size: sanitizeString((items[index] as { size?: unknown })?.size, 20),
+    }));
+
+    // Frais de livraison
+    const shippingCost = Math.max(0, Number(shipping?.cost) || 0);
+
+    // Le montant vu par le client doit être celui qui sera débité.
+    assertTotalsMatch(cartTotal(items, shippingCost), cartTotal(priced, shippingCost));
+
     // Panier contenant du numérique : renoncement exprès à la rétractation requis
-    const cartHasDigitalItem = items.some(isDigitalItem);
+    const cartHasDigitalItem = lines.some((item) => item.isDigital);
     if (cartHasDigitalItem && legal?.digitalWaiver !== true) {
       return NextResponse.json(
         {
@@ -101,7 +116,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Validation adresse si nécessaire
-    const cartHasPhysical = items.some((item: any) => !isDigitalItem(item));
+    const cartHasPhysical = lines.some((item) => !item.isDigital);
     const needsInvoice = !!customer?.needsInvoice || cartHasPhysical;
 
     let adresse = '';
@@ -126,29 +141,26 @@ export async function POST(req: NextRequest) {
     }
 
     // Construction des line_items
-    const lineItems = items.map((item: any) => {
-      const name = sanitizeString(item.name, 100) || "Produit Taka Inside";
-      const description = item.productType === 'support'
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map((item) => {
+      const description = item.isSupport
         ? "Soutien prix libre"
-        : item.productType
-        ? (isDigitalItem(item) ? "Téléchargement digital" : "Produit physique")
-        : undefined;
+        : item.isDigital
+        ? "Téléchargement digital"
+        : "Produit physique";
 
       return {
         price_data: {
           currency: "eur",
           product_data: {
-            name,
-            ...(description ? { description } : {}),
+            name: sanitizeString(item.name, 100) || "Produit Taka Inside",
+            description,
           },
-          unit_amount: Math.round((Number(item.price) || 0) * 100),
+          unit_amount: Math.round(item.price * 100),
         },
-        quantity: Math.max(1, Math.round(Number(item.quantity) || 1)),
+        quantity: item.quantity,
       };
     });
 
-    // Frais de livraison
-    const shippingCost = Math.max(0, Number(shipping?.cost) || 0);
     if (cartHasPhysical && shippingCost > 0) {
       lineItems.push({
         price_data: {
@@ -161,7 +173,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Calcul poids pour metadata
-    const poidsKg = estimateWeight(items);
+    const poidsKg = estimateWeight(lines);
 
     const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
@@ -186,16 +198,18 @@ export async function POST(req: NextRequest) {
         code_postal: codePostal,
         pays,
         needsInvoice: needsInvoice ? "true" : "false",
-        produits: JSON.stringify(items.map((item: any) => ({
-          id: String(item.id || ''),
+        produits: JSON.stringify(lines.map((item) => ({
+          id: item.id,
+          documentId: item.documentId,
           name: sanitizeString(item.name, 100),
-          quantity: Math.max(1, Math.round(Number(item.quantity) || 1)),
-          price: Number(item.price) || 0,
-          type: isDigitalItem(item) ? 'digital' : 'physique',
+          quantity: item.quantity,
+          price: item.price,
+          type: item.isDigital ? 'digital' : 'physique',
           productType: sanitizeString(item.productType, 50),
-          size: sanitizeString(item.size, 20),
+          isSupport: item.isSupport ? 'true' : 'false',
+          size: item.size,
         }))),
-        hasDigital: String(!!items.some(isDigitalItem)),
+        hasDigital: String(cartHasDigitalItem),
         hasPhysical: String(cartHasPhysical),
         cgv_accepted: "true",
         cgv_accepted_at: legal?.acceptedAt ? sanitizeString(legal.acceptedAt, 40) : new Date().toISOString(),
@@ -209,19 +223,18 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ url: session.url, sessionId: session.id, metadata: session.metadata });
   } catch (err: unknown) {
+    if (err instanceof CartPricingError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     console.error("Stripe Checkout error:", err);
     const message = err instanceof Error ? err.message : "Erreur Stripe";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
-function isDigitalItem(item: any): boolean {
-  return item.productType === 'digital' || item.productType === 'album' || item.productType === 'single';
-}
-
-function estimateWeight(items: any[]): number {
+function estimateWeight(items: { isDigital: boolean; quantity: number }[]): number {
   const physicalCount = items
-    .filter(item => !isDigitalItem(item))
+    .filter(item => !item.isDigital)
     .reduce((sum, item) => sum + Math.max(1, Math.round(Number(item.quantity) || 1)), 0);
   return Math.max(0.3, physicalCount * 0.3);
 }

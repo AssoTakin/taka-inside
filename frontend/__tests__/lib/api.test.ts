@@ -1,8 +1,9 @@
-import { fetchStrapiList, fetchStrapiSingle, getImageUrl } from '@/lib/api';
+import { clearStrapiCache, fetchStrapiList, fetchStrapiSingle, getImageUrl } from '@/lib/api';
 
 describe('lib/api', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    clearStrapiCache();
     (global.fetch as jest.Mock) = jest.fn();
   });
 

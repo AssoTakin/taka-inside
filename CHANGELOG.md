@@ -7,7 +7,20 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-Rien en attente après la version 0.7.0.
+Rien en attente après la version 0.7.1.
+
+## [0.7.1] - 2026-12-13
+
+### Sécurité
+- **Prix du panier relus côté serveur** (`src/lib/cart-pricing.ts`, `src/lib/cart-pricing-server.ts`) : chaque ligne envoyée par le navigateur est rapprochée du catalogue Strapi (par `id`, `documentId` ou slug) et le prix, le nom et le type sont réécrits avec les valeurs de la base. Un panier modifié ne peut plus acheter KIKOKO à 0,01 €. Appliqué aux deux routes de paiement (`/api/create-checkout-session`, `/api/fedapay/create-transaction`).
+- Un produit non publié, absent du catalogue, ou numérique sans `fichier_numerique` est refusé en `400`.
+- Prix « soutien » borné à `prix + soutien_min_supplement` (`400` en dessous).
+- **Cohérence du montant** : si le total recalculé diffère de plus de 5 centimes de celui affiché au client, la commande est refusée en `409` — jamais de débit supérieur au montant vu à l'écran.
+
+### Modifié
+- Le type numérique (`digital`/`album`/`single`) qui déclenche le renoncement à la rétractation vient désormais de Strapi, plus du panier client.
+- `jest.config.js` ignore `e2e/` (les specs Playwright ne sont plus exécutées par Jest) ; `clearStrapiCache()` exporté par `src/lib/api.ts` pour isoler les tests.
+- 10 tests unitaires sur la tarification (`__tests__/lib/cart-pricing.test.ts`) : prix falsifié, soutien sous le minimum, produit inconnu, fichier manquant, cohérence des totaux.
 
 ## [0.7.0] - 2026-12-13
 

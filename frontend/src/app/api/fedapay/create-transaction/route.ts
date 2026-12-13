@@ -1,26 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+import { assertTotalsMatch, cartTotal, CartPricingError } from "@/lib/cart-pricing";
+import { resolveCartItems } from "@/lib/cart-pricing-server";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const { amount, description, callback_url, currency = "xof", customer, items, hasDigital, hasPhysical, shipping, legal } = body;
 
-    if (!amount || amount <= 0) {
-      return NextResponse.json({ error: "Montant invalide" }, { status: 400 });
-    }
+    const isShop = Array.isArray(items) && items.length > 0;
+    let effectiveAmount = Number(amount) || 0;
+    let pricedItems: Awaited<ReturnType<typeof resolveCartItems>> = [];
 
-    // Commande boutique : acceptation des CGV obligatoire
-    if (Array.isArray(items) && items.length > 0) {
+    if (isShop) {
+      // Commande boutique : acceptation des CGV obligatoire
       if (legal?.cgvAccepted !== true) {
         return NextResponse.json(
           { error: "Vous devez accepter les conditions générales de vente pour commander." },
           { status: 400 }
         );
       }
-      const hasDigitalItem = items.some(
-        (i: { productType?: string }) =>
-          i?.productType === "digital" || i?.productType === "album" || i?.productType === "single"
-      );
+
+      // Prix et types relus dans Strapi : le navigateur ne fixe pas le montant.
+      pricedItems = await resolveCartItems(items);
+      const hasDigitalItem = pricedItems.some((i) => i.isDigital);
       if (hasDigitalItem && legal?.digitalWaiver !== true) {
         return NextResponse.json(
           {
@@ -30,6 +32,17 @@ export async function POST(req: NextRequest) {
           { status: 400 }
         );
       }
+
+      const shippingCost = Math.max(0, Number(shipping?.cost) || 0);
+      assertTotalsMatch(cartTotal(items, shippingCost), cartTotal(pricedItems, shippingCost));
+      effectiveAmount =
+        Math.round(
+          (pricedItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + shippingCost) * 100
+        ) / 100;
+    }
+
+    if (!effectiveAmount || effectiveAmount <= 0) {
+      return NextResponse.json({ error: "Montant invalide" }, { status: 400 });
     }
 
     // Validation minimale des données client
@@ -48,12 +61,12 @@ export async function POST(req: NextRequest) {
 
     // Conversion EUR → XOF (FedaPay ne supporte que XOF)
     const inputCurrency = currency.toUpperCase();
-    let finalAmount = Math.round(amount * 100); // centimes
+    let finalAmount = Math.round(effectiveAmount * 100); // centimes
     let finalCurrency = inputCurrency;
     
     if (inputCurrency === 'EUR') {
       const EUR_TO_XOF = 655.957;
-      finalAmount = Math.round(amount * EUR_TO_XOF); // pas de centimes en XOF
+      finalAmount = Math.round(effectiveAmount * EUR_TO_XOF); // pas de centimes en XOF
       finalCurrency = 'XOF';
     }
 
@@ -82,7 +95,19 @@ export async function POST(req: NextRequest) {
           customer_pays: customer?.pays || "",
           hasDigital: hasDigital ? "true" : "false",
           hasPhysical: hasPhysical ? "true" : "false",
-          produits: items ? JSON.stringify(items) : "[]",
+          produits: isShop
+            ? JSON.stringify(
+                pricedItems.map((i) => ({
+                  id: i.id,
+                  documentId: i.documentId,
+                  name: i.name,
+                  quantity: i.quantity,
+                  price: i.price,
+                  type: i.isDigital ? "digital" : "physique",
+                  productType: i.productType,
+                }))
+              )
+            : "[]",
           shipping_type: shipping?.type || "standard",
           shipping_cost: String(shipping?.cost || 0),
           cgv_accepted: items ? "true" : "false",
@@ -119,12 +144,15 @@ export async function POST(req: NextRequest) {
       token: tokenData.token,
       transactionId: tx.id,
       reference: tx.reference,
-      originalAmount: amount,
+      originalAmount: effectiveAmount,
       originalCurrency: inputCurrency,
       convertedAmount: finalAmount,
       convertedCurrency: finalCurrency,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (err: unknown) {
+    if (err instanceof CartPricingError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     console.error("FedaPay error:", err);
     const message = err instanceof Error ? err.message : "Erreur serveur";
     return NextResponse.json({ error: message }, { status: 500 });

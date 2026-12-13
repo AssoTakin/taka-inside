@@ -9,6 +9,7 @@ module.exports = {
     '<rootDir>/node_modules/',
     '<rootDir>/.next/',
     '<rootDir>/e2e-tests/',
+    '<rootDir>/e2e/',
   ],
   transform: {
     '^.+\\.(t|j)sx?$': ['@swc/jest', {

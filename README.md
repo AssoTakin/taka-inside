@@ -122,6 +122,7 @@ indexable. Rollback : remettre `true` et redéployer.
 - Un commit = un lot cohérent ; pas de merge sans build vert + vérification visuelle.
 - Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
 - **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
+- **Prix relus côté serveur** : `src/lib/cart-pricing.ts` rapproche chaque ligne du panier du catalogue Strapi et réécrit prix, nom et type ; ce que le navigateur envoie n'est jamais facturé. Un total différent de celui affiché renvoie `409` (on ne débite jamais plus que le montant vu). Seul le prix « soutien » reste libre, borné à `prix + soutien_min_supplement`.
 - Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
 
@@ -145,7 +146,8 @@ la page produit affiche « Bientôt disponible » et le bouton est désactivé.
    `devise` = EUR, **`type` = `digital`** (ou `album`/`single` : ces trois valeurs déclenchent
    le renoncement à la rétractation et la livraison du fichier — `merch`/`ticket` restent physiques),
    `description`, `image` (jaquette), **`fichier_numerique`** (l'archive), `quantite_disponible` = -1
-   pour un stock illimité. `activer_soutien` permet le prix libre au-dessus du montant affiché.
+   pour un stock illimité. `activer_soutien` permet le prix libre au-dessus du montant affiché ;
+   le plancher de ce prix libre est `prix + soutien_min_supplement` (défaut 5 €).
 3. **Publier**. En admin, « Enregistrer » ne suffit pas : sans `publishedAt`, le produit reste
    invisible en boutique et absent du sitemap. Via l'API REST, un `POST /api/produits` publie
    immédiatement (envoyer `"publishedAt": null` pour créer un brouillon).
@@ -160,6 +162,7 @@ la page produit affiche « Bientôt disponible » et le bouton est désactivé.
 
 Testé le 2026-12-13 : création et suppression d'un produit via l'API (token `STRAPI_API_TOKEN`)
 répondent `200`/`204` ; `GET /api/media/kikoko_244a63e187.zip` répond `200 application/zip`.
+Un produit publié devient facturable sans redéploiement : le prix est lu dans Strapi à chaque commande.
 
 ## E-mails
 

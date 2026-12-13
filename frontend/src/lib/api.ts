@@ -21,6 +21,11 @@ export async function fetchStrapi(
 const serverCache = new Map<string, { data: unknown; ts: number }>();
 const SSR_CACHE_MS = 60_000; // 60 secondes
 
+/** Vide le cache SSR (tests, ou après une mise à jour de contenu urgente). */
+export function clearStrapiCache(): void {
+  serverCache.clear();
+}
+
 /** Fetch a list from Strapi */
 export async function fetchStrapiList(
   endpoint: string,
