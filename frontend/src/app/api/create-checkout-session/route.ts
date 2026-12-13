@@ -22,12 +22,12 @@ function sanitizeString(str: unknown, maxLength = 200): string {
 
 export async function POST(req: NextRequest) {
   try {
-    const stripe = getStripe();
     const body = await req.json();
-    const { items, customer, hasDigital, hasPhysical, successUrl, cancelUrl, amount, frequency, shipping } = body;
+    const { items, customer, hasDigital, hasPhysical, successUrl, cancelUrl, amount, frequency, shipping, legal } = body;
 
     // ─── Mode DON (legacy / faire-un-don.html) ───
     if (amount && !items) {
+      const stripe = getStripe();
       const mode = frequency === 'monthly' ? 'subscription' : 'payment';
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
@@ -59,6 +59,26 @@ export async function POST(req: NextRequest) {
     // ─── Mode BOUTIQUE (checkout.html) ───
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Panier vide" }, { status: 400 });
+    }
+
+    // Acceptation des CGV obligatoire (vente à distance)
+    if (legal?.cgvAccepted !== true) {
+      return NextResponse.json(
+        { error: "Vous devez accepter les conditions générales de vente pour commander." },
+        { status: 400 }
+      );
+    }
+
+    // Panier contenant du numérique : renoncement exprès à la rétractation requis
+    const cartHasDigitalItem = items.some(isDigitalItem);
+    if (cartHasDigitalItem && legal?.digitalWaiver !== true) {
+      return NextResponse.json(
+        {
+          error:
+            "Pour un contenu numérique, vous devez demander l'accès immédiat et renoncer expressément à votre droit de rétractation.",
+        },
+        { status: 400 }
+      );
     }
 
     // Validation serveur des données client
@@ -143,6 +163,7 @@ export async function POST(req: NextRequest) {
     // Calcul poids pour metadata
     const poidsKg = estimateWeight(items);
 
+    const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: lineItems,
@@ -176,6 +197,9 @@ export async function POST(req: NextRequest) {
         }))),
         hasDigital: String(!!items.some(isDigitalItem)),
         hasPhysical: String(cartHasPhysical),
+        cgv_accepted: "true",
+        cgv_accepted_at: legal?.acceptedAt ? sanitizeString(legal.acceptedAt, 40) : new Date().toISOString(),
+        digital_waiver: cartHasDigitalItem ? "true" : "false",
         type_livraison: cartHasPhysical ? 'physique' : 'digital',
         cout_livraison: String(shippingCost),
         poids_kg: String(poidsKg),

@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-07 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-13 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -27,7 +27,7 @@ frontend/            Application Next.js
   src/app/           Routes App Router (pages + API)
   src/components/    UI, layout, panier
   src/lib/           Accès Strapi, médias, prix, livraison
-  src/proxy.ts       Gate « site en construction » (+ exemptions SEO)
+  src/proxy.ts       Gate « site en construction » (interrupteur `GATE_ENABLED`) + exemptions SEO
   src/app/sitemap.ts Sitemap généré (routes statiques + contenus Strapi)
   src/app/robots.ts  Robots.txt
   src/app/manifest.ts Manifest PWA (/manifest.webmanifest)
@@ -97,7 +97,7 @@ npm run build        # build production (à faire passer avant tout commit)
 npm run start        # serveur production local
 npm run lint         # ESLint
 npm run deploy:prod  # build + vercel --prod (vérifier .vercel/project.json avant)
-BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 31 tests (hors *-real)
+BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 37 tests (hors *-real)
 ```
 
 ## Déploiement
@@ -110,6 +110,10 @@ BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 31 tests (hors 
 `?preview=taka2026`. Les fichiers SEO (`/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`,
 `/opengraph-image*`, `/apple-icon*`) ne sont **jamais** réécrits par le gate.
 
+**Lancement public** : une seule ligne, `const GATE_ENABLED = true;` dans `frontend/src/proxy.ts`.
+Passer à `false`, commit, push → Vercel redéploie (≈ 1 min) et `takainside.org` devient public et
+indexable. Rollback : remettre `true` et redéployer.
+
 ## Conventions de code
 
 - Couleurs uniquement via les tokens CSS (`var(--color-*)`), jamais de hex en dur.
@@ -117,6 +121,7 @@ BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 31 tests (hors 
 - Doctrine CTA : un seul bouton plein par groupe d'actions, le secondaire en contour.
 - Un commit = un lot cohérent ; pas de merge sans build vert + vérification visuelle.
 - Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
+- **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
 - Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
 

@@ -27,6 +27,9 @@ async function fillCustomerForm(page: Page) {
   await page.locator('#nom').fill(CUSTOMER.nom);
   await page.locator('#email').fill(CUSTOMER.email);
   await page.locator('#telephone').fill(CUSTOMER.telephone);
+  await page.locator('#cgv-accept').check();
+  const waiver = page.locator('#digital-waiver-accept');
+  if (await waiver.isVisible()) await waiver.check();
 }
 
 test.describe('Paiement single — méthodes de paiement', () => {
@@ -112,6 +115,42 @@ test.describe('Paiement single — méthodes de paiement', () => {
       customer: expect.objectContaining({ email: CUSTOMER.email }),
     });
 
+    expect(payload.legal).toMatchObject({ cgvAccepted: true, digitalWaiver: true });
+
     await expect(page).toHaveURL('https://checkout.stripe.com/mock-pay', { timeout: 5000 });
+  });
+
+  test('DEV-CHK-PM-004 : sans acceptation des CGV, la commande est bloquée', async ({ page, context }) => {
+    await injectCart(context);
+    let called = false;
+    await page.route('**/api/create-checkout-session', async (route) => {
+      called = true;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ url: 'https://checkout.stripe.com/mock-pay' }) });
+    });
+
+    await page.goto('/checkout?preview=taka2026');
+    await expect(page.locator('text=/Carte Bancaire/i')).toBeVisible({ timeout: 15000 });
+    await page.locator('button:has-text("Carte Bancaire")').click();
+
+    await page.locator('#prenom').fill(CUSTOMER.prenom);
+    await page.locator('#nom').fill(CUSTOMER.nom);
+    await page.locator('#email').fill(CUSTOMER.email);
+    await page.locator('#telephone').fill(CUSTOMER.telephone);
+
+    await page.locator('#pay-btn').click();
+
+    await expect(page.locator('#legal-error')).toBeVisible();
+    await expect(page.locator('#legal-error')).toContainText('conditions générales de vente');
+    expect(called).toBe(false);
+    await expect(page).toHaveURL(/\/checkout/);
+  });
+
+  test('DEV-CHK-PM-005 : l\'API refuse une commande sans acceptation des CGV', async ({ request }) => {
+    const res = await request.post('/api/create-checkout-session', {
+      data: { items: [CART_ITEM], customer: CUSTOMER, hasDigital: true, hasPhysical: false, shipping: { cost: 0 } },
+    });
+    expect(res.status()).toBe(400);
+    const body = await res.json();
+    expect(String(body.error)).toContain('conditions générales de vente');
   });
 });

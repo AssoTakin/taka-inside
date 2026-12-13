@@ -66,6 +66,10 @@
     .summary-line { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.875rem; }
     .summary-line.total { font-size: 1.125rem; font-weight: 700; border-top: 1px solid #E5E7EB; margin-top: 8px; padding-top: 12px; }
     
+    .legal-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 0.8125rem; line-height: 1.5; color: var(--gray-dark, #333); cursor: pointer; }
+    .legal-check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--black); cursor: pointer; }
+    .legal-check a { color: var(--black); text-decoration: underline; }
+    .legal-check.invalid span { color: var(--red); }
     .pay-btn { width: 100%; padding: 16px; background: var(--black); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 16px; }
     .pay-btn:hover { opacity: 0.9; }
     .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -284,6 +288,18 @@
               <span id="total">0,00 €</span>
             </div>
           </div>
+
+          <label class="legal-check" for="cgv-accept">
+            <input type="checkbox" id="cgv-accept">
+            <span>J&apos;ai lu et j&apos;accepte les <a href="/conditions-generales-vente" target="_blank" rel="noopener">conditions générales de vente</a> et la <a href="/politique-confidentialite" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
+          </label>
+
+          <label class="legal-check" id="digital-waiver" for="digital-waiver-accept" style="display:none;">
+            <input type="checkbox" id="digital-waiver-accept">
+            <span>Je demande l&apos;accès immédiat au contenu numérique et reconnais renoncer expressément à mon droit de rétractation dès le début du téléchargement.</span>
+          </label>
+
+          <div id="legal-error" class="error" style="display:none; color: var(--red); font-size: 0.875rem; margin-top: 8px;"></div>
 
           <button class="pay-btn" id="pay-btn" onclick="handlePayment()">Payer 0,00 €</button>
 
@@ -798,6 +814,10 @@
         document.getElementById('shipping').textContent = hasPhysicalItems() ? (shipping > 0 ? formatPrice(shipping) : 'Gratuit') : 'Digital — gratuit';
         document.getElementById('total').textContent = formatPrice(total);
         document.getElementById('pay-btn').textContent = state.loading ? 'Redirection...' : `Payer ${formatPrice(total)}`;
+
+        const cartTypeNow = getCartType();
+        const waiverBox = document.getElementById('digital-waiver');
+        if (waiverBox) waiverBox.style.display = (cartTypeNow === 'digital' || cartTypeNow === 'mixed') ? 'flex' : 'none';
         document.getElementById('pay-btn').disabled = state.loading;
       }
 
@@ -860,6 +880,29 @@
       const cartType = getCartType();
       const needsInvoice = document.getElementById('needs-invoice').checked;
       const requireAddress = cartType === 'physical' || cartType === 'mixed' || needsInvoice;
+
+      // Validation consentement légal (CGV + renoncement numérique)
+      const cgvBox = document.getElementById('cgv-accept');
+      const waiverBox = document.getElementById('digital-waiver-accept');
+      const legalError = document.getElementById('legal-error');
+      const cgvLabel = cgvBox.closest('.legal-check');
+      const waiverLabel = waiverBox ? waiverBox.closest('.legal-check') : null;
+      const digitalRequired = cartType === 'digital' || cartType === 'mixed';
+
+      cgvLabel.classList.toggle('invalid', !cgvBox.checked);
+      if (waiverLabel) waiverLabel.classList.toggle('invalid', digitalRequired && !waiverBox.checked);
+
+      if (!cgvBox.checked) {
+        legalError.textContent = 'Vous devez accepter les conditions générales de vente pour commander.';
+        legalError.style.display = 'block';
+        hasError = true;
+      } else if (digitalRequired && !waiverBox.checked) {
+        legalError.textContent = "Pour un contenu numérique, cochez la demande d'accès immédiat et le renoncement à la rétractation.";
+        legalError.style.display = 'block';
+        hasError = true;
+      } else {
+        legalError.style.display = 'none';
+      }
 
       if (requireAddress) {
         if (!adresse || adresse.length < 5) {
@@ -927,6 +970,11 @@
               hasDigital,
               hasPhysical,
               shipping: state.shipping,
+              legal: {
+                cgvAccepted: cgvBox.checked,
+                digitalWaiver: digitalRequired ? waiverBox.checked : false,
+                acceptedAt: new Date().toISOString(),
+              },
               successUrl: window.location.origin + '/paiement/confirmation?status=success',
               cancelUrl: window.location.origin + '/checkout?status=cancelled',
             }),
@@ -966,6 +1014,11 @@
               hasDigital,
               hasPhysical,
               shipping: state.shipping,
+              legal: {
+                cgvAccepted: cgvBox.checked,
+                digitalWaiver: digitalRequired ? waiverBox.checked : false,
+                acceptedAt: new Date().toISOString(),
+              },
             }),
           });
           

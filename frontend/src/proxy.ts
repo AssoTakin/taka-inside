@@ -4,6 +4,15 @@ import type { NextRequest } from "next/server";
 const BYPASS_COOKIE = "taka-preview";
 const BYPASS_VALUE = "taka2026";
 
+/**
+ * Interrupteur de lancement public — UNE seule ligne à changer.
+ * - `true`  : site en construction (seul ?preview=taka2026 ouvre le site).
+ * - `false` : site public, indexable.
+ * Le passage à `false` se fait par commit + déploiement Vercel ; le retour
+ * en arrière consiste à remettre `true` et redéployer (≈ 1 minute).
+ */
+const GATE_ENABLED = true;
+
 export function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "";
   const pathname = request.nextUrl.pathname;
@@ -30,7 +39,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Si accès via takainside.org (et pas sur un chemin public)
-  if (hostname.includes("takainside.org")) {
+  if (GATE_ENABLED && hostname.includes("takainside.org")) {
     // Autoriser aussi le paramètre ?preview=taka2026 (pas seulement le cookie)
     const previewParam = request.nextUrl.searchParams.get("preview");
     if (previewParam === BYPASS_VALUE) {

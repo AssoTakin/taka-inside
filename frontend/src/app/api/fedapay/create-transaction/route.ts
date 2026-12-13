@@ -3,10 +3,33 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { amount, description, callback_url, currency = "xof", customer, items, hasDigital, hasPhysical, shipping } = body;
+    const { amount, description, callback_url, currency = "xof", customer, items, hasDigital, hasPhysical, shipping, legal } = body;
 
     if (!amount || amount <= 0) {
       return NextResponse.json({ error: "Montant invalide" }, { status: 400 });
+    }
+
+    // Commande boutique : acceptation des CGV obligatoire
+    if (Array.isArray(items) && items.length > 0) {
+      if (legal?.cgvAccepted !== true) {
+        return NextResponse.json(
+          { error: "Vous devez accepter les conditions générales de vente pour commander." },
+          { status: 400 }
+        );
+      }
+      const hasDigitalItem = items.some(
+        (i: { productType?: string }) =>
+          i?.productType === "digital" || i?.productType === "album" || i?.productType === "single"
+      );
+      if (hasDigitalItem && legal?.digitalWaiver !== true) {
+        return NextResponse.json(
+          {
+            error:
+              "Pour un contenu numérique, vous devez demander l'accès immédiat et renoncer expressément à votre droit de rétractation.",
+          },
+          { status: 400 }
+        );
+      }
     }
 
     // Validation minimale des données client
@@ -62,6 +85,9 @@ export async function POST(req: NextRequest) {
           produits: items ? JSON.stringify(items) : "[]",
           shipping_type: shipping?.type || "standard",
           shipping_cost: String(shipping?.cost || 0),
+          cgv_accepted: items ? "true" : "false",
+          cgv_accepted_at: legal?.acceptedAt || "",
+          digital_waiver: legal?.digitalWaiver ? "true" : "false",
         },
       }),
     });

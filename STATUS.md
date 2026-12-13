@@ -1,6 +1,6 @@
 # STATUS — Taka Inside
 
-## Session : 2026-12-07 · site takainside.org
+## Session : 2026-12-13 · site takainside.org
 
 | Domaine | État |
 | --- | --- |
@@ -78,7 +78,8 @@
 | Strapi | `https://taka-inside-production.up.railway.app` (admin `/taka-admin-2026`) |
 | Bucket R2 | `taka-inside-digital` (privé) |
 | Domaine | `takainside.org` (seul domaine officiel) |
-| Gate | `?preview=taka2026` |
+| Gate | `?preview=taka2026` — interrupteur `GATE_ENABLED` dans `proxy.ts` |
+| Conformité commande | ✅ CGV + renoncement numérique, contrôlés côté serveur |
 
 ### Variables Vercel (production)
 
@@ -93,6 +94,7 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-13 | (à venir) | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
 | 2026-12-07 | `ca7ee42` | Docs README/CHANGELOG + manifest PWA |
 | 2026-12-05 | `0049582` | Don : fournisseurs non branchés filtrés, statut |
 | 2026-12-05 | `6cb6a23` | Don : page React native (fin du HTML injecté) |
@@ -107,4 +109,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-12-07 — Hermes (profil taka-inside)*
+*Dernière mise à jour : 2026-12-13 — Hermes (profil taka-inside)*

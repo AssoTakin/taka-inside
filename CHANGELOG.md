@@ -7,7 +7,21 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-Aucune modification en attente : `master` est déployé telle quelle sur `takainside.org`.
+Rien en attente après la version 0.7.0.
+
+## [0.7.0] - 2026-12-13
+
+### Ajouté
+- **Acceptation des CGV au checkout** (`public/checkout.html`) : case à cocher obligatoire avec liens vers `/conditions-generales-vente` et `/politique-confidentialite`, plus une case dédiée **renoncement au droit de rétractation pour les contenus numériques**, affichée seulement si le panier contient du numérique (type `digital` ou `mixed`).
+- **Contrôle serveur de la conformité** dans `POST /api/create-checkout-session` et `POST /api/fedapay/create-transaction` : `400` si `legal.cgvAccepted !== true`, `400` si le panier contient du numérique sans `legal.digitalWaiver === true`. Un client qui contourne l'UI ne peut plus payer sans consentement.
+- Traçabilité côté Stripe : métadonnées `cgv_accepted`, `cgv_accepted_at`, `digital_waiver` sur la session de paiement ; mêmes champs dans la transaction FedaPay.
+- Tests E2E `DEV-CHK-PM-004` (blocage UI sans acceptation) et `DEV-CHK-PM-005` (refus API 400 sans `legal`).
+- Interrupteur de lancement explicite dans `src/proxy.ts` (`GATE_ENABLED`), documenté dans le README.
+
+### Modifié
+- **CGV réécrites** (`/conditions-generales-vente`) : 12 articles — identité du vendeur (RNA `W133035692`, SIREN `914 156 666`, siège 1 boulevard de la Pérouse, 13008 Marseille), produits, prix, commande, paiement, livraison, **droit de rétractation de 14 jours**, **exception L221-28 pour les contenus numériques**, garanties, réclamations/médiation, responsabilité, droit applicable.
+- **Politique de confidentialité réécrite** (`/politique-confidentialite`) : responsable de traitement, finalités et bases légales, destinataires (Vercel, Strapi/Railway, Stripe, FedaPay, Resend), durées de conservation, droits RGPD, hébergeur, cookies.
+- Le client Stripe n'est instancié qu'après validation de la requête : une commande invalide renvoie un `400` explicite au lieu d'un `500` d'initialisation.
 
 ## [0.6.0] - 2026-12-07
 
