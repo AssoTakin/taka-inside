@@ -7,7 +7,8 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
-Rien en attente après la version 0.7.1.
+### Ajouté
+- **Vérification automatique de la documentation** : `scripts/check-docs.mjs` compare la dernière version du CHANGELOG à `frontend/package.json`, contrôle la date du README et la présence du SHA dans `STATUS.md`. Hooks git versionnés (`.githooks/commit-msg`, `.githooks/pre-push`, installation via `./scripts/install-hooks.sh`) et workflow `.github/workflows/docs.yml` sur chaque push et pull request.
 
 ## [0.7.1] - 2026-12-13
 

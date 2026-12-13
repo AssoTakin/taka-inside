@@ -1,0 +1,4 @@
+#!/bin/sh
+# Bloque un commit feat|fix|perf|refactor qui touche du code sans documentation.
+# Contournement explicite : ajouter « docs: non requis — <raison> » dans le message.
+exec node "$(git rev-parse --show-toplevel)/scripts/check-docs.mjs" --commit-msg "$1"

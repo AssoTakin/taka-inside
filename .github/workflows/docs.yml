@@ -1,0 +1,30 @@
+name: Documentation — cohérence README / CHANGELOG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  docs:
+    name: README, CHANGELOG, version, STATUS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (historique complet)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cohérence globale
+        run: node scripts/check-docs.mjs
+
+      - name: Documentation présente dans la plage poussée
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        run: node scripts/check-docs.mjs --range "${{ github.event.before }}..${{ github.sha }}"

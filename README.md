@@ -100,6 +100,25 @@ npm run deploy:prod  # build + vercel --prod (vérifier .vercel/project.json ava
 BASE_URL=https://<deploiement>.vercel.app npx playwright test  # 37 tests (hors *-real)
 ```
 
+## Documentation
+
+Trois fichiers, trois rôles — tenus à jour dans le **même commit** que le code :
+
+- `README.md` — état courant du produit (ce fichier). Chaque modification change sa date « Dernière mise à jour ».
+- `CHANGELOG.md` — historique daté ; nouvelle version `## [x.y.z] - AAAA-MM-JJ` et `frontend/package.json` doivent porter le même numéro.
+- `STATUS.md` — journal d'exploitation, une ligne datée par livraison avec le SHA.
+
+La vérification est **automatique**, pas déclarative :
+
+```bash
+node scripts/check-docs.mjs                  # cohérence version / date / sections
+./scripts/install-hooks.sh                   # active les hooks git du dépôt (une fois par clone)
+```
+
+- `.githooks/commit-msg` refuse un commit `feat|fix|perf|refactor` qui touche du code sans `CHANGELOG.md` ni `README.md`. Contournement explicite et tracé : `docs: non requis — <raison>` dans le message.
+- `.githooks/pre-push` refuse une plage poussée qui contient du code sans aucune modification de `CHANGELOG.md`, `README.md` ou `STATUS.md`.
+- `.github/workflows/docs.yml` rejoue les mêmes contrôles sur chaque push et pull request : version `package.json` ≠ dernière version du CHANGELOG, README antidaté ou dans le futur, `[Unreleased]` manquante ⇒ CI rouge.
+
 ## Déploiement
 
 1. `npm run build` doit être vert.
