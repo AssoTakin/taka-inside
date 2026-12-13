@@ -69,14 +69,15 @@
     .legal-check { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; font-size: 0.8125rem; line-height: 1.5; color: var(--gray-dark, #333); cursor: pointer; }
     .legal-check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--black); cursor: pointer; }
     .legal-check a { color: var(--black); text-decoration: underline; }
-    .legal-check.invalid span { color: var(--red); }
+    .legal-check.invalid span { color: #b00020; }
+    .legal-check.invalid input { outline: 2px solid #b00020; outline-offset: 2px; }
     .pay-btn { width: 100%; padding: 16px; background: var(--black); color: white; border: none; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; margin-top: 16px; }
     .pay-btn:hover { opacity: 0.9; }
     .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     
     footer { background: var(--black); color: white; padding: 32px 16px; margin-top: auto; }
-    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    footer p { color: #9CA3AF; font-size: 0.875rem; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; }
+    footer p { color: #9CA3AF; font-size: 0.875rem; margin: 0; }
     footer a { color: #9CA3AF; text-decoration: none; }
     footer a:hover { color: var(--yellow); }
 
