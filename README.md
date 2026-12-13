@@ -134,6 +134,33 @@ le frontend ne contacte jamais `*.r2.cloudflarestorage.com`.
 Un produit digital **sans fichier** (`fichier_numerique` vide) ne doit jamais être achetable :
 la page produit affiche « Bientôt disponible » et le bouton est désactivé.
 
+### Ajouter un produit numérique (procédure vérifiée)
+
+1. **Uploader les deux médias** dans *Content Manager → Media Library* :
+   - l'archive livrée (`.zip`, `.mp3`…) → elle ira dans `fichier_numerique` ;
+   - la jaquette (`.jpg`/`.png`, paysage) → elle ira dans `image`.
+   Les fichiers sont stockés dans le bucket R2 privé et servis par le proxy `/api/media/<clé>`.
+   Éviter espaces et accents dans les noms de fichiers. Référence testée : archive de 124 Mo acceptée.
+2. **Créer l'entrée `produits`** avec : `titre` (le slug se génère depuis le titre), `prix`,
+   `devise` = EUR, **`type` = `digital`** (ou `album`/`single` : ces trois valeurs déclenchent
+   le renoncement à la rétractation et la livraison du fichier — `merch`/`ticket` restent physiques),
+   `description`, `image` (jaquette), **`fichier_numerique`** (l'archive), `quantite_disponible` = -1
+   pour un stock illimité. `activer_soutien` permet le prix libre au-dessus du montant affiché.
+3. **Publier**. En admin, « Enregistrer » ne suffit pas : sans `publishedAt`, le produit reste
+   invisible en boutique et absent du sitemap. Via l'API REST, un `POST /api/produits` publie
+   immédiatement (envoyer `"publishedAt": null` pour créer un brouillon).
+4. **Vérifier la fiche** : `/boutique/<slug>?preview=taka2026` doit afficher le prix et un bouton
+   « Ajouter au panier » actif, sans « Bientôt disponible ». Le garde-fou
+   `unavailable = isDigital && !hasDigitalFile` s'appuie sur `fichier_numerique` peuplé.
+5. **Vérifier le tunnel** : panier → `/checkout?preview=taka2026` → cases CGV + renoncement
+   numérique → paiement. Contrôler ensuite la réception de l'e-mail et le lien
+   `/api/telecharger/<token>` (7 jours, 3 téléchargements maximum).
+6. **Délais** : la fiche produit est en ISR (`revalidate = 60`) et le sitemap en `revalidate = 3600`
+   — la nouvelle URL apparaît sans redéploiement, en moins d'une heure.
+
+Testé le 2026-12-13 : création et suppression d'un produit via l'API (token `STRAPI_API_TOKEN`)
+répondent `200`/`204` ; `GET /api/media/kikoko_244a63e187.zip` répond `200 application/zip`.
+
 ## E-mails
 
 Resend, domaine `takainside.org` vérifié (DKIM + SPF sur le sous-domaine `send`).

@@ -26,6 +26,9 @@ Rien en attente après la version 0.7.0.
 ### Corrigé
 - Checkout mobile : message d'erreur CGV en rouge avec contour de case, plus de chevauchement du footer (« Tous droits réservés » / contact).
 
+### Documentation
+- Procédure « Ajouter un produit numérique » dans le README (médias, champs Strapi, publication, vérifications, délais ISR), testée sur l'API Strapi le 2026-12-13.
+
 ## [0.6.0] - 2026-12-07
 
 ### Ajouté
