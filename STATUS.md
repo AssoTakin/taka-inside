@@ -94,6 +94,7 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-13 | `d90c49c` | Sécurité : frais de livraison calculés côté serveur (`src/lib/shipping.ts`), source unique affichage/facturation, 5 tests |
 | 2026-12-13 | `ccfa59f` | Sécurité : prix/noms/types du panier relus dans Strapi, montant affiché vérifié (`409` si écart), soutien borné, 10 tests unitaires |
 | 2026-12-13 | `555cd0d` | Docs : procédure d'ajout d'un produit numérique |
 | 2026-12-13 | `44465e0` | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
