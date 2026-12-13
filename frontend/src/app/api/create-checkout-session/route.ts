@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { assertTotalsMatch, cartTotal, CartPricingError } from "@/lib/cart-pricing";
+import { computeShipping, estimateCartWeight } from "@/lib/shipping";
 import { resolveCartItems } from "@/lib/cart-pricing-server";
 
 function getStripe(): Stripe {
@@ -78,11 +79,24 @@ export async function POST(req: NextRequest) {
       size: sanitizeString((items[index] as { size?: unknown })?.size, 20),
     }));
 
-    // Frais de livraison
-    const shippingCost = Math.max(0, Number(shipping?.cost) || 0);
+    // Frais de livraison : recalculés côté serveur (jamais lus depuis le navigateur).
+    const cartHasPhysicalItem = lines.some((item) => !item.isDigital);
+    const declaredShipping = Math.max(0, Number(shipping?.cost) || 0);
+    let shippingCost = 0;
+    if (cartHasPhysicalItem) {
+      const physicalQuantity = lines
+        .filter((item) => !item.isDigital)
+        .reduce((sum, item) => sum + item.quantity, 0);
+      const quote = await computeShipping({
+        pays: sanitizeString(customer?.pays, 50) || "FR",
+        type: shipping?.type === "express" ? "express" : "standard",
+        weightKg: estimateCartWeight(physicalQuantity),
+      });
+      shippingCost = quote.cost;
+    }
 
-    // Le montant vu par le client doit être celui qui sera débité.
-    assertTotalsMatch(cartTotal(items, shippingCost), cartTotal(priced, shippingCost));
+    // Le montant vu par le client doit être celui qui sera débité (articles + livraison).
+    assertTotalsMatch(cartTotal(items, declaredShipping), cartTotal(priced, shippingCost));
 
     // Panier contenant du numérique : renoncement exprès à la rétractation requis
     const cartHasDigitalItem = lines.some((item) => item.isDigital);
@@ -116,7 +130,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Validation adresse si nécessaire
-    const cartHasPhysical = lines.some((item) => !item.isDigital);
+    const cartHasPhysical = cartHasPhysicalItem;
     const needsInvoice = !!customer?.needsInvoice || cartHasPhysical;
 
     let adresse = '';

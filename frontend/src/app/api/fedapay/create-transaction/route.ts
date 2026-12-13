@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { assertTotalsMatch, cartTotal, CartPricingError } from "@/lib/cart-pricing";
 import { resolveCartItems } from "@/lib/cart-pricing-server";
+import { computeShipping, estimateCartWeight } from "@/lib/shipping";
 
 export async function POST(req: NextRequest) {
   try {
@@ -9,6 +10,7 @@ export async function POST(req: NextRequest) {
 
     const isShop = Array.isArray(items) && items.length > 0;
     let effectiveAmount = Number(amount) || 0;
+    let shippingCost = 0;
     let pricedItems: Awaited<ReturnType<typeof resolveCartItems>> = [];
 
     if (isShop) {
@@ -33,8 +35,21 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const shippingCost = Math.max(0, Number(shipping?.cost) || 0);
-      assertTotalsMatch(cartTotal(items, shippingCost), cartTotal(pricedItems, shippingCost));
+      // Livraison recalculée côté serveur, comme pour Stripe.
+      const hasPhysicalItem = pricedItems.some((i) => !i.isDigital);
+      const declaredShipping = Math.max(0, Number(shipping?.cost) || 0);
+      if (hasPhysicalItem) {
+        const physicalQuantity = pricedItems
+          .filter((i) => !i.isDigital)
+          .reduce((sum, i) => sum + i.quantity, 0);
+        const quote = await computeShipping({
+          pays: customer?.pays || "FR",
+          type: shipping?.type === "express" ? "express" : "standard",
+          weightKg: estimateCartWeight(physicalQuantity),
+        });
+        shippingCost = quote.cost;
+      }
+      assertTotalsMatch(cartTotal(items, declaredShipping), cartTotal(pricedItems, shippingCost));
       effectiveAmount =
         Math.round(
           (pricedItems.reduce((sum, i) => sum + i.price * i.quantity, 0) + shippingCost) * 100
@@ -109,7 +124,7 @@ export async function POST(req: NextRequest) {
               )
             : "[]",
           shipping_type: shipping?.type || "standard",
-          shipping_cost: String(shipping?.cost || 0),
+          shipping_cost: String(shippingCost),
           cgv_accepted: items ? "true" : "false",
           cgv_accepted_at: legal?.acceptedAt || "",
           digital_waiver: legal?.digitalWaiver ? "true" : "false",
