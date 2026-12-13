@@ -94,7 +94,8 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
-| 2026-12-13 | (à venir) | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
+| 2026-12-13 | `44465e0` | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
+| 2026-12-13 | `4a15909` | Checkout : message d'erreur CGV lisible, footer mobile sans chevauchement |
 | 2026-12-07 | `ca7ee42` | Docs README/CHANGELOG + manifest PWA |
 | 2026-12-05 | `0049582` | Don : fournisseurs non branchés filtrés, statut |
 | 2026-12-05 | `6cb6a23` | Don : page React native (fin du HTML injecté) |

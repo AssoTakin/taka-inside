@@ -23,6 +23,9 @@ Rien en attente après la version 0.7.0.
 - **Politique de confidentialité réécrite** (`/politique-confidentialite`) : responsable de traitement, finalités et bases légales, destinataires (Vercel, Strapi/Railway, Stripe, FedaPay, Resend), durées de conservation, droits RGPD, hébergeur, cookies.
 - Le client Stripe n'est instancié qu'après validation de la requête : une commande invalide renvoie un `400` explicite au lieu d'un `500` d'initialisation.
 
+### Corrigé
+- Checkout mobile : message d'erreur CGV en rouge avec contour de case, plus de chevauchement du footer (« Tous droits réservés » / contact).
+
 ## [0.6.0] - 2026-12-07
 
 ### Ajouté
