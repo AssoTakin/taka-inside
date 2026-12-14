@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-13 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-14 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.

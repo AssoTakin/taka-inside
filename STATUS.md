@@ -94,6 +94,7 @@
 
 | Date | Commit | Description |
 | --- | --- | --- |
+| 2026-12-14 | `73747ee` | Accueil : visuel « À propos » replié sur le logo quand `homepage.about-section.image` est vide (plus de cadre « Image association ») |
 | 2026-12-13 | `9088ce1` | Docs : vérification automatique README/CHANGELOG (script, hooks git, workflow CI) |
 | 2026-12-13 | `d90c49c` | Sécurité : frais de livraison calculés côté serveur (`src/lib/shipping.ts`), source unique affichage/facturation, 5 tests |
 | 2026-12-13 | `ccfa59f` | Sécurité : prix/noms/types du panier relus dans Strapi, montant affiché vérifié (`409` si écart), soutien borné, 10 tests unitaires |
