@@ -390,10 +390,14 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
   );
 }
 
+const ABOUT_FALLBACK_IMAGE = '/images/logo-taka-inside.jpg';
+
 function AboutSection({ section, stats }: { section: Record<string, unknown>; stats?: Record<string, unknown>[] }) {
   const title = String(section.title || 'À Propos');
   const description = String(section.description || '');
-  const image = extractUrl(section.image);
+  const cmsImage = extractUrl(section.image);
+  const image = cmsImage || ABOUT_FALLBACK_IMAGE;
+  const isFallbackImage = !cmsImage;
   const cta = section.cta as Record<string, unknown> | undefined;
 
   const titleParts = title.split(' ');
@@ -446,11 +450,13 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
           </div>
           <div className="relative">
             <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl bg-[var(--color-muted-bg)] flex items-center justify-center">
-              {image ? (
-                <Image src={getImageUrl({ url: image }) || image} alt={title} fill className="object-cover" sizes="(max-width: 1024px) 100vw, 50vw" />
-              ) : (
-                <span className="text-[var(--color-muted)]">Image association</span>
-              )}
+              <Image
+                src={getImageUrl({ url: image }) || image}
+                alt={isFallbackImage ? 'Logo de l\'association Taka Inside' : title}
+                fill
+                className={isFallbackImage ? 'object-contain p-8' : 'object-cover'}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+              />
             </div>
             <div className="absolute -bottom-6 -left-6 w-32 h-32 bg-taka-yellow rounded-2xl -z-10"></div>
             <div className="absolute -top-6 -right-6 w-24 h-24 bg-taka-red rounded-2xl -z-10"></div>

@@ -7,6 +7,9 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Corrigé
+- **Visuel « À propos » de la page d'accueil** : le composant `homepage.about-section` du CMS avait `image` vide, ce qui laissait un cadre gris « Image association ». Repli sur le logo de l'association quand le champ est vide ; le CMS reste prioritaire dès qu'une image y est renseignée.
+
 ### Ajouté
 - **Vérification automatique de la documentation** : `scripts/check-docs.mjs` compare la dernière version du CHANGELOG à `frontend/package.json`, contrôle la date du README et la présence du SHA dans `STATUS.md`. Hooks git versionnés (`.githooks/commit-msg`, `.githooks/pre-push`, installation via `./scripts/install-hooks.sh`) et workflow `.github/workflows/docs.yml` sur chaque push et pull request.
 

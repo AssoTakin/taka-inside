@@ -143,6 +143,8 @@ indexable. Rollback : remettre `true` et redéployer.
 - **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
 - **Prix relus côté serveur** : `src/lib/cart-pricing.ts` rapproche chaque ligne du panier du catalogue Strapi et réécrit prix, nom et type ; ce que le navigateur envoie n'est jamais facturé. Un total différent de celui affiché renvoie `409` (on ne débite jamais plus que le montant vu). Seul le prix « soutien » reste libre, borné à `prix + soutien_min_supplement`.
 - **Frais de livraison calculés côté serveur** : `src/lib/shipping.ts` lit la grille `zone-livraison` de Strapi (repli local si CMS indisponible) et sert à la fois l'affichage du panier et le montant facturé. Une livraison déclarée par le navigateur qui diffère du calcul serveur est refusée.
+
+**Visuel de la section « À propos »** : il vient du champ `image` du composant `homepage.about-section` dans Strapi. Si ce champ est vide, la page affiche le logo de l'association (`public/images/logo-taka-inside.jpg`) au lieu d'un cadre vide — jamais de placeholder « Image association ». Pour mettre une photo de l'équipe, il suffit de renseigner `image` dans le CMS, aucun redéploiement n'est nécessaire.
 - Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
 
