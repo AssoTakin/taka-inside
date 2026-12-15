@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { downloadPolicySentence, downloadPolicyShort, isDigitalProductType } from "@/lib/digital-policy";
+import { orderEmailSubject } from "@/lib/email-templates";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -115,7 +117,7 @@ async function createOrderFromStripeSession(session: Stripe.Checkout.Session, ev
   const shipping_type = sanitizeString(meta.shipping_type, 50) || 'standard';
 
   const produits = parseProduits(meta.produits);
-  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => p.type === 'digital');
+  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => isDigitalProductType(p.type));
 
   const { token, expiration } = hasDigital ? generateDownloadToken() : { token: null, expiration: null };
 
@@ -185,7 +187,7 @@ async function createOrderFromPaymentIntent(paymentIntent: Stripe.PaymentIntent,
   const needsInvoice = meta.needsInvoice === "true" || cartHasPhysical;
 
   const produits = parseProduits(meta.produits);
-  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => p.type === 'digital');
+  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => isDigitalProductType(p.type));
   const { token, expiration } = hasDigital ? generateDownloadToken() : { token: null, expiration: null };
 
   const nomClient = sanitizeString(meta.nomClient, 200) || "Client Stripe";
@@ -344,12 +346,10 @@ async function sendConfirmationEmail(props: {
     `• ${sanitizeString(p.name, 100)} × ${p.quantity} — ${(p.price * p.quantity).toFixed(2).replace('.', ',')} €`
   ).join('\n');
 
-  const digitalProducts = produits.filter(p => p.type === 'digital');
+  const digitalProducts = produits.filter(p => isDigitalProductType(p.type));
   const physicalProducts = produits.filter(p => p.type !== 'digital');
 
-  const subject = needsInvoice
-    ? `✅ Facture Taka Inside — Commande #${orderNumber}`
-    : `✅ Confirmation d'achat — Taka Inside`;
+  const subject = orderEmailSubject(needsInvoice, orderNumber);
 
   let body = `Bonjour ${nomClient},
 
@@ -371,7 +371,7 @@ Moyen de paiement : ${methode}
     });
     if (token) {
       body += `Lien de téléchargement : ${appUrl}/telecharger/${token}\n`;
-      body += `Ce lien est valable 7 jours et permet jusqu'à 3 téléchargements.\n`;
+      body += `${downloadPolicySentence()}\n`;
     }
     body += `Vous pouvez aussi consulter votre commande ici : ${appUrl}/commande/${orderId}\n`;
   }
@@ -477,7 +477,7 @@ function buildEmailHtml(props: {
       <div style="background:#DCFCE7;border:1px solid #86EFAC;border-radius:12px;padding:20px;margin:24px 0;">
         <p style="margin:0 0 12px;font-weight:700;color:#166534;">🎵 Votre contenu digital est prêt</p>
         ${token ? `<a href="${appUrl}/telecharger/${token}" style="display:inline-block;background:#16A34A;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Télécharger maintenant →</a>
-        <p style="margin:12px 0 0;font-size:12px;color:#15803D;">Lien valable 7 jours, 3 téléchargements maximum.</p>` : '<p style="margin:0;font-size:14px;color:#15803D;">Votre lien de téléchargement sera disponible dans votre espace commande.</p>'}
+        <p style="margin:12px 0 0;font-size:12px;color:#15803D;">${downloadPolicyShort()}</p>` : '<p style="margin:0;font-size:14px;color:#15803D;">Votre lien de téléchargement sera disponible dans votre espace commande.</p>'}
       </div>
     `;
   }

@@ -7,6 +7,26 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-15
+
+### Ajouté
+- **Pages légales pilotées par le CMS** : `legal-page` (slug, titre, contenu en blocs, `lastUpdated`) est lu en priorité par `/mentions-legales`, `/conditions-generales-vente` et `/politique-confidentialite` via `src/lib/legal-page-data.ts`. Le contenu local (`src/content/legal/*.json`) sert uniquement de repli : une panne Strapi ne produit jamais une page blanche.
+- **Identité légale à source unique** : `site-config` reçoit `legalName`, `rna`, `siren`, `siret`, `ape` et `legalAddress` ; `resolveIdentity()` les injecte dans les jetons `{{rna}}`, `{{siren}}`, `{{siret}}`, `{{ape}}`, `{{address}}`, `{{email}}` du texte légal, avec `LEGAL_IDENTITY` en secours.
+- **Scripts de publication idempotents** : `scripts/extract-legal.mjs` (extrait le texte des pages React vers JSON), `scripts/seed-legal.mjs` (publie les 3 pages légales), `scripts/seed-page-content.mjs` (association, boutique), `scripts/seed-site-config.mjs` (identité + textes). Tous en dry-run par défaut, `--apply` pour écrire, vérification en relecture.
+- **Page Association pilotée par le CMS** : mission, trois valeurs, libellés des deux CTA et statistiques viennent de `page-content[association]` ; les « années d'existence » sont calculées depuis `CREATION_YEAR = 2021` au lieu d'être écrites en dur.
+- **Accroche Boutique** depuis `page-content[boutique]` (`subtitle`), avec repli local.
+- **Montants de don pilotés par le CMS** : `don-configs` alimente le formulaire de don **côté serveur** (`src/lib/don-amounts.ts`, `groupDonAmounts()`), donc les montants sont corrects dès le premier rendu, sans clignotement ; le client rafraîchit ensuite les valeurs.
+- `src/lib/email-templates.ts` : sujets des e-mails de contact et de commande centralisés.
+- 5 tests supplémentaires (`__tests__/lib/don-amounts.test.ts`) — suite à **28 tests**.
+
+### Corrigé
+- **Albums et singles traités comme numériques** : le webhook Stripe ne testait que `type === "digital"`, ce qui privait un achat `album`/`single` de lien de téléchargement et du renoncement à la rétractation. `isDigitalProductType()` (`src/lib/digital-policy.ts`) est désormais utilisé partout.
+- **Textes du pied de page** : `tagline` (« LArt au Service de lHumain »), `copyrightText` (« 2025 … reserves ») et `contactAddress` (« France ») corrigés dans `site-config`.
+
+### Modifié
+- **Une seule source pour la politique de téléchargement** : `src/lib/digital-policy.ts` (`DOWNLOAD_TTL_DAYS = 7`, `MAX_DOWNLOADS = 3`) est consommé par le webhook Stripe, `/api/telecharger/[token]` et `/api/commandes`. La CGV et les e-mails ne peuvent plus diverger.
+- **CGV** : durée de disponibilité des liens harmonisée à 7 jours (au lieu de 30) et section « 11. Contact » ajoutée.
+
 ### Corrigé
 - **Visuel « À propos » de la page d'accueil** : le composant `homepage.about-section` du CMS avait `image` vide, ce qui laissait un cadre gris « Image association ». Repli sur le logo de l'association quand le champ est vide ; le CMS reste prioritaire dès qu'une image y est renseignée.
 

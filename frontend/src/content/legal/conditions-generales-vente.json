@@ -1,0 +1,133 @@
+{
+  "slug": "conditions-generales-vente",
+  "sections": [
+    {
+      "heading": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dernière mise à jour : 7 décembre 2026."
+        }
+      ]
+    },
+    {
+      "heading": "1. Objet et identité du vendeur",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les présentes Conditions Générales de Vente (CGV) régissent les ventes conclues sur la boutique en ligne de Taka Inside, association déclarée loi 1901 (RNA {{rna}}, SIREN {{siren}}), dont le siège est situé {{address}}. Contact : {{email}}. Elles s'appliquent à toute commande passée sur takainside.org.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "2. Produits",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les produits proposés (albums et singles numériques, textile, objets culturels) sont décrits avec la plus grande exactitude possible. Les photographies sont illustratives ; de légères variations de couleur ou de finition peuvent exister. Les offres sont valables dans la limite des stocks disponibles. Un contenu numérique dont le fichier n'est pas encore disponible est signalé « Bientôt disponible » et ne peut pas être commandé.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "3. Prix",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les prix sont indiqués en euros, toutes taxes comprises, hors frais de livraison. Les frais de livraison sont affichés avant validation du paiement. Taka Inside se réserve le droit de modifier ses prix à tout moment ; le prix applicable est celui affiché au moment de la commande. Une facture peut être obtenue sur demande à {{email}}.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "4. Commande et acceptation des CGV",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "La commande n'est définitive qu'après acceptation expresse des présentes CGV (case à cocher) et confirmation du paiement. Un e-mail de confirmation est envoyé à l'adresse indiquée. Taka Inside se réserve le droit de refuser une commande en cas de litige antérieur, de suspicion de fraude ou d'indisponibilité du produit.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "5. Paiement",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le paiement est sécurisé et réalisé via Stripe (carte bancaire) ou FedaPay (Mobile Money). Aucune donnée bancaire n'est stockée par Taka Inside. La commande est validée après confirmation du paiement par le prestataire.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "6. Livraison",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Produits physiques : expédition via BeniExpress au Bénin ou par services postaux à l'international, sous 2 à 5 jours ouvrés au Bénin et 7 à 21 jours à l'international après confirmation du paiement. Les frais et le mode de livraison sont calculés avant paiement. En cas de retard, le client est informé par e-mail.",
+          "href": null
+        },
+        {
+          "type": "paragraph",
+          "text": "Contenus numériques : livrés par e-mail avec un lien de téléchargement sécurisé dès confirmation du paiement. Le lien est valable 7 jours et permet trois téléchargements.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "7. Droit de rétractation",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Produits physiques : conformément aux articles L221-18 et suivants du code de la consommation, le consommateur dispose de quatorze (14) jours à compter de la réception du produit pour exercer son droit de rétractation, sans motif ni pénalité. Le produit doit être retourné dans son état d'origine, non porté et non lavé ; les frais de retour sont à la charge du client. Le remboursement intervient dans les 14 jours suivant la réception du retour.",
+          "href": null
+        },
+        {
+          "type": "paragraph",
+          "text": "Contenus numériques : conformément à l'article L221-28 13° du code de la consommation, le droit de rétractation ne peut être exercé lorsque l'exécution a commencé avec l'accord préalable exprès du consommateur et son renoncement exprès à ce droit. Ce renoncement est recueilli au moment du paiement, par une case dédiée, pour tout panier contenant un contenu numérique.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "8. Garanties et réclamations",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les produits bénéficient de la garantie légale de conformité et de la garantie des vices cachés. Toute réclamation doit être adressée à {{email}} avec le numéro de commande ; une réponse est apportée sous 15 jours ouvrés. En cas de désaccord persistant, le client peut recourir gratuitement à un médiateur de la consommation ou, à défaut, aux juridictions compétentes.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "9. Responsabilité et force majeure",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Taka Inside ne saurait être tenue responsable des retards dus à un cas de force majeure, à une adresse erronée communiquée par le client ou à une indisponibilité temporaire des services de paiement ou de livraison.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "10. Droit applicable",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les présentes CGV sont soumises au droit français. Les dispositions impératives protégeant les consommateurs du pays de résidence du client demeurent applicables. Le texte de référence est celui publié sur cette page à la date de la commande.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "11. Contact",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Taka Inside — {{address}}. E-mail : {{email}}"
+        }
+      ]
+    }
+  ]
+}

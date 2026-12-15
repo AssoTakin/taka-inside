@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MAX_DOWNLOADS } from "@/lib/digital-policy";
 
 const strapiUrl =
   process.env.NEXT_PUBLIC_STRAPI_API_URL ||
@@ -12,7 +13,6 @@ const authHeaders: Record<string, string> = {
   ...(strapiToken ? { Authorization: `Bearer ${strapiToken}` } : {}),
 };
 
-const MAX_DOWNLOADS = 3;
 
 /** Extrait la cle objet R2 d'une URL Strapi : `/api/media/<cle>`, `<endpoint>/<bucket>/<cle>` ou `/<cle>`. */
 function keyFromUrl(raw?: string | null): string | null {

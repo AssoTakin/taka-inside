@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-14 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-15 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -142,15 +142,41 @@ indexable. Rollback : remettre `true` et redéployer.
 - Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
 - **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
 - **Prix relus côté serveur** : `src/lib/cart-pricing.ts` rapproche chaque ligne du panier du catalogue Strapi et réécrit prix, nom et type ; ce que le navigateur envoie n'est jamais facturé. Un total différent de celui affiché renvoie `409` (on ne débite jamais plus que le montant vu). Seul le prix « soutien » reste libre, borné à `prix + soutien_min_supplement`.
+- **Politique numérique unique** : la durée de validité des liens et le nombre de téléchargements vivent dans `src/lib/digital-policy.ts` ; e-mails, API et CGV en dérivent.
 - **Frais de livraison calculés côté serveur** : `src/lib/shipping.ts` lit la grille `zone-livraison` de Strapi (repli local si CMS indisponible) et sert à la fois l'affichage du panier et le montant facturé. Une livraison déclarée par le navigateur qui diffère du calcul serveur est refusée.
 
 **Visuel de la section « À propos »** : il vient du champ `image` du composant `homepage.about-section` dans Strapi. Si ce champ est vide, la page affiche le logo de l'association (`public/images/logo-taka-inside.jpg`) au lieu d'un cadre vide — jamais de placeholder « Image association ». Pour mettre une photo de l'équipe, il suffit de renseigner `image` dans le CMS, aucun redéploiement n'est nécessaire.
 - Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
 
+## Contenus pilotés par le CMS
+
+Règle d'arbitrage : **éditorial dans Strapi, structurel et sécuritaire dans le code.**
+
+| Contenu | Source CMS | Repli dans le code |
+| --- | --- | --- |
+| Mention, CGV, confidentialité | `legal-page` (champ `content` en blocs) | `src/content/legal/*.json` |
+| Identité légale (RNA, SIREN, SIRET, APE, siège) | `site-config` (`legalName`, `rna`, `siren`, `siret`, `ape`, `legalAddress`) | `LEGAL_IDENTITY` |
+| Mission, valeurs, CTA, chiffres de l'association | `page-content[association]` | `FALLBACK_MISSION`, `FALLBACK_STATS` |
+| Accroche boutique | `page-content[boutique].subtitle` | `DEFAULT_DESCRIPTION` |
+| Montants de don | `don-configs` (montant + fréquence) | `[10, 25, 50]` / `[15, 50]` |
+| Durée des liens de téléchargement | **code** : `src/lib/digital-policy.ts` | — |
+| Tarification, livraison, gate | **code** : `cart-pricing*`, `shipping.ts`, `proxy.ts` | — |
+
+Mise à jour des contenus CMS par script versionné (jamais de saisie manuelle non tracée) :
+
+```bash
+node scripts/seed-legal.mjs            # dry-run ; --apply pour publier les 3 pages légales
+node scripts/seed-page-content.mjs     # association + boutique ; --apply pour écrire
+node scripts/seed-site-config.mjs      # identité légale + textes du footer ; --apply
+```
+
+Les scripts lisent `STRAPI_API_TOKEN` dans l'environnement (`~/.hermes/profiles/taka-inside/.env`
+en local) et relisent l'entrée après écriture pour vérifier que les valeurs sont bien appliquées.
+
 ## CMS — types de contenu
 
-`produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`.
+`produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`, `legal-page`, `don-configs`.
 Les médias sont uploadés dans Strapi (bucket R2 privé) et exposés via `/api/media/*` ;
 le frontend ne contacte jamais `*.r2.cloudflarestorage.com`.
 

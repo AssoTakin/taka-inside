@@ -14,6 +14,69 @@ function blocksToText(blocks: unknown): string[] {
     .filter(Boolean);
 }
 
+/** Année de création de l'association (statuts du 22 octobre 2021). */
+const CREATION_YEAR = 2021;
+
+const FALLBACK_STATS = [
+  { number: "10+", label: "Projets réalisés", color: "yellow" },
+  { number: "5+", label: "Artistes signés", color: "red" },
+  { number: String(new Date().getFullYear() - CREATION_YEAR), label: "Années d'existence", color: "green" },
+  { number: "50+", label: "Bénévoles actifs", color: "foreground" },
+];
+
+const FALLBACK_MISSION = {
+  eyebrow: "Notre mission",
+  title: "L'Art au Service de",
+  accent: "l'Humain",
+};
+
+const FALLBACK_VALUES = {
+  title: "Nos valeurs",
+  items: [
+    {
+      title: "Authenticité",
+      color: "yellow",
+      desc: "Nous valorisons les expressions culturelles authentiques du Bénin, sans compromis ni dilution.",
+    },
+    {
+      title: "Inclusion",
+      color: "green",
+      desc: "Tous les talents sont les bienvenus, quels que soient leur parcours ou leur origine.",
+    },
+    {
+      title: "Impact",
+      color: "red",
+      desc: "Chaque projet doit avoir un impact mesurable sur la communauté et la culture.",
+    },
+  ],
+};
+
+const FALLBACK_CTA = {
+  donate: {
+    title: "Soutenez-nous",
+    text: "Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.",
+    label: "Je fais un don",
+    href: "/faire-un-don",
+  },
+  join: {
+    title: "Rejoignez-nous",
+    text: "Rejoignez notre communauté de passionnés et contribuez activement à la promotion de la culture béninoise.",
+    label: "Devenir bénévole",
+    href: "/devenir-benevole",
+  },
+};
+
+const COLOR_CLASSES: Record<string, { text: string; bg: string }> = {
+  yellow: { text: "text-taka-yellow", bg: "bg-taka-yellow/15" },
+  green: { text: "text-taka-green", bg: "bg-taka-green/15" },
+  red: { text: "text-taka-red", bg: "bg-taka-red/15" },
+  foreground: { text: "text-[var(--color-foreground)]", bg: "bg-[var(--color-muted-bg)]" },
+};
+
+function colorOf(value: unknown): { text: string; bg: string } {
+  return COLOR_CLASSES[String(value)] ?? COLOR_CLASSES.foreground;
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const raw = await fetchPageContent("association");
   const data = extractData(raw);
@@ -24,10 +87,23 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+type CtaConfig = { title?: string; text?: string; label?: string; href?: string };
+
+function cta(value: unknown, fallback: Required<CtaConfig>): Required<CtaConfig> {
+  const raw = (value ?? {}) as CtaConfig;
+  return {
+    title: raw.title || fallback.title,
+    text: raw.text || fallback.text,
+    label: raw.label || fallback.label,
+    href: raw.href || fallback.href,
+  };
+}
+
 export default async function AssociationPage() {
   const raw = await fetchPageContent("association");
   const data = extractData(raw);
   const attrs = data || {};
+  const formConfig = (attrs.formConfig ?? {}) as Record<string, unknown>;
 
   // Hero image
   const hero = attrs.heroImage;
@@ -38,15 +114,30 @@ export default async function AssociationPage() {
   }
 
   const paragraphs = blocksToText(attrs.content);
-  const rawStats = (attrs.formConfig as Record<string, unknown>)?.stats || [];
-  const stats = Array.isArray(rawStats) && rawStats.length === 4
-    ? rawStats
-    : [
-        { number: "10+", label: "Projets réalisés", color: "text-taka-yellow" },
-        { number: "5+", label: "Artistes signés", color: "text-taka-red" },
-        { number: "3", label: "Années d'existence", color: "text-taka-green" },
-        { number: "50+", label: "Bénévoles actifs", color: "text-[var(--color-foreground)]" },
-      ];
+
+  const rawStats = formConfig.stats;
+  const stats = (Array.isArray(rawStats) && rawStats.length === 4 ? rawStats : FALLBACK_STATS) as {
+    number: unknown;
+    label: unknown;
+    color?: unknown;
+  }[];
+
+  const missionRaw = (formConfig.mission ?? {}) as Record<string, unknown>;
+  const mission = {
+    eyebrow: String(missionRaw.eyebrow || FALLBACK_MISSION.eyebrow),
+    title: String(missionRaw.title || FALLBACK_MISSION.title),
+    accent: String(missionRaw.accent || FALLBACK_MISSION.accent),
+  };
+
+  const valuesRaw = (formConfig.valuesSection ?? {}) as Record<string, unknown>;
+  const valuesItems = Array.isArray(valuesRaw.items) && valuesRaw.items.length
+    ? (valuesRaw.items as Record<string, unknown>[])
+    : FALLBACK_VALUES.items;
+  const valuesTitle = String(valuesRaw.title || FALLBACK_VALUES.title);
+
+  const ctaRaw = (formConfig.cta ?? {}) as Record<string, unknown>;
+  const donate = cta(ctaRaw.donate, FALLBACK_CTA.donate);
+  const join = cta(ctaRaw.join, FALLBACK_CTA.join);
 
   return (
     <SiteLayout>
@@ -66,21 +157,24 @@ export default async function AssociationPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <div>
-              <p className="text-taka-green font-semibold text-sm uppercase tracking-wider mb-3">Notre mission</p>
+              <p className="text-taka-green font-semibold text-sm uppercase tracking-wider mb-3">{mission.eyebrow}</p>
               <h2 className="font-display text-3xl md:text-4xl font-bold mb-6">
-                L&apos;Art au Service de
-                <span className="text-taka-yellow"> l&apos;Humain</span>
+                {mission.title}
+                <span className="text-taka-yellow"> {mission.accent}</span>
               </h2>
               {paragraphs.map((text: string, idx: number) => (
                 <p key={idx} className="text-[var(--color-muted)] text-lg leading-relaxed mb-6">{text}</p>
               ))}
               <div className="grid grid-cols-2 gap-6 mb-8">
-                {stats.map((stat: any) => (
-                  <div key={stat.label} className="bg-[var(--color-card)] rounded-xl p-4 border border-[var(--color-border)]">
-                    <p className={`font-display text-3xl font-bold ${stat.color}`}>{stat.number}</p>
-                    <p className="text-[var(--color-muted)] text-sm">{stat.label}</p>
-                  </div>
-                ))}
+                {stats.map((stat, idx) => {
+                  const colors = colorOf(stat.color);
+                  return (
+                    <div key={`${String(stat.label)}-${idx}`} className="bg-[var(--color-card)] rounded-xl p-4 border border-[var(--color-border)]">
+                      <p className={`font-display text-3xl font-bold ${colors.text}`}>{String(stat.number)}</p>
+                      <p className="text-[var(--color-muted)] text-sm">{String(stat.label)}</p>
+                    </div>
+                  );
+                })}
               </div>
               <Link href="/projets" className="btn btn-ghost group">
                 Découvrir nos projets
@@ -107,21 +201,21 @@ export default async function AssociationPage() {
 
       <section className="py-16 md:py-24 bg-[var(--color-muted-bg)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="font-display text-2xl md:text-3xl font-bold mb-12 text-center">Nos valeurs</h2>
+          <h2 className="font-display text-2xl md:text-3xl font-bold mb-12 text-center">{valuesTitle}</h2>
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { title: "Authenticité", color: "text-taka-yellow", bg: "bg-taka-yellow/15", desc: "Nous valorisons les expressions culturelles authentiques du Bénin, sans compromis ni dilution." },
-              { title: "Inclusion", color: "text-taka-green", bg: "bg-taka-green/15", desc: "Tous les talents sont les bienvenus, quels que soient leur parcours ou leur origine." },
-              { title: "Impact", color: "text-taka-red", bg: "bg-taka-red/15", desc: "Chaque projet doit avoir un impact mesurable sur la communauté et la culture." },
-            ].map((valeur) => (
-              <div key={valeur.title} className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)]">
-                <div className={`w-12 h-12 rounded-xl ${valeur.bg} flex items-center justify-center mb-4`}>
-                  <span className={`${valeur.color} font-display font-bold text-xl`}>{valeur.title[0]}</span>
+            {valuesItems.map((valeur, idx) => {
+              const title = String(valeur.title ?? "");
+              const colors = colorOf(valeur.color);
+              return (
+                <div key={`${title}-${idx}`} className="bg-[var(--color-card)] rounded-2xl p-6 border border-[var(--color-border)]">
+                  <div className={`w-12 h-12 rounded-xl ${colors.bg} flex items-center justify-center mb-4`}>
+                    <span className={`${colors.text} font-display font-bold text-xl`}>{title.charAt(0)}</span>
+                  </div>
+                  <h3 className="font-display text-xl font-bold mb-2">{title}</h3>
+                  <p className="text-[var(--color-muted)] text-sm">{String(valeur.desc ?? "")}</p>
                 </div>
-                <h3 className="font-display text-xl font-bold mb-2">{valeur.title}</h3>
-                <p className="text-[var(--color-muted)] text-sm">{valeur.desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
@@ -130,14 +224,14 @@ export default async function AssociationPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-8">
             <div className="surface-dark bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] rounded-2xl p-8 md:p-12">
-              <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Soutenez-nous</h3>
-              <p className="text-[var(--color-muted)] mb-6">Votre don permet de financer nos projets culturels, d'accompagner les artistes et de promouvoir le Bénin.</p>
-              <Link href="/faire-un-don" className="btn btn-primary w-full text-center justify-center">Je fais un don</Link>
+              <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">{donate.title}</h3>
+              <p className="text-[var(--color-muted)] mb-6">{donate.text}</p>
+              <Link href={donate.href} className="btn btn-primary w-full text-center justify-center">{donate.label}</Link>
             </div>
             <div className="bg-[var(--color-card)] rounded-2xl p-8 md:p-12 border-2 border-taka-black">
-              <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">Rejoignez-nous</h3>
-              <p className="text-[var(--color-muted)] mb-6">Rejoignez notre communauté de passionnés et contribuez activement à la promotion de la culture béninoise.</p>
-              <Link href="/devenir-benevole" className="btn btn-secondary w-full text-center justify-center">Devenir bénévole</Link>
+              <h3 className="font-display text-2xl md:text-3xl font-bold mb-4">{join.title}</h3>
+              <p className="text-[var(--color-muted)] mb-6">{join.text}</p>
+              <Link href={join.href} className="btn btn-secondary w-full text-center justify-center">{join.label}</Link>
             </div>
           </div>
         </div>

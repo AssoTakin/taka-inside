@@ -1,0 +1,147 @@
+{
+  "slug": "politique-confidentialite",
+  "sections": [
+    {
+      "heading": null,
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Dernière mise à jour : 7 décembre 2026.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "1. Responsable du traitement",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Taka Inside, association déclarée loi 1901 (RNA {{rna}}, SIREN {{siren}}), {{address}}, est responsable des traitements décrits ci-dessous. Contact : {{email}}. Aucun délégué à la protection des données (DPO) n'a été désigné ; les demandes sont traitées par le responsable de l'association.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "2. Données collectées",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Commandes : nom, prénom, e-mail, téléphone, adresse de livraison et de facturation, pays, contenu du panier, montant.",
+            "Dons : nom, e-mail, montant, moyen de paiement choisi (aucune donnée de carte n'est stockée par Taka Inside).",
+            "Formulaires (contact, bénévolat, newsletter) : nom, e-mail, message et informations que vous choisissez de transmettre.",
+            "Technique : journaux de connexion et d'erreurs (adresse IP, horodatage, navigateur) conservés par l'hébergeur pour la sécurité du site."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "3. Finalités et bases légales",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Gérer les commandes, la livraison et les contenus numériques — exécution du contrat.",
+            "Traiter les dons et délivrer les reçus fiscaux — exécution du contrat et obligations légales.",
+            "Répondre aux messages et demandes de bénévolat — intérêt légitime.",
+            "Envoyer la newsletter et les informations sur nos activités — consentement, que vous pouvez retirer à tout moment.",
+            "Conserver les pièces comptables — obligation légale.",
+            "Assurer la sécurité du site et prévenir la fraude — intérêt légitime."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "4. Destinataires et sous-traitants",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vos données ne sont jamais vendues. Elles sont accessibles aux membres habilités de Taka Inside et aux prestataires suivants, agissant sur instruction :",
+          "href": null
+        },
+        {
+          "type": "list",
+          "items": [
+            "Vercel Inc. — hébergement du site (États-Unis / Union européenne).",
+            "Railway Corp. — hébergement du CMS Strapi et de la base de données.",
+            "Stripe Payments Europe Ltd. — paiements par carte bancaire.",
+            "FedaPay — paiements Mobile Money.",
+            "Resend (Plus Five Five, Inc.) — envoi des e-mails transactionnels (confirmations, liens de téléchargement, reçus).",
+            "Cloudflare, Inc. — stockage des fichiers numériques (R2).",
+            "BeniExpress et services postaux — livraison des produits physiques (nom, adresse, téléphone)."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "5. Transferts hors Union européenne",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Certains prestataires (Vercel, Railway, Resend, Cloudflare, Stripe) peuvent traiter des données aux États-Unis. Ces transferts sont encadrés par les clauses contractuelles types de la Commission européenne et, le cas échéant, par le Data Privacy Framework UE–États-Unis.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "6. Durées de conservation",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Commandes et factures : 10 ans (obligation comptable).",
+            "Dons et reçus fiscaux : 10 ans.",
+            "Messages de contact et candidatures bénévoles : 3 ans après le dernier échange.",
+            "Newsletter : jusqu'au retrait du consentement, puis suppression sous 30 jours.",
+            "Journaux techniques : 12 mois maximum."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "7. Vos droits",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Conformément au RGPD et à la loi Informatique et Libertés, vous disposez des droits d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité, ainsi que du droit de retirer votre consentement à tout moment.",
+          "href": null
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour exercer ces droits : {{email}} . Une réponse est apportée sous un mois. En cas de désaccord, vous pouvez saisir la CNIL (www.cnil.fr) ou l'autorité de protection des données de votre pays.",
+          "href": "mailto:{{email}}"
+        }
+      ]
+    },
+    {
+      "heading": "8. Cookies et stockage local",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le site n'utilise aucun cookie publicitaire ni outil de mesure d'audience. Seuls des stockages strictement nécessaires au fonctionnement sont utilisés : panier, préférence de thème et session d'administration. Ils ne nécessitent pas de consentement préalable.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "9. Sécurité",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Les échanges sont chiffrés (HTTPS). L'accès aux données est restreint aux personnes habilitées et protégé par authentification. Les paiements sont traités exclusivement par Stripe et FedaPay : aucune donnée bancaire ne transite ni n'est stockée sur nos serveurs.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "10. Modifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Cette politique peut être mise à jour pour refléter un changement de service ou de réglementation. La date de dernière révision figure en tête de page.",
+          "href": null
+        }
+      ]
+    }
+  ]
+}

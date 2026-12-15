@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FALLBACK_DON_AMOUNTS, groupDonAmounts, type DonFrequency } from "@/lib/don-amounts";
 
-type Frequency = "one-time" | "monthly";
+type Frequency = DonFrequency;
 
 interface ApiMethod {
   name?: string;
@@ -16,10 +17,8 @@ interface Method extends ApiMethod {
   code: "stripe" | "fedapay";
 }
 
-const AMOUNTS: Record<Frequency, number[]> = {
-  "one-time": [10, 15, 25, 50, 100],
-  monthly: [10, 15, 25, 50],
-};
+/** Repli si Strapi (don-configs) est indisponible : jamais de formulaire sans montant. */
+const FALLBACK_AMOUNTS = FALLBACK_DON_AMOUNTS;
 
 const METHOD_FALLBACK: Record<string, { label: string; description: string }> = {
   stripe: {
@@ -46,9 +45,14 @@ function formatEuro(value: number): string {
   return `${value.toFixed(2).replace(".", ",")} €`;
 }
 
-export default function DonationForm() {
+export default function DonationForm({
+  initialAmounts = FALLBACK_DON_AMOUNTS,
+}: {
+  initialAmounts?: Record<Frequency, number[]>;
+}) {
   const [frequency, setFrequency] = useState<Frequency>("one-time");
-  const [amount, setAmount] = useState(15);
+  const [amounts, setAmounts] = useState<Record<Frequency, number[]>>(initialAmounts);
+  const [amount, setAmount] = useState(initialAmounts["one-time"][0] ?? FALLBACK_AMOUNTS["one-time"][0]);
   const [customAmount, setCustomAmount] = useState("");
   const [method, setMethod] = useState<string | null>(null);
   const [methods, setMethods] = useState<Method[]>([]);
@@ -105,6 +109,35 @@ export default function DonationForm() {
   }, [loadMethods]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    let alive = true;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/don-configs", { signal: controller.signal, cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+
+        const next = groupDonAmounts(payload);
+        if (!alive) return;
+        setAmounts(next);
+        setAmount((current) => (next["one-time"].includes(current) ? current : next["one-time"][0]));
+      } catch {
+        /* repli silencieux : la grille par défaut reste affichée */
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, []);
+
+  useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("status") === "cancelled") setCancelled(true);
   }, []);
@@ -148,7 +181,7 @@ export default function DonationForm() {
   function selectFrequency(next: Frequency) {
     setFrequency(next);
     setCustomAmount("");
-    setAmount(15);
+    setAmount(amounts[next][0] ?? 0);
   }
 
   return (
@@ -201,7 +234,7 @@ export default function DonationForm() {
 
           {/* Grille des montants rendue côté serveur : visible dès le premier affichage. */}
           <div id="amount-grid" className="grid grid-cols-3 gap-2 mb-4">
-            {AMOUNTS[frequency].map((value) => (
+            {amounts[frequency].map((value) => (
               <button
                 key={value}
                 type="button"

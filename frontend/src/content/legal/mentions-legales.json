@@ -1,0 +1,76 @@
+{
+  "slug": "mentions-legales",
+  "sections": [
+    {
+      "heading": "1. Éditeur du site",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le site takainside.org est édité par l'association culturelle Taka Inside, association déclarée (loi du 1er juillet 1901), dont l'objet est la promotion des cultures et des artistes, « L'Art au Service de l'Humain ».",
+          "href": null
+        },
+        {
+          "type": "list",
+          "items": [
+            "Siège social : {{address}}",
+            "N° RNA : {{rna}}",
+            "SIREN : {{siren}}",
+            "SIRET (siège) : {{siret}}",
+            "Code APE : {{ape}} — Arts du spectacle vivant",
+            "Contact : {{email}}"
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "2. Directeur de publication",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le Directeur de la publication est le Président de l'association Taka Inside.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "3. Hébergement",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le site est hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, USA.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "4. Propriété intellectuelle",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Tous les contenus (textes, images, logos, vidéos) présents sur ce site sont la propriété exclusive de Taka Inside ou de ses partenaires. Toute reproduction, distribution ou utilisation sans autorisation préalable est interdite.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "5. Cookies",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Le site n'utilise que des cookies et stockages locaux strictement nécessaires à son fonctionnement : contenu du panier, préférence de thème (clair/sombre) et session d'aperçu réservée à l'équipe. Aucun cookie publicitaire, de profilage ou de mesure d'audience n'est déposé. Vous pouvez supprimer ces données à tout moment depuis les réglages de votre navigateur.",
+          "href": null
+        }
+      ]
+    },
+    {
+      "heading": "6. Contact",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Pour toute question relative aux mentions légales : {{email}}",
+          "href": null
+        }
+      ]
+    }
+  ]
+}

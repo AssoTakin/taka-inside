@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { SectionRoot } from "@/components/ui/SectionRoot";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import { fetchStrapiList } from "@/lib/api";
+import { fetchStrapiList, fetchPageContent, extractData } from "@/lib/api";
 import { toPublicMediaUrl } from "@/lib/media";
 import { resolveProductImage } from "@/lib/product-images";
 import { formatPrice } from "@/lib/price";
@@ -103,8 +103,18 @@ async function getProducts(): Promise<Product[]> {
   });
 }
 
+const DEFAULT_DESCRIPTION =
+  "CDs, t-shirts, produits dérivés et artisanat béninois. Livraison via BeniExpress ou retrait sur place à Cotonou.";
+
 export default async function BoutiquePage() {
-  const products = await getProducts();
+  const [products, pageRaw] = await Promise.all([getProducts(), fetchPageContent("boutique")]);
+  const pageData = extractData(pageRaw) || {};
+  const description =
+    typeof pageData.subtitle === "string" && pageData.subtitle.trim()
+      ? pageData.subtitle.trim()
+      : DEFAULT_DESCRIPTION;
+  const title =
+    typeof pageData.title === "string" && pageData.title.trim() ? pageData.title.trim() : "Notre Boutique";
 
   return (
     <SiteLayout>
@@ -112,9 +122,9 @@ export default async function BoutiquePage() {
         <SectionHeader
           as="h1"
           eyebrow="Boutique en ligne"
-          title="Notre Boutique"
+          title={title}
           accentWord="Boutique"
-          description="CDs, t-shirts, produits dérivés et artisanat béninois. Livraison via BeniExpress ou retrait sur place à Cotonou."
+          description={description}
           titleSize="lg"
           rule
         />

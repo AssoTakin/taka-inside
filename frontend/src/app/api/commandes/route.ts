@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DOWNLOAD_TTL_DAYS } from "@/lib/digital-policy";
 
 export async function POST(req: NextRequest) {
   try {
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
     if (hasDigital) {
       token_telechargement = crypto.randomUUID();
       const exp = new Date();
-      exp.setDate(exp.getDate() + 7); // 7 jours
+      exp.setDate(exp.getDate() + DOWNLOAD_TTL_DAYS);
       date_expiration_telechargement = exp.toISOString();
     }
 
