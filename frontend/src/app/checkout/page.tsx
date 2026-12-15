@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import SiteLayout from "@/components/layout/SiteLayout";
 import CheckoutClient from "@/components/checkout/CheckoutClient";
@@ -9,18 +8,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function CheckoutPage() {
+// Le statut de retour (`?status=cancelled`) est lu côté serveur : pas de
+// `useSearchParams` donc pas de `Suspense`, et le formulaire complet figure
+// dans le HTML initial au lieu d'un état « chargement ».
+export const dynamic = "force-dynamic";
+
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>;
+}) {
+  const { status } = await searchParams;
+
   return (
     <SiteLayout>
-      <Suspense
-        fallback={
-          <div className="mx-auto max-w-6xl px-4 py-16 text-sm text-[var(--color-muted)]">
-            Chargement du formulaire de commande…
-          </div>
-        }
-      >
-        <CheckoutClient />
-      </Suspense>
+      <CheckoutClient cancelled={status === "cancelled"} />
     </SiteLayout>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useCart } from "@/contexts/CartContext";
 import { formatPrice } from "@/lib/price";
 import { isDigitalProductType } from "@/lib/digital-policy";
@@ -56,10 +55,8 @@ function isValidPostal(code: string, country: string): boolean {
   return value.length >= 3;
 }
 
-export default function CheckoutClient() {
+export default function CheckoutClient({ cancelled = false }: { cancelled?: boolean }) {
   const { items, total, removeItem, updateQuantity, setShippingCost, hydrated } = useCart();
-  const searchParams = useSearchParams();
-  const cancelled = searchParams.get("status") === "cancelled";
 
   const [form, setForm] = useState({
     firstName: "",
