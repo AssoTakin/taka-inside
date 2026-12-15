@@ -39,7 +39,7 @@ async function handleQuote(pays: string | null, poids: number | null) {
 export async function GET(req: NextRequest) {
   const query = req.nextUrl.searchParams;
   try {
-    return await handleQuote(query.get("pays"), Number(query.get("poids")));
+    return await handleQuote(query.get("pays"), Number(query.get("poids") ?? query.get("poids_kg")));
   } catch (err) {
     console.error("[Livraison] Error:", err);
     return NextResponse.json({ error: "Calcul de livraison indisponible" }, { status: 503 });
@@ -49,7 +49,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   try {
-    return await handleQuote(body.pays ?? body.codePostal ?? null, Number(body.poids));
+    const poids = Number(body.poids ?? body.poids_kg);
+    // Le pays vient du champ `pays` uniquement : un code postal n'est pas un pays.
+    return await handleQuote(body.pays ?? null, Number.isFinite(poids) ? poids : null);
   } catch (err) {
     console.error("[Livraison] Error:", err);
     return NextResponse.json({ error: "Calcul de livraison indisponible" }, { status: 503 });

@@ -18,6 +18,7 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Modifié
 - **Page de commande rendue côté serveur** (`force-dynamic`) : le formulaire complet est présent dans le HTML initial ; plus de `Suspense` ni d'état « chargement » dépendant du JavaScript.
+- `POST /api/livraison/calcul` accepte `poids` ou `poids_kg` et ne déduit plus le pays d'un code postal ; le poids du panier fait varier standard et express.
 - `POST /api/livraison/calcul` renvoie désormais **le standard et l'express** calculés en une seule lecture CMS ; le client n'a plus à multiplier un tarif.
 - `src/lib/shipping.ts` : `computeShipping()` accepte le poids du panier, `ShippingOptions { standard, express, source }`, conversion XOF→EUR (`1 € = 655,957 FCFA`), `round2()` réparé.
 
