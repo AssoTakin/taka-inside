@@ -9,7 +9,7 @@
 | Livraison | ✅ `src/config/shipping.ts` source unique, API renvoie standard + express |
 | Sécurité | ✅ `/api/commandes` en `410`, dons bornés 1–10 000 € côté serveur |
 | Tests | ✅ jest **32/32**, `tsc --noEmit` et `next build` verts |
-| Version | **0.9.0** · commit `ca00933` |
+| Version | **0.9.0** · commit `ca00933` (correctif rendu serveur `269bf37`) |
 
 ## Session : 2026-12-15 · contenus éditoriaux dans le CMS (P1-P2)
 
