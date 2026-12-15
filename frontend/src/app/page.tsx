@@ -269,11 +269,14 @@ function SectionWrapper({ children, className, id }: { children: ReactNode; clas
   );
 }
 
+const RADIO_FALLBACK_LOGO = '/images/madeinbeninradio-logo-new.jpg';
+
 function RadioSection({ section, socialLinks }: { section: Record<string, unknown>; socialLinks: { platform: string; url: string }[] }) {
   const title = String(section.title || 'LA Radio des Béninois');
   const subtitle = String(section.subtitle || 'Radio');
   const description = String(section.description || 'La radio des Béninois — 100% culture béninoise, 24H/24 et 7J/7.');
-  const logo = extractUrl(section.logo);
+  // Champ média vide dans Strapi ⇒ repli local explicite (jamais de cadre aux initiales).
+  const logo = extractUrl(section.logo) || RADIO_FALLBACK_LOGO;
   const listenCta = (section.listenCta as Record<string, unknown> | undefined) || { label: 'Écouter la radio', link: '/projets/made-in-benin-radio', style: 'primary' };
   const rawLinks = (section.links as unknown[]) || [];
   const links: { label: string; link: string; icon?: string; isExternal?: boolean }[] = [];

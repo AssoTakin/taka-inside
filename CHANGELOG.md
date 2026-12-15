@@ -7,6 +7,12 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-15
+
+### Corrigé
+- **Logo de la section radio** : le champ média `homepage.sections[radio-section].logo` était vide en production, ce qui affichait un carré aux initiales « LA ». Le média existait déjà dans la bibliothèque (`madeinbeninradio-logo-new.jpg`, id 31) : la relation est rétablie et publiée.
+- Repli local explicite (`RADIO_FALLBACK_LOGO`) si le champ média est de nouveau vide : plus jamais de cadre « LA ».
+
 ## [0.9.0] - 2026-12-15
 
 ### Ajouté
