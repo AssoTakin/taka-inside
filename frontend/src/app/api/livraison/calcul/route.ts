@@ -1,51 +1,57 @@
 import { NextRequest, NextResponse } from "next/server";
-import { computeShipping, estimateCartWeight } from "@/lib/shipping";
+import { computeShippingOptions, estimateCartWeight } from "@/lib/shipping";
+import { DEFAULT_COUNTRY } from "@/config/shipping";
 
 // Frais de livraison affiches dans le panier.
 // Le calcul vit dans src/lib/shipping.ts : la meme fonction sert a facturer la
 // commande, donc le montant affiche et le montant debite coincident toujours.
+// La reponse porte les DEUX modes (standard + express), calcules en une seule
+// lecture du CMS, pour que la page de commande n'ait pas a multiplier un tarif.
 
-function quoteResponse(q: Awaited<ReturnType<typeof computeShipping>>) {
-  return NextResponse.json({
-    pays: q.pays,
-    type_livraison: q.type,
-    poids_kg: q.weightKg,
-    frais_livraison: q.cost,
-    delai_estime_jours: q.days,
-    currency: "EUR",
-    source: q.source,
-  });
-}
-
-async function handleQuote(pays: string | null, type: string | null, poids: number | null) {
+async function handleQuote(pays: string | null, poids: number | null) {
   const weight = poids && poids > 0 ? poids : estimateCartWeight(1);
-  try {
-    const q = await computeShipping({
-      pays: pays || "FR",
-      type: type === "express" ? "express" : "standard",
-      weightKg: weight,
-    });
-    return quoteResponse(q);
-  } catch (err) {
-    console.error("[Livraison] Error:", err);
-    return quoteResponse(await computeShipping({ pays: "FR", weightKg: 0.3 }));
-  }
+  const options = await computeShippingOptions({
+    pays: pays || DEFAULT_COUNTRY,
+    weightKg: weight,
+  });
+
+  return NextResponse.json({
+    pays: options.standard.pays,
+    poids_kg: options.standard.weightKg,
+    currency: "EUR",
+    source: options.source,
+    // Forme historique (compatibilite) : le mode standard.
+    type_livraison: "standard",
+    frais_livraison: options.standard.cost,
+    delai_estime_jours: options.standard.days,
+    // Les deux options, telles qu'elles seront facturees.
+    standard: {
+      frais_livraison: options.standard.cost,
+      delai_estime_jours: options.standard.days,
+    },
+    express: {
+      frais_livraison: options.express.cost,
+      delai_estime_jours: options.express.days,
+    },
+  });
 }
 
 export async function GET(req: NextRequest) {
   const query = req.nextUrl.searchParams;
-  return handleQuote(
-    query.get("pays"),
-    query.get("type_livraison"),
-    Number(query.get("poids"))
-  );
+  try {
+    return await handleQuote(query.get("pays"), Number(query.get("poids")));
+  } catch (err) {
+    console.error("[Livraison] Error:", err);
+    return NextResponse.json({ error: "Calcul de livraison indisponible" }, { status: 503 });
+  }
 }
 
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
-  return handleQuote(
-    body.pays ?? body.codePostal ?? "FR",
-    body.type_livraison ?? null,
-    Number(body.poids)
-  );
+  try {
+    return await handleQuote(body.pays ?? body.codePostal ?? null, Number(body.poids));
+  } catch (err) {
+    console.error("[Livraison] Error:", err);
+    return NextResponse.json({ error: "Calcul de livraison indisponible" }, { status: 503 });
+  }
 }

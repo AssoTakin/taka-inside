@@ -26,6 +26,8 @@ interface CartContextValue {
   clearCart: () => void;
   shippingCost: number;
   setShippingCost: (cost: number) => void;
+  /** false tant que le panier n'a pas été relu dans localStorage (SSR / 1er rendu). */
+  hydrated: boolean;
 }
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
@@ -83,7 +85,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ items, itemCount, total, isOpen, setIsOpen, addItem, removeItem, updateQuantity, clearCart, shippingCost, setShippingCost }}
+      value={{ items, itemCount, total, isOpen, setIsOpen, addItem, removeItem, updateQuantity, clearCart, shippingCost, setShippingCost, hydrated }}
     >
       {children}
       {hydrated && <CartDrawer />}

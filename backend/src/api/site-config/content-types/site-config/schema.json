@@ -69,6 +69,11 @@
       "required": true,
       "default": "Taka Inside. Tous droits réservés."
     },
+    "gateEnabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Site en construction : tant que ce réglage est vrai, le public ne voit que la page coming-soon (l'équipe garde l'accès avec ?preview=taka2026). Le passer à faux ouvre le site immédiatement, sans redéploiement."
+    },
     "legalName": {
       "type": "string",
       "description": "Dénomination légale (mentions légales, CGV)"

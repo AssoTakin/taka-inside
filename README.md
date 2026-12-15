@@ -26,8 +26,10 @@ Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · si
 frontend/            Application Next.js
   src/app/           Routes App Router (pages + API)
   src/components/    UI, layout, panier
-  src/lib/           Accès Strapi, médias, prix, livraison
-  src/proxy.ts       Gate « site en construction » (interrupteur `GATE_ENABLED`) + exemptions SEO
+  src/lib/           Accès Strapi, médias, prix, livraison, gate (`site-gate.ts`)
+  src/config/        Paramètres partagés (livraison : poids, pays, tarifs de repli)
+  src/components/    UI, layout, panier, tunnel de commande
+  src/proxy.ts       Gate « site en construction » (`SITE_GATE` / `site-config.gateEnabled`) + exemptions SEO
   src/app/sitemap.ts Sitemap généré (routes statiques + contenus Strapi)
   src/app/robots.ts  Robots.txt
   src/app/manifest.ts Manifest PWA (/manifest.webmanifest)
@@ -129,9 +131,14 @@ node scripts/check-docs.mjs                  # cohérence version / date / secti
 `?preview=taka2026`. Les fichiers SEO (`/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`,
 `/opengraph-image*`, `/apple-icon*`) ne sont **jamais** réécrits par le gate.
 
-**Lancement public** : une seule ligne, `const GATE_ENABLED = true;` dans `frontend/src/proxy.ts`.
-Passer à `false`, commit, push → Vercel redéploie (≈ 1 min) et `takainside.org` devient public et
-indexable. Rollback : remettre `true` et redéployer.
+**Lancement public** : le gate n'est plus une constante de code. Deux niveaux, sans redéploiement :
+
+1. `site-config.gateEnabled` dans Strapi (Content Manager → Site config) — réglage courant ;
+2. variable d'environnement `SITE_GATE` (`on` / `off`) — coupe-circuit d'urgence, prioritaire sur le CMS.
+
+La valeur est mise en cache 30 s par instance puis relue : l'ouverture se propage en moins d'une
+minute. Si Strapi ne répond pas, le gate reste **fermé** (fail-closed) : mieux vaut « bientôt » qu'un
+site à moitié prêt. Rollback : repasser `gateEnabled` à `true` (ou `SITE_GATE=on`).
 
 ## Conventions de code
 
@@ -139,7 +146,7 @@ indexable. Rollback : remettre `true` et redéployer.
 - Cibles tactiles ≥ **44 × 44 px** (`.tap-link`, `min-h-11`).
 - Doctrine CTA : un seul bouton plein par groupe d'actions, le secondaire en contour.
 - Un commit = un lot cohérent ; pas de merge sans build vert + vérification visuelle.
-- Pages panier, checkout et dons en `force-dynamic` (jamais de rendu dépendant d'un fetch au premier paint).
+- Page de commande : `frontend/src/app/checkout/page.tsx` (React, statique) + `components/checkout/CheckoutClient.tsx`. Le panier est relu après hydratation ; l'état « panier vide » ne s'affiche qu'une fois `hydrated` vrai. Plus aucun `checkout.html` statique, plus de scripts inline.
 - **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
 - **Prix relus côté serveur** : `src/lib/cart-pricing.ts` rapproche chaque ligne du panier du catalogue Strapi et réécrit prix, nom et type ; ce que le navigateur envoie n'est jamais facturé. Un total différent de celui affiché renvoie `409` (on ne débite jamais plus que le montant vu). Seul le prix « soutien » reste libre, borné à `prix + soutien_min_supplement`.
 - **Politique numérique unique** : la durée de validité des liens et le nombre de téléchargements vivent dans `src/lib/digital-policy.ts` ; e-mails, API et CGV en dérivent.
@@ -161,7 +168,8 @@ Règle d'arbitrage : **éditorial dans Strapi, structurel et sécuritaire dans l
 | Accroche boutique | `page-content[boutique].subtitle` | `DEFAULT_DESCRIPTION` |
 | Montants de don | `don-configs` (montant + fréquence) | `[10, 25, 50]` / `[15, 50]` |
 | Durée des liens de téléchargement | **code** : `src/lib/digital-policy.ts` | — |
-| Tarification, livraison, gate | **code** : `cart-pricing*`, `shipping.ts`, `proxy.ts` | — |
+| Tarification, livraison | **code** : `cart-pricing*`, `lib/shipping.ts`, `config/shipping.ts` | — |
+| Ouverture du site (gate) | `site-config.gateEnabled` (Strapi) | variable `SITE_GATE`, sinon **fermé** |
 
 Mise à jour des contenus CMS par script versionné (jamais de saisie manuelle non tracée) :
 
@@ -177,6 +185,7 @@ en local) et relisent l'entrée après écriture pour vérifier que les valeurs 
 ## CMS — types de contenu
 
 `produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`, `legal-page`, `don-configs`.
+`site-config.gateEnabled` (booléen, défaut `true`) ouvre ou referme le site sans redéploiement.
 Les médias sont uploadés dans Strapi (bucket R2 privé) et exposés via `/api/media/*` ;
 le frontend ne contacte jamais `*.r2.cloudflarestorage.com`.
 

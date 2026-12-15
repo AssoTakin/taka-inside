@@ -59,6 +59,13 @@ export async function POST(req: NextRequest) {
     if (!effectiveAmount || effectiveAmount <= 0) {
       return NextResponse.json({ error: "Montant invalide" }, { status: 400 });
     }
+    // Don libre : borné côté serveur (le panier boutique, lui, est déjà recalculé).
+    if (!isShop && effectiveAmount > 10000) {
+      return NextResponse.json(
+        { error: "Montant du don invalide (10 000 € maximum)." },
+        { status: 400 }
+      );
+    }
 
     // Validation minimale des données client
     if (customer?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)) {

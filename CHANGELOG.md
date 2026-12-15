@@ -7,6 +7,25 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-15
+
+### Ajouté
+- **Gate piloté par le CMS** : `frontend/src/lib/site-gate.ts` remplace la constante `GATE_ENABLED`. Ordre de priorité : variable `SITE_GATE` (`on`/`off`, coupe-circuit d'urgence) → `site-config.gateEnabled` (réglage éditable dans Strapi) → **fermé** si le CMS ne répond pas. Cache 30 s par instance, `TIMEOUT_MS = 2500`. Bypass `?preview=taka2026` / cookie `taka-preview` et exemptions SEO inchangés.
+- **Nouvelle page de commande React** : `app/checkout/page.tsx` + `components/checkout/CheckoutClient.tsx` (panier, coordonnées, livraison standard/express, paiement, CGV et renoncement). Plus de document HTML autonome chargé en iframe : le tunnel est typé, testé et couvert par le build.
+- **Paramètres de livraison partagés** : `src/config/shipping.ts` (poids unitaire 0,3 kg, facteur express 1,8, pays desservis, tarifs de repli, `estimateCartWeight()`) est la source unique du calcul serveur **et** de l'affichage.
+- **Libellés du tunnel centralisés** : `src/lib/commerce-labels.ts` (titres, champs, moyens de paiement) au lieu de chaînes dispersées.
+- `site-config.gateEnabled` dans le schéma Strapi (booléen, défaut `true`).
+
+### Modifié
+- `POST /api/livraison/calcul` renvoie désormais **le standard et l'express** calculés en une seule lecture CMS ; le client n'a plus à multiplier un tarif.
+- `src/lib/shipping.ts` : `computeShipping()` accepte le poids du panier, `ShippingOptions { standard, express, source }`, conversion XOF→EUR (`1 € = 655,957 FCFA`), `round2()` réparé.
+
+### Supprimé
+- `frontend/public/checkout.html` (1 058 lignes), `frontend/public/static-dark.css`, `frontend/public/theme-init.js` et `frontend/src/app/checkout/route.ts` : le tunnel legacy hors CMS, hors typage et hors revue de code disparaît au profit de la page React.
+
+### Sécurité
+- **`/api/commandes` désactivée (`410 GONE`)** : cette route créait une commande Strapi et un jeton de téléchargement valable 7 jours à partir d'un panier et d'un montant fournis par le navigateur, **sans preuve de paiement** — un produit numérique pouvait donc être obtenu gratuitement. Les commandes ne sont plus créées que par les webhooks signés Stripe et FedaPay.
+- **Montants de don bornés côté serveur** : 1 € ≤ don ≤ 10 000 € sur Stripe et FedaPay (`400` hors bornes) ; le montant reste libre dans l'interface, mais plus sans limite.
 ## [0.8.0] - 2026-12-15
 
 ### Ajouté

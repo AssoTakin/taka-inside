@@ -28,8 +28,17 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { items, customer, hasDigital, hasPhysical, successUrl, cancelUrl, amount, frequency, shipping, legal } = body;
 
-    // ─── Mode DON (legacy / faire-un-don.html) ───
+    // ─── Mode DON (page /faire-un-don) ───
     if (amount && !items) {
+      const donation = Math.round(Number(amount) * 100) / 100;
+      // Le montant du don est libre côté UI : on borne côté serveur pour éviter
+      // toute session absurde (0,001 €) ou abusive (1 M €) dans le compte Stripe.
+      if (!Number.isFinite(donation) || donation < 1 || donation > 10000) {
+        return NextResponse.json(
+          { error: "Montant du don invalide (1 € minimum, 10 000 € maximum)." },
+          { status: 400 }
+        );
+      }
       const stripe = getStripe();
       const mode = frequency === 'monthly' ? 'subscription' : 'payment';
       const session = await stripe.checkout.sessions.create({
@@ -40,7 +49,7 @@ export async function POST(req: NextRequest) {
             product_data: {
               name: frequency === 'monthly' ? "Don mensuel Taka Inside" : "Don ponctuel Taka Inside",
             },
-            unit_amount: Math.round(amount * 100),
+            unit_amount: Math.round(donation * 100),
             ...(frequency === 'monthly' && {
               recurring: { interval: 'month' as const },
             }),
@@ -52,14 +61,14 @@ export async function POST(req: NextRequest) {
         cancel_url: cancelUrl || `${req.nextUrl.origin}/faire-un-don?status=cancelled`,
         metadata: {
           type: "don",
-          amount: String(amount),
+          amount: String(donation),
           frequency: frequency || "one-time",
         },
       });
       return NextResponse.json({ url: session.url, sessionId: session.id, metadata: session.metadata });
     }
 
-    // ─── Mode BOUTIQUE (checkout.html) ───
+    // ─── Mode BOUTIQUE (panier Next /checkout) ───
     if (!items || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json({ error: "Panier vide" }, { status: 400 });
     }
@@ -187,7 +196,9 @@ export async function POST(req: NextRequest) {
     }
 
     // Calcul poids pour metadata
-    const poidsKg = estimateWeight(lines);
+    const poidsKg = estimateCartWeight(
+      lines.filter((item) => !item.isDigital).reduce((sum, item) => sum + item.quantity, 0)
+    );
 
     const stripe = getStripe();
     const session = await stripe.checkout.sessions.create({
@@ -244,11 +255,4 @@ export async function POST(req: NextRequest) {
     const message = err instanceof Error ? err.message : "Erreur Stripe";
     return NextResponse.json({ error: message }, { status: 500 });
   }
-}
-
-function estimateWeight(items: { isDigital: boolean; quantity: number }[]): number {
-  const physicalCount = items
-    .filter(item => !item.isDigital)
-    .reduce((sum, item) => sum + Math.max(1, Math.round(Number(item.quantity) || 1)), 0);
-  return Math.max(0.3, physicalCount * 0.3);
 }

@@ -1,19 +1,17 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { isGateEnabled } from "./lib/site-gate";
 
 const BYPASS_COOKIE = "taka-preview";
 const BYPASS_VALUE = "taka2026";
 
 /**
- * Interrupteur de lancement public — UNE seule ligne à changer.
- * - `true`  : site en construction (seul ?preview=taka2026 ouvre le site).
- * - `false` : site public, indexable.
- * Le passage à `false` se fait par commit + déploiement Vercel ; le retour
- * en arrière consiste à remettre `true` et redéployer (≈ 1 minute).
+ * Site en construction : le réglage vit dans Strapi (`site-config.gateEnabled`)
+ * et peut être forcé par la variable d'environnement `SITE_GATE` (`on`/`off`).
+ * Voir `src/lib/site-gate.ts` : aucun redéploiement n'est nécessaire pour
+ * ouvrir ou refermer le site.
  */
-const GATE_ENABLED = true;
-
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const hostname = request.headers.get("host") || "";
   const pathname = request.nextUrl.pathname;
 
@@ -39,7 +37,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Si accès via takainside.org (et pas sur un chemin public)
-  if (GATE_ENABLED && hostname.includes("takainside.org")) {
+  if (hostname.includes("takainside.org") && (await isGateEnabled())) {
     // Autoriser aussi le paramètre ?preview=taka2026 (pas seulement le cookie)
     const previewParam = request.nextUrl.searchParams.get("preview");
     if (previewParam === BYPASS_VALUE) {
