@@ -1,5 +1,12 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-15 · logo de la section radio restauré
+
+| Domaine | État |
+| --- | --- |
+| Logo radio | ✅ média `madeinbeninradio-logo-new.jpg` (id 31) rattaché à `homepage.sections[radio-section].logo` et publié ; repli `RADIO_FALLBACK_LOGO` |
+| Version | **0.9.1** · commit `31af8d1` |
+
 ## Session : 2026-12-15 · tunnel de commande React, gate et livraison pilotables (P3)
 
 | Domaine | État |
