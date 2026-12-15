@@ -1,5 +1,17 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-15 · contenus éditoriaux dans le CMS (P1-P2)
+
+| Domaine | État |
+| --- | --- |
+| Pages légales | ✅ lues depuis `legal-page` (Strapi), repli JSON local |
+| Identité légale | ✅ `site-config` (`rna`, `siren`, `siret`, `ape`, `legalAddress`) |
+| Association / Boutique | ✅ textes et chiffres depuis `page-content` |
+| Montants de don | ✅ `don-configs` lus côté serveur (SSR), repli local |
+| Politique de téléchargement | ✅ source unique `src/lib/digital-policy.ts` |
+| Tests | ✅ jest **28/28**, `tsc --noEmit` et `next build` verts |
+| Version | **0.8.0** |
+
 ## Session : 2026-12-13 · site takainside.org
 
 | Domaine | État |
@@ -97,6 +109,7 @@
 | 2026-12-14 | `73747ee` | Accueil : visuel « À propos » replié sur le logo quand `homepage.about-section.image` est vide (plus de cadre « Image association ») |
 | 2026-12-13 | `9088ce1` | Docs : vérification automatique README/CHANGELOG (script, hooks git, workflow CI) |
 | 2026-12-13 | `d90c49c` | Sécurité : frais de livraison calculés côté serveur (`src/lib/shipping.ts`), source unique affichage/facturation, 5 tests |
+| 2026-12-15 | `0cb497d` | P1-P2 : pages légales, identité et contenus éditoriaux pilotés par Strapi ; montants de don SSR ; albums/singles numériques ; docs 0.8.0 |
 | 2026-12-13 | `ccfa59f` | Sécurité : prix/noms/types du panier relus dans Strapi, montant affiché vérifié (`409` si écart), soutien borné, 10 tests unitaires |
 | 2026-12-13 | `555cd0d` | Docs : procédure d'ajout d'un produit numérique |
 | 2026-12-13 | `44465e0` | Conformité : CGV/confidentialité réécrites, acceptation CGV + renoncement numérique au checkout, contrôle serveur |
@@ -115,4 +128,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-12-13 — Hermes (profil taka-inside)*
+*Dernière mise à jour : 2026-12-15 — Hermes (profil taka-inside)*
