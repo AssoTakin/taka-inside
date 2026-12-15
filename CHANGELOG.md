@@ -16,10 +16,11 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **Page Association pilotée par le CMS** : mission, trois valeurs, libellés des deux CTA et statistiques viennent de `page-content[association]` ; les « années d'existence » sont calculées depuis `CREATION_YEAR = 2021` au lieu d'être écrites en dur.
 - **Accroche Boutique** depuis `page-content[boutique]` (`subtitle`), avec repli local.
 - **Montants de don pilotés par le CMS** : `don-configs` alimente le formulaire de don **côté serveur** (`src/lib/don-amounts.ts`, `groupDonAmounts()`), donc les montants sont corrects dès le premier rendu, sans clignotement ; le client rafraîchit ensuite les valeurs.
-- `src/lib/email-templates.ts` : sujets des e-mails de contact et de commande centralisés.
-- 5 tests supplémentaires (`__tests__/lib/don-amounts.test.ts`) — suite à **28 tests**.
+- `src/lib/email-templates.ts` : **sujets et corps** des e-mails de contact et de commande centralisés (coquille HTML commune, échappement systématique des données client).
+- 9 tests supplémentaires (`don-amounts`, politique numérique, templates d'e-mails) — suite à **32 tests**.
 
 ### Corrigé
+- **Corps d'e-mails dupliqués** : le webhook Stripe et le formulaire de contact construisaient chacun leur HTML ; une seule coquille désormais, donc un changement de charte e-mail se fait en un endroit.
 - **Albums et singles traités comme numériques** : le webhook Stripe ne testait que `type === "digital"`, ce qui privait un achat `album`/`single` de lien de téléchargement et du renoncement à la rétractation. `isDigitalProductType()` (`src/lib/digital-policy.ts`) est désormais utilisé partout.
 - **Textes du pied de page** : `tagline` (« LArt au Service de lHumain »), `copyrightText` (« 2025 … reserves ») et `contactAddress` (« France ») corrigés dans `site-config`.
 

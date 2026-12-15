@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
-import { contactEmailSubject } from "@/lib/email-templates";
+import { contactEmailHtml, contactEmailSubject } from "@/lib/email-templates";
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
           to: DESTINATION_EMAIL,
           replyTo: finalEmail,
           subject: contactEmailSubject(finalSujet, finalNom),
-          html: buildEmailHtml(finalNom, finalEmail, finalSujet, finalMessage),
+          html: contactEmailHtml({ nom: finalNom, email: finalEmail, sujet: finalSujet, message: finalMessage }),
         });
         emailSent = true;
       } catch (emailErr) {
@@ -94,24 +94,4 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
-}
-
-function buildEmailHtml(nom: string, email: string, sujet: string, message: string): string {
-  return [
-    "<h2>Nouveau message via le formulaire de contact</h2>",
-    "<p><strong>Nom :</strong> " + escapeHtml(nom) + "</p>",
-    '<p><strong>Email :</strong> <a href="mailto:' + escapeHtml(email) + '">' + escapeHtml(email) + "</a></p>",
-    "<p><strong>Sujet :</strong> " + escapeHtml(sujet) + "</p>",
-    "<hr />",
-    '<pre style="white-space:pre-wrap;font-family:sans-serif">' + escapeHtml(message) + "</pre>",
-  ].join("");
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
