@@ -7,6 +7,13 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.4] - 2026-12-16
+
+### Corrigé
+- **Le bouton WhatsApp ne bougeait pas à la souris** : un glissement démarré sur un lien `<a>` déclenche le glisser-déposer natif du navigateur, qui interrompt les événements de pointeur. Le bouton porte désormais `draggable={false}`, bloque `dragstart` et `preventDefault()` à l'appui : le glissement déplace bien la pastille sur desktop comme sur mobile.
+- **Bouton absent de l'écran « Site en construction »** : le composant était monté dans `SiteLayout`, que la page `coming-soon` n'utilise pas. Il est maintenant monté dans `app/layout.tsx` et apparaît sur **toutes** les pages (site complet, gate, tunnel de commande), une seule fois.
+- `-webkit-touch-callout: none` et `touch-action: none` explicites sur `.taka-fab` : plus de menu contextuel iOS ni de défilement parasite pendant le glissement.
+
 ## [0.9.3] - 2026-12-16
 
 ### Modifié

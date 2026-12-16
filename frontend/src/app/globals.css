@@ -487,6 +487,11 @@ select:focus-visible {
 }
 
 /* Bouton WhatsApp flottant — traînée de déplacement */
+.taka-fab {
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
 .taka-fab-trail-layer {
   position: fixed;
   inset: 0;

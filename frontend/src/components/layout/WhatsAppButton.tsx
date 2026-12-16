@@ -121,6 +121,10 @@ export default function WhatsAppButton() {
       lastGhostX: rect.left,
       lastGhostY: rect.top,
     };
+    // Empêche la sélection de texte et le glisser-déposer natif du lien :
+    // sans cela, un glissement souris démarre le drag HTML du <a> et le bouton
+    // reste immobile.
+    event.preventDefault();
     el.setPointerCapture(event.pointerId);
   };
 
@@ -219,6 +223,8 @@ export default function WhatsAppButton() {
         rel="noopener noreferrer"
         aria-label="Contacter Taka Inside sur WhatsApp"
         title="WhatsApp — glisser pour déplacer"
+        draggable={false}
+        onDragStart={(event) => event.preventDefault()}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}

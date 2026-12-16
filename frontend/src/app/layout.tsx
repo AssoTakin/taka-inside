@@ -58,6 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 import CartDrawer from "@/components/ui/CartDrawer";
+import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import { CartProvider } from "@/contexts/CartContext";
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -75,6 +76,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           {children}
           <CartDrawer />
+          {/* Présent sur toutes les pages, écran « Site en construction » compris. */}
+          <WhatsAppButton />
         </CartProvider>
       </body>
     </html>
