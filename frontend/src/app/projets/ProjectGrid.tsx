@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getImageUrl } from "@/lib/api";
+import { resolveProjectCover } from "@/lib/project-cover";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface Projet {
@@ -101,12 +102,10 @@ export default function ProjectGrid({ projets }: { projets: Projet[] }) {
               const statut = String(projet.statut || "");
               const categorie = String(projet.categorie || "");
               const description = String(projet.description || "");
-              const coverUrl =
-                slug === "made-in-benin-radio"
-                  ? "/images/madeinbeninradio-logo-new.jpg"
-                  : slug === "mib-talents-a-suivre"
-                    ? "/images/mib-talents-logo.jpg"
-                    : getImageUrl(projet.image_couverture || null) || "/images/logo-taka-inside.jpg";
+              const coverUrl = resolveProjectCover(
+                slug,
+                projet.image_couverture || null,
+              );
               const ctaDon = Boolean(projet.cta_don) && statut !== "termine";
               const ctaBenevole = Boolean(projet.cta_benevole) && statut !== "termine";
 

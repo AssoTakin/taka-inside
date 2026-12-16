@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-15 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-16 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -169,6 +169,7 @@ Règle d'arbitrage : **éditorial dans Strapi, structurel et sécuritaire dans l
 | Montants de don | `don-configs` (montant + fréquence) | `[10, 25, 50]` / `[15, 50]` |
 | Durée des liens de téléchargement | **code** : `src/lib/digital-policy.ts` | — |
 | Tarification, livraison | **code** : `cart-pricing*`, `lib/shipping.ts`, `config/shipping.ts` | — |
+| Visuel de couverture d'un projet | `projets.image_couverture` (Strapi) | `src/lib/project-cover.ts` (`PROJECT_COVER_FALLBACKS`) |
 | Ouverture du site (gate) | `site-config.gateEnabled` (Strapi) | variable `SITE_GATE`, sinon **fermé** |
 
 Mise à jour des contenus CMS par script versionné (jamais de saisie manuelle non tracée) :

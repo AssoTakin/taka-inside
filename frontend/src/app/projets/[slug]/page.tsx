@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchStrapiList, fetchStrapiSingle, getImageUrl } from "@/lib/api";
+import { resolveProjectCover } from "@/lib/project-cover";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -53,12 +54,10 @@ export default async function ProjetPage({ params }: Props) {
 
   if (!projet) notFound();
 
-  const coverUrl =
-    normalizedSlug === "made-in-benin-radio"
-      ? "/images/madeinbeninradio-logo-new.jpg"
-      : normalizedSlug === "mib-talents-a-suivre"
-        ? "/images/mib-talents-logo.jpg"
-        : getImageUrl(projet.image_couverture as { url: string } | null) || "/images/logo-taka-inside.jpg";
+  const coverUrl = resolveProjectCover(
+    normalizedSlug,
+    projet.image_couverture as { url: string } | null,
+  );
   const description = String(projet.description || "");
   const objectifs = String(projet.objectifs || "");
   const titre = String(projet.titre || "");

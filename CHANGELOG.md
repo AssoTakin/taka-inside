@@ -7,6 +7,13 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-16
+
+### Corrigé
+- **Vignette du projet MIB Talents À Suivre** : le visuel local (`mib-talents-logo.jpg`) avait des marges blanches intégrées, il paraissait donc plus petit que les deux autres cartes de « Projets en vedette ». Nouveau key visual 16/10 plein cadre (`mib-talents-cover.jpg`, fond rouge raccord), téléversé dans Strapi (média id 37) et rattaché à `projets.image_couverture`.
+- **Visuels de projets désormais pilotés par le CMS** : les trois écrans (`app/page.tsx`, `projets/ProjectGrid.tsx`, `projets/[slug]/page.tsx`) court-circuitaient le CMS par des chemins codés en dur. Nouveau module `src/lib/project-cover.ts` — `image_couverture` (Strapi) fait foi, repli local seulement si le champ est vide.
+- Visuel de couverture rattaché aussi au projet **Made In Bénin Radio** (média id 31) dans Strapi : les 3 cartes proviennent maintenant de la médiathèque.
+
 ## [0.9.1] - 2026-12-15
 
 ### Corrigé

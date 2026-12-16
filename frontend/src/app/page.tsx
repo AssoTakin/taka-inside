@@ -7,6 +7,7 @@ import { ReactNode } from "react";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchHomepage, fetchHomepageLight, fetchSiteConfig, fetchStrapiList, getImageUrl, extractData, fetchGlobalCta } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
+import { resolveProjectCover } from "@/lib/project-cover";
 import { Metadata } from "next";
 
 function statutLabel(s: string) {
@@ -496,12 +497,10 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
           {featured.map((projet) => {
             const slug = String(projet.slug || '');
             const statut = String(projet.statut || '');
-            const coverUrl =
-              slug === "made-in-benin-radio"
-                ? "/images/madeinbeninradio-logo-new.jpg"
-                : slug === "mib-talents-a-suivre"
-                  ? "/images/mib-talents-logo.jpg"
-                  : getImageUrl(projet.image_couverture as { url: string } | null) || "/images/logo-taka-inside.jpg";
+            const coverUrl = resolveProjectCover(
+              slug,
+              projet.image_couverture as { url: string } | null,
+            );
             const ctaDon = Boolean(projet.cta_don) && statut !== "termine";
             const ctaBenevole = Boolean(projet.cta_benevole) && statut !== "termine";
 
