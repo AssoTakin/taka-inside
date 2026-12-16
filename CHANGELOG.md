@@ -7,6 +7,17 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-16
+
+### Modifié
+- **Bouton WhatsApp flottant** : devenu une pastille ronde de 56 px avec le seul logo (plus de libellé « WhatsApp »), toujours flottant.
+- **Déplaçable par l'utilisateur** : glisser-déposer au pointeur sur toute la surface de l'écran, avec bornage au viewport (le bouton ne peut jamais sortir), mémorisation de la position (`localStorage["taka:whatsapp-fab-position"]`) et déplacement au clavier par les flèches.
+- **Traînée de déplacement** : chapelet d'empreintes vertes qui s'estompent et rétrécissent derrière le bouton pendant le glissement (`globals.css`), désactivé sous `prefers-reduced-motion`.
+- Un glissement de plus de 4 px n'ouvre pas WhatsApp : le clic est neutralisé, le lien reste accessible au clic simple et au clavier.
+
+### Ajouté
+- `src/lib/floating-fab.ts` (bornage, position par défaut, lecture de la position mémorisée) et 7 tests unitaires (`__tests__/lib/floating-fab.test.ts`).
+
 ## [0.9.2] - 2026-12-16
 
 ### Corrigé

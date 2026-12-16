@@ -155,6 +155,7 @@ site à moitié prêt. Rollback : repasser `gateEnabled` à `true` (ou `SITE_GAT
 **Visuel de la section « À propos »** : il vient du champ `image` du composant `homepage.about-section` dans Strapi. Si ce champ est vide, la page affiche le logo de l'association (`public/images/logo-taka-inside.jpg`) au lieu d'un cadre vide — jamais de placeholder « Image association ». Pour mettre une photo de l'équipe, il suffit de renseigner `image` dans le CMS, aucun redéploiement n'est nécessaire.
 - Aucune page d'action ne réinjecte de document HTML via `dangerouslySetInnerHTML` : les scripts inline ne s'exécutent pas dans un `innerHTML` (cause du bug historique de la page don).
 - Thème clair par défaut, bascule sombre via `html.dark` + `localStorage["taka-theme"]`.
+- **Bouton WhatsApp flottant** (`components/layout/WhatsAppButton.tsx`) : pastille ronde de 56 px, uniquement le logo. Déplaçable au pointeur (souris, doigt, stylet) sur toute la surface, position bornée au viewport et mémorisée dans `localStorage["taka:whatsapp-fab-position"]` ; flèches clavier pour le déplacer, traînée visuelle pendant le glissement (désactivée si `prefers-reduced-motion`). Un glissement n'ouvre jamais le lien : le clic est neutralisé au-delà de 4 px de déplacement.
 
 ## Contenus pilotés par le CMS
 
