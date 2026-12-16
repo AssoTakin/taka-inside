@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getImageUrl } from "@/lib/api";
 import { resolveProjectCover } from "@/lib/project-cover";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 

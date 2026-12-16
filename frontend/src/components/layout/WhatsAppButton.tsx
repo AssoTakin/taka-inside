@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  FAB_MARGIN,
   FAB_SIZE,
   clampFabPosition,
   defaultFabPosition,
@@ -14,7 +13,7 @@ const PHONE = '33756987473';
 const MESSAGE = encodeURIComponent('Bonjour Taka Inside !');
 const STORAGE_KEY = 'taka:whatsapp-fab-position';
 const DRAG_THRESHOLD = 4;
-const GHOST_INTERVAL_MS = 24;
+const TRAIL_SPACING = 14;
 const KEYBOARD_STEP = 24;
 
 export default function WhatsAppButton() {
@@ -34,7 +33,8 @@ export default function WhatsAppButton() {
     originY: 0,
     currentX: 0,
     currentY: 0,
-    lastGhostAt: 0,
+    lastGhostX: 0,
+    lastGhostY: 0,
   });
 
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
@@ -117,7 +117,8 @@ export default function WhatsAppButton() {
       originY: rect.top,
       currentX: rect.left,
       currentY: rect.top,
-      lastGhostAt: 0,
+      lastGhostX: rect.left,
+      lastGhostY: rect.top,
     };
     el.setPointerCapture(event.pointerId);
   };
@@ -145,9 +146,10 @@ export default function WhatsAppButton() {
     state.currentY = next.y;
     applyPosition(next);
 
-    const now = performance.now();
-    if (now - state.lastGhostAt > GHOST_INTERVAL_MS) {
-      state.lastGhostAt = now;
+    // Espacement régulier le long du trajet : la traînée reste lisible quelle que soit la vitesse.
+    if (Math.hypot(next.x - state.lastGhostX, next.y - state.lastGhostY) >= TRAIL_SPACING) {
+      state.lastGhostX = next.x;
+      state.lastGhostY = next.y;
       spawnTrail(next.x, next.y);
     }
   };

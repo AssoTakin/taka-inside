@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
-import { fetchStrapiList, fetchStrapiSingle, getImageUrl } from "@/lib/api";
+import { fetchStrapiList, fetchStrapiSingle } from "@/lib/api";
 import { resolveProjectCover } from "@/lib/project-cover";
 
 interface Props {

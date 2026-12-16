@@ -15,6 +15,9 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **Traînée de déplacement** : chapelet d'empreintes vertes qui s'estompent et rétrécissent derrière le bouton pendant le glissement (`globals.css`), désactivé sous `prefers-reduced-motion`.
 - Un glissement de plus de 4 px n'ouvre pas WhatsApp : le clic est neutralisé, le lien reste accessible au clic simple et au clavier.
 
+### Corrigé
+- **CI « Frontend CI/CD — Vercel » de nouveau verte** : `CheckoutClient.tsx` rappelait `loadMethods` avant sa déclaration (règle `react-hooks/immutability`), ce qui faisait échouer l'étape ESLint depuis le 2026-12-15 ; la relance passe par une fonction nommée auto-référente. Imports inutilisés retirés (`getImageUrl` dans `ProjectGrid` et la fiche projet).
+
 ### Ajouté
 - `src/lib/floating-fab.ts` (bornage, position par défaut, lecture de la position mémorisée) et 7 tests unitaires (`__tests__/lib/floating-fab.test.ts`).
 

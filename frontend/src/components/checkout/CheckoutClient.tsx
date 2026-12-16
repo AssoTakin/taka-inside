@@ -105,7 +105,8 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
     setShippingCost(shippingCost);
   }, [shippingCost, setShippingCost]);
 
-  const loadMethods = useCallback(async (attempt = 1) => {
+  // Fonction nommée : la relance se rappelle elle-même sans accéder à la constante avant sa déclaration.
+  const loadMethods = useCallback(async function loadPaymentMethods(attempt = 1) {
     setMethodsLoading(true);
     setMethodsError(false);
     try {
@@ -133,7 +134,9 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
       if (!normalized.some((m) => m.code === method)) setMethod(normalized[0].code);
     } catch {
       if (attempt < 2) {
-        setTimeout(() => loadMethods(attempt + 1), 1200);
+        setTimeout(() => {
+          void loadPaymentMethods(attempt + 1);
+        }, 1200);
         return;
       }
       setMethodsError(true);
