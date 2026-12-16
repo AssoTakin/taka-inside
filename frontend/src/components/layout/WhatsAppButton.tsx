@@ -146,11 +146,19 @@ export default function WhatsAppButton() {
     state.currentY = next.y;
     applyPosition(next);
 
-    // Espacement régulier le long du trajet : la traînée reste lisible quelle que soit la vitesse.
-    if (Math.hypot(next.x - state.lastGhostX, next.y - state.lastGhostY) >= TRAIL_SPACING) {
+    // Traînée continue : on interpole des empreintes tous les TRAIL_SPACING pixels
+    // entre la dernière empreinte et la position courante, même sur un mouvement rapide.
+    const trailDx = next.x - state.lastGhostX;
+    const trailDy = next.y - state.lastGhostY;
+    const trailDist = Math.hypot(trailDx, trailDy);
+    if (trailDist >= TRAIL_SPACING) {
+      const steps = Math.min(24, Math.floor(trailDist / TRAIL_SPACING));
+      for (let step = 1; step <= steps; step += 1) {
+        const ratio = (step * TRAIL_SPACING) / trailDist;
+        spawnTrail(state.lastGhostX + trailDx * ratio, state.lastGhostY + trailDy * ratio);
+      }
       state.lastGhostX = next.x;
       state.lastGhostY = next.y;
-      spawnTrail(next.x, next.y);
     }
   };
 
