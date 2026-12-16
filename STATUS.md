@@ -1,5 +1,16 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-16 · bouton WhatsApp visible et déplaçable partout
+
+| Domaine | État |
+| --- | --- |
+| Cause du bouton immobile | ✅ glisser-déposer natif du lien `<a>` (desktop) interrompait les Pointer Events → `draggable={false}`, blocage `dragstart`, `preventDefault()` à l'appui |
+| Écran « Site en construction » | ✅ le FAB était monté dans `SiteLayout`, absent de `coming-soon` ; monté dans `app/layout.tsx`, une seule pastille sur toutes les pages |
+| Tactile iOS | ✅ `-webkit-touch-callout: none` + `touch-action: none` explicites sur `.taka-fab` |
+| Vérifié en prod | ✅ page publique (gate) et site complet : glissement souris (9 empreintes, `[990,407]`) et tactile 390×844 (11 empreintes, `[212,319]`, `scrollY 0`), position mémorisée |
+| Tests | ✅ jest **39/39**, `tsc`, `npm run lint`, `next build`, `check-docs` verts |
+| Version | **0.9.4** · commit `e535904` |
+
 ## Session : 2026-12-16 · bouton WhatsApp flottant + CI réparée
 
 | Domaine | État |
