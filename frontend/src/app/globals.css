@@ -493,6 +493,8 @@ select:focus-visible {
   z-index: 40;
   pointer-events: none;
   overflow: hidden;
+  /* Adoucit le sillage : un seul filtre pour toute la couche. */
+  filter: blur(2px);
 }
 
 .taka-fab-trail {
