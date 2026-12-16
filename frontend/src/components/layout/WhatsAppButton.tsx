@@ -13,7 +13,8 @@ const PHONE = '33756987473';
 const MESSAGE = encodeURIComponent('Bonjour Taka Inside !');
 const STORAGE_KEY = 'taka:whatsapp-fab-position';
 const DRAG_THRESHOLD = 4;
-const TRAIL_SPACING = 14;
+const TRAIL_SPACING = 12;
+const TRAIL_MAX_GHOSTS = 40;
 const KEYBOARD_STEP = 24;
 
 export default function WhatsAppButton() {
@@ -91,7 +92,7 @@ export default function WhatsAppButton() {
     if (reduceMotionRef.current) return;
     const layer = ghostLayerRef.current;
     if (!layer) return;
-    if (layer.childElementCount > 18) layer.firstElementChild?.remove();
+    while (layer.childElementCount >= TRAIL_MAX_GHOSTS) layer.firstElementChild?.remove();
 
     const ghost = document.createElement('span');
     ghost.className = 'taka-fab-trail';
@@ -152,7 +153,7 @@ export default function WhatsAppButton() {
     const trailDy = next.y - state.lastGhostY;
     const trailDist = Math.hypot(trailDx, trailDy);
     if (trailDist >= TRAIL_SPACING) {
-      const steps = Math.min(24, Math.floor(trailDist / TRAIL_SPACING));
+      const steps = Math.min(TRAIL_MAX_GHOSTS, Math.floor(trailDist / TRAIL_SPACING));
       for (let step = 1; step <= steps; step += 1) {
         const ratio = (step * TRAIL_SPACING) / trailDist;
         spawnTrail(state.lastGhostX + trailDx * ratio, state.lastGhostY + trailDy * ratio);
