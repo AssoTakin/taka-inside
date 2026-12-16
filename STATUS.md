@@ -1,5 +1,16 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-16 · bouton WhatsApp flottant + CI réparée
+
+| Domaine | État |
+| --- | --- |
+| Bouton WhatsApp | ✅ pastille ronde 56 px, logo seul, déplaçable (Pointer Events), position bornée au viewport et mémorisée (`localStorage["taka:whatsapp-fab-position"]`) |
+| Traînée | ✅ empreintes interpolées tous les 12 px, 40 max, fondu linéaire 420 ms, flou 2 px ; désactivée sous `prefers-reduced-motion` |
+| Accessibilité | ✅ lien cliquable au clavier, flèches = pas de 24 px, clic neutralisé au-delà de 4 px de glissement |
+| CI « Frontend CI/CD — Vercel » | ✅ réparée : `CheckoutClient` rappelait `loadMethods` avant sa déclaration (`react-hooks/immutability`) ; ESLint était rouge depuis le 2026-12-15 |
+| Tests | ✅ jest **39/39**, `tsc --noEmit`, `npm run lint` et `next build` verts, `check-docs` CHECK=0 |
+| Version | **0.9.3** · commits `830b46d`, `b40b979`, `32d48f3` |
+
 ## Session : 2026-12-16 · vignettes « Projets en vedette » harmonisées
 
 | Domaine | État |
