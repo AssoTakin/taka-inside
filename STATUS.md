@@ -1,11 +1,21 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-16 · vignettes « Projets en vedette » harmonisées
+
+| Domaine | État |
+| --- | --- |
+| Vignette MIB Talents À Suivre | ✅ marges blanches supprimées, key visual 16/10 plein cadre (`mib-talents-cover.jpg`), média Strapi id 37 |
+| Source des visuels | ✅ `projets.image_couverture` fait foi sur les 3 écrans (`project-cover.ts`), repli local seulement si vide |
+| Made In Bénin Radio | ✅ couverture rattachée côté CMS (média id 31) |
+| Tests | ✅ jest **32/32**, `tsc --noEmit` et `next build` verts, `check-docs` CHECK=0 |
+| Version | **0.9.2** · commit `9eaf891` |
+
 ## Session : 2026-12-15 · logo de la section radio restauré
 
 | Domaine | État |
 | --- | --- |
 | Logo radio | ✅ média `madeinbeninradio-logo-new.jpg` (id 31) rattaché à `homepage.sections[radio-section].logo` et publié ; repli `RADIO_FALLBACK_LOGO` |
-| Version | **0.9.1** · commit `31af8d1` |
+| Version | **0.9.1** · commit `d6d331b` |
 
 ## Session : 2026-12-15 · tunnel de commande React, gate et livraison pilotables (P3)
 
