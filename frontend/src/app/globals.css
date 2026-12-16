@@ -508,17 +508,17 @@ select:focus-visible {
   opacity: 0.5;
   pointer-events: none;
   will-change: transform, opacity, scale;
-  animation: taka-fab-trail-fade 380ms cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  animation: taka-fab-trail-fade 420ms linear forwards;
 }
 
 @keyframes taka-fab-trail-fade {
   from {
-    opacity: 0.5;
+    opacity: 0.45;
     scale: 1;
   }
   to {
     opacity: 0;
-    scale: 0.55;
+    scale: 0.6;
   }
 }
 
