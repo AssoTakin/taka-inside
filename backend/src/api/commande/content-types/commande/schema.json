@@ -119,6 +119,9 @@
       "type": "integer",
       "default": 0
     },
+    "etat_telechargements": {
+      "type": "json"
+    },
     "date_livraison_estimee": {
       "type": "date"
     },

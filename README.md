@@ -86,6 +86,7 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | paiement carte |
 | `STRIPE_WEBHOOK_SECRET` | vérification de la signature du webhook Stripe |
 | `INTERNAL_EMAIL_SECRET` | secret partagé exigé par `/api/email/send` (en-tête `x-internal-secret`) |
+| `MEDIA_INTERNAL_SECRET` | secret partagé avec Strapi : seul le serveur peut lire un `fichier_numerique` via `/api/media/<clé>` (en-tête `x-media-secret`). Doit être **identique** côté Railway et Vercel |
 | `FEDA_API_KEY` / `FEDA_*` | Mobile Money (optionnel) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | e-mails transactionnels |
 | `NEXT_PUBLIC_SITE_URL` | URL canonique (`https://takainside.org`) |
@@ -150,7 +151,7 @@ site à moitié prêt. Rollback : repasser `gateEnabled` à `true` (ou `SITE_GAT
 - Page de commande : `frontend/src/app/checkout/page.tsx` (rendu serveur, `force-dynamic`) + `components/checkout/CheckoutClient.tsx`. Le formulaire complet est dans le HTML initial ; le panier est relu après hydratation et l'état « panier vide » ne s'affiche qu'une fois `hydrated` vrai. Plus aucun `checkout.html` statique, plus de scripts inline.
 - **Conformité commande** : le checkout exige l'acceptation des CGV et, pour tout contenu numérique, une demande d'accès immédiat avec renoncement exprès à la rétractation. Le contrôle est refait côté serveur (`legal.cgvAccepted`, `legal.digitalWaiver`) dans les deux routes de paiement : `400` sinon.
 - **Prix relus côté serveur** : `src/lib/cart-pricing.ts` rapproche chaque ligne du panier du catalogue Strapi et réécrit prix, nom et type ; ce que le navigateur envoie n'est jamais facturé. Un total différent de celui affiché renvoie `409` (on ne débite jamais plus que le montant vu). Seul le prix « soutien » reste libre, borné à `prix + soutien_min_supplement`.
-- **Politique numérique unique** : la durée de validité des liens et le nombre de téléchargements vivent dans `src/lib/digital-policy.ts` ; e-mails, API et CGV en dérivent.
+- **Politique numérique unique** : la durée de validité des liens vit dans `src/lib/digital-policy.ts` ; e-mails, page `/telecharger`, API et CGV en dérivent. **Il n'y a plus de plafond de téléchargements** : le transfert est reprenable (`Range`) et le lien est désactivé dès qu'un téléchargement complet est vérifié (couverture d'octets stockée dans `commande.etat_telechargements`).
 - **Frais de livraison calculés côté serveur** : `src/lib/shipping.ts` lit la grille `zone-livraison` de Strapi (repli local si CMS indisponible) et sert à la fois l'affichage du panier et le montant facturé. Une livraison déclarée par le navigateur qui diffère du calcul serveur est refusée.
 
 **Visuel de la section « À propos »** : il vient du champ `image` du composant `homepage.about-section` dans Strapi. Si ce champ est vide, la page affiche le logo de l'association (`public/images/logo-taka-inside.jpg`) au lieu d'un cadre vide — jamais de placeholder « Image association ». Pour mettre une photo de l'équipe, il suffit de renseigner `image` dans le CMS, aucun redéploiement n'est nécessaire.
@@ -170,6 +171,7 @@ Règle d'arbitrage : **éditorial dans Strapi, structurel et sécuritaire dans l
 | Accroche boutique | `page-content[boutique].subtitle` | `DEFAULT_DESCRIPTION` |
 | Montants de don | `don-configs` (montant + fréquence) | `[10, 25, 50]` / `[15, 50]` |
 | Durée des liens de téléchargement | **code** : `src/lib/digital-policy.ts` | — |
+| État d'avancement d'un téléchargement (reprise + révocation) | **donnée** : `commande.etat_telechargements` (JSON, écrit par la route de téléchargement) | — |
 | Tarification, livraison | **code** : `cart-pricing*`, `lib/shipping.ts`, `config/shipping.ts` | — |
 | Visuel de couverture d'un projet | `projets.image_couverture` (Strapi) | `src/lib/project-cover.ts` (`PROJECT_COVER_FALLBACKS`) |
 | Ouverture du site (gate) | `site-config.gateEnabled` (Strapi) | variable `SITE_GATE`, sinon **fermé** |
@@ -201,6 +203,8 @@ la page produit affiche « Bientôt disponible » et le bouton est désactivé.
    - l'archive livrée (`.zip`, `.mp3`…) → elle ira dans `fichier_numerique` ;
    - la jaquette (`.jpg`/`.png`, paysage) → elle ira dans `image`.
    Les fichiers sont stockés dans le bucket R2 privé et servis par le proxy `/api/media/<clé>`.
+   Les objets référencés par un champ `fichier_numerique` sont **refusés en direct** (`403`) : seul
+   le serveur, porteur de l'en-tête `x-media-secret`, peut les lire.
    Éviter espaces et accents dans les noms de fichiers. Référence testée : archive de 124 Mo acceptée.
 2. **Créer l'entrée `produits`** avec : `titre` (le slug se génère depuis le titre), `prix`,
    `devise` = EUR, **`type` = `digital`** (ou `album`/`single` : ces trois valeurs déclenchent
@@ -216,7 +220,8 @@ la page produit affiche « Bientôt disponible » et le bouton est désactivé.
    `unavailable = isDigital && !hasDigitalFile` s'appuie sur `fichier_numerique` peuplé.
 5. **Vérifier le tunnel** : panier → `/checkout?preview=taka2026` → cases CGV + renoncement
    numérique → paiement. Contrôler ensuite la réception de l'e-mail et le lien
-   `/api/telecharger/<token>` (7 jours, 3 téléchargements maximum).
+   `/telecharger/<token>` : téléchargement **reprenable** (`Range`), archive contenant le fichier
+   **et le reçu PDF**, lien refusé (`410`) une fois le téléchargement complet vérifié.
 6. **Délais** : la fiche produit est en ISR (`revalidate = 60`) et le sitemap en `revalidate = 3600`
    — la nouvelle URL apparaît sans redéploiement, en moins d'une heure.
 
@@ -225,13 +230,45 @@ répondent `200`/`204` ; `GET /api/media/kikoko_244a63e187.zip` répond `200 app
 Un produit publié devient facturable sans redéploiement : le prix est lu dans Strapi à chaque commande.
 
 Testé le 2026-12-22 (0.9.9) avec un vrai paiement de 1 € remboursé : le webhook crée la commande
-(`statut=paye`), l'e-mail part, `/api/telecharger/<token>` sert le fichier (`200 application/pdf`),
-puis répond `401` au-delà de 3 téléchargements. Deux pièges corrigés à cette occasion :
+(`statut=paye`), l'e-mail part et `/api/telecharger/<token>` sert le fichier. Deux pièges corrigés
+à cette occasion :
 - `/paiement/confirmation` doit rester un **composant serveur** qui rend `SiteLayout` — `Header` et
   `Footer` sont asynchrones ; les importer depuis une page `'use client'` provoque l'erreur React
   #482 et la page d'erreur globale juste après le paiement.
 - `/api/telecharger/[token]` doit résoudre le produit par `documentId` (les lignes de commande
   stockent cet identifiant), avec repli sur l'`id` numérique.
+
+## Livraison numérique (reprise et révocation)
+
+Le lien `/telecharger/<token>` (et sa route `/api/telecharger/<token>`) applique quatre règles :
+
+1. **Fichier payant jamais public.** `backend/src/api/media/controllers/media.ts` détecte tout objet
+   référencé par un champ `fichier_numerique` et répond `403` sans l'en-tête `x-media-secret`
+   (comparé à `MEDIA_INTERNAL_SECRET`). Le bucket R2 reste privé ; le proxy Strapi ne sert plus de
+   contenu payant à un navigateur. Échec fermé : si la vérification Strapi échoue, seules les images
+   passent.
+2. **Reprise.** Le proxy média et la route de téléchargement parlent `Range` (`206` +
+   `Content-Range`, `416` sur plage invalide, `Accept-Ranges: bytes`). Une coupure réseau ne coûte
+   que les octets manquants ; le navigateur reprend là où il s'est arrêté.
+3. **Reçu dans l'archive.** Chaque téléchargement sert une archive **ZIP** contenant le fichier
+   acheté **et** `RECU-COMMANDE-<n>.pdf`, généré à la volée (`src/lib/receipt.ts`, PDF A4 sans
+   dépendance, WinAnsi pour les accents et `€`). Pour une archive ZIP source, l'entrée est ajoutée
+   **sans décompresser** : `src/lib/zip-append.ts` copie l'en-tête local et les données, recopie le
+   répertoire central tel quel (les offsets précédents ne bougent pas) et écrit la nouvelle entrée
+   plus l'EOCD. Le plan de tranches est déterministe, donc la reprise `Range` reste valide à l'octet.
+4. **Lien tué après un téléchargement complet.** La route enregistre les plages d'octets réellement
+   transmises dans `commande.etat_telechargements` (JSON : `{version, fichiers:{<documentId>:
+   {taille, plages, termine_le, tentatives, crc32}}}`). Dès que la couverture atteint la taille
+   totale, `termine_le` est posé et toute nouvelle requête répond `410`. `nombre_telechargements`
+   n'est plus qu'un journal de tentatives, sans effet bloquant.
+
+Limites connues : le plan suppose une archive ZIP classique (pas de ZIP64 ni de commentaire EOCD) ;
+les fichiers non ZIP sont emballés via `planWrap` après calcul du CRC32 en flux, une fois par
+commande. Une archive contenant des artefacts `__MACOSX/` reste livrée telle quelle — nettoyer
+l'archive source avant l'upload.
+
+Testé le 2026-12-22 sur l'archive réelle de KIKOKO (127 028 626 octets, 27 entrées) : archive livrée
+valide (`zipfile.testzip()` → `None`), reçu présent et lisible, morceau audio identique à l'octet.
 
 ## E-mails
 

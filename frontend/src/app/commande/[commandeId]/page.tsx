@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import SiteLayout from '@/components/layout/SiteLayout';
 import { formatPrice } from '@/lib/price';
+import { downloadPolicyShort } from '@/lib/digital-policy';
 
 interface OrderPageProps {
   params: Promise<{ commandeId: string }>;
@@ -135,7 +136,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
                 >
                   Télécharger maintenant
                 </a>
-                <p className="text-xs text-[var(--color-muted)] mt-2">Lien valable 7 jours, 3 téléchargements max.</p>
+                <p className="text-xs text-[var(--color-muted)] mt-2">{downloadPolicyShort()}</p>
               </div>
             )}
           </div>

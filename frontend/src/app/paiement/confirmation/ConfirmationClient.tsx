@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { downloadPolicyShort } from "@/lib/digital-policy";
 
 interface OrderInfo {
   id: string;
@@ -181,7 +182,7 @@ function ConfirmationContent() {
                   >
                     Télécharger maintenant
                   </a>
-                  <p className="text-xs text-[var(--color-muted)]">Lien valable 7 jours, 3 téléchargements max.</p>
+                  <p className="text-xs text-[var(--color-muted)]">{downloadPolicyShort()}</p>
                 </div>
               ) : (
                 <p className="text-sm text-[var(--color-muted)]">

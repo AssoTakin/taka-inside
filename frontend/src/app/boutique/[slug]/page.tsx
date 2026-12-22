@@ -159,7 +159,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     </svg>
                     <div>
                       <p className="text-sm font-semibold text-[var(--color-foreground)]">Téléchargement après achat</p>
-                      <p className="text-sm text-[var(--color-foreground)]">Après paiement, vous recevrez un lien de téléchargement sécurisé valable 7 jours (3 téléchargements maximum).</p>
+                      <p className="text-sm text-[var(--color-foreground)]">Après paiement, vous recevez un lien de téléchargement personnel : il reste actif 7 jours, reprend automatiquement après une coupure et se désactive une fois le fichier entièrement récupéré.</p>
                     </div>
                   </div>
                 </div>

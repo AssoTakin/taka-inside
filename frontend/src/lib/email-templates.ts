@@ -118,7 +118,8 @@ export function orderEmailHtml(props: {
         ${
           token
             ? `<a href="${appUrl}/telecharger/${token}" style="display:inline-block;background:#16A34A;color:white;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;">Télécharger maintenant →</a>
-        <p style="margin:12px 0 0;font-size:12px;color:#15803D;">${downloadPolicyShort()}</p>`
+        <p style="margin:12px 0 0;font-size:12px;color:#15803D;">${downloadPolicyShort()}</p>
+        <p style="margin:6px 0 0;font-size:12px;color:#15803D;">L'archive téléchargée contient votre fichier et votre reçu PDF.</p>`
             : '<p style="margin:0;font-size:14px;color:#15803D;">Votre lien de téléchargement sera disponible dans votre espace commande.</p>'
         }
       </div>`

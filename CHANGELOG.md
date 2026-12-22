@@ -7,9 +7,24 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Ajouté
+- **Reçu PDF dans l'archive livrée.** Chaque téléchargement sert désormais un ZIP contenant le fichier acheté **et** `RECU-COMMANDE-<n>.pdf` (numéro, date, client, lignes, total, devise, moyen de paiement, référence de transaction). Le PDF est généré à la volée sans dépendance (`frontend/src/lib/receipt.ts`, A4, Helvetica/WinAnsi, table dédiée pour `€`, tirets et apostrophes typographiques) et reste **déterministe** : même commande, mêmes octets.
+- **Reprise de téléchargement (HTTP `Range`).** La route `/api/telecharger/<token>` et le proxy média Strapi répondent `206` + `Content-Range`, `416` sur plage invalide, et annoncent `Accept-Ranges: bytes`. Une coupure réseau ne fait plus perdre le transfert.
+- **Révocation après téléchargement complet vérifié.** Le serveur enregistre les plages d'octets réellement transmises dans `commande.etat_telechargements` ; dès que la couverture atteint la taille totale, `termine_le` est posé et le lien répond `410` définitivement. La page `/telecharger/<token>` affiche l'état réel (« interrompu à X % », « téléchargé le … »).
+- `frontend/src/lib/zip-append.ts` : ajout d'une entrée dans une archive ZIP **sans la décompresser** (copie des en-têtes locaux, recopie du répertoire central, nouvelle entrée + EOCD), avec un plan de tranches déterministe compatible `Range`.
+
 ### Modifié
+- **Fin du plafond « 3 téléchargements ».** `MAX_DOWNLOADS` disparaît de `src/lib/digital-policy.ts` : la limite de répétitions est remplacée par la reprise + la révocation après téléchargement complet. `nombre_telechargements` devient un simple journal.
+- La page `/telecharger/<token>` accepte les statuts `paye` **et** `livre` (aligné sur la route), liste **tous** les contenus numériques de la commande avec un lien par fichier, et dérive ses textes de la politique unique.
+- `/api/telecharger/<token>` livre **tous** les contenus numériques d'une commande (avant : premier fichier seulement), avec paramètre `?f=<documentId>` et aperçu JSON `?meta=1`.
 - **Produit « T-Shirt Taka Inside » retiré de la boutique** : le produit n'est pas encore disponible (visuel provisoire, stock non prêt). L'entrée est **dépubliée**, pas supprimée définitivement : elle reste dans Strapi en brouillon (`documentId zl1po8y3a0i0e8ldbymjuym5`, image et champs soutien conservés) pour republication quand le produit sera réellement expédiable. Conséquences vérifiées en production : `/boutique` ne liste plus que KIKOKO, `/boutique/t-shirt-taka-inside` répond 404 après revalidation ISR (≤ 5 min), `/api/produits` du frontend ne le renvoie plus, sitemap nettoyé au plus tard à son cycle horaire.
   - Piège Strapi v5 rencontré : l'API de contenu ne sait pas dépublier (`PUT` avec `publishedAt: null` republie, `POST …/actions/unpublish` renvoie 405). Le seul chemin REST disponible est `DELETE ?status=published` (supprime toutes les versions) puis `POST ?status=draft` pour recréer un brouillon. Sauvegarde JSON de l'entrée d'origine faite avant l'opération. Pour republier : Strapi Admin → Produits → T-Shirt → Publish.
+
+### Corrigé
+- **Fichiers numériques joignables sans authentification.** `GET /api/media/kikoko_244a63e187.zip` répondait `200` et 127 Mo à n'importe qui : la « protection » reposait sur le secret de la clé. Le contrôleur média refuse maintenant `403` tout objet référencé par un `fichier_numerique`, sauf requête serveur portant `x-media-secret` (= `MEDIA_INTERNAL_SECRET`).
+
+### Sécurité
+- Nouvelle variable partagée `MEDIA_INTERNAL_SECRET` (Railway + Vercel, valeurs identiques). Absente côté Strapi, tout fichier payant est refusé ; absente côté frontend, la livraison échoue proprement en `502` plutôt que d'exposer le fichier.
 
 ## [0.9.9] - 2026-12-22
 
