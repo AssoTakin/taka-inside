@@ -53,6 +53,18 @@ const MIME_BY_EXT: Record<string, string> = {
 
 const IMAGE_EXT = new Set(["jpg", "jpeg", "png", "webp", "avif", "gif", "svg"]);
 
+/**
+ * Formats vendus (archives, audio, vidéo). Sur ce site, aucun fichier de ces
+ * formats n'est destiné au public : ils ne sont servis qu'avec le secret
+ * interne. Protéger par format couvre aussi les fichiers **révoqués** (ancienne
+ * version d'une archive remplacée) : sans elle, retirer un fichier d'un produit
+ * le rendait immédiatement téléchargeable par tous, la protection étant déduite
+ * des références en base. Les images, elles, restent publiques.
+ * Pour publier un audio/une archive, la déposer sur un autre support (CDN).
+ */
+const DIGITAL_EXT = new Set(["zip", "mp3", "m4a", "wav", "flac", "aac", "ogg", "mp4", "m4v"]);
+
+
 function extOf(key: string): string {
   return key.split(".").pop()?.toLowerCase() || "";
 }
@@ -112,6 +124,7 @@ async function digitalKeys(): Promise<{ keys: Set<string>; failed: boolean }> {
 
 /** true = ne pas servir sans le secret interne. */
 async function isProtected(key: string): Promise<boolean> {
+  if (DIGITAL_EXT.has(extOf(key))) return true;
   const { keys, failed } = await digitalKeys();
   if (keys.has(key)) return true;
   // Si la base ne répond pas, on refuse tout ce qui n'est pas une image.

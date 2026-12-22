@@ -242,11 +242,15 @@ Testé le 2026-12-22 (0.9.9) avec un vrai paiement de 1 € remboursé : le webh
 
 Le lien `/telecharger/<token>` (et sa route `/api/telecharger/<token>`) applique quatre règles :
 
-1. **Fichier payant jamais public.** `backend/src/api/media/controllers/media.ts` détecte tout objet
-   référencé par un champ `fichier_numerique` et répond `403` sans l'en-tête `x-media-secret`
-   (comparé à `MEDIA_INTERNAL_SECRET`). Le bucket R2 reste privé ; le proxy Strapi ne sert plus de
-   contenu payant à un navigateur. Échec fermé : si la vérification Strapi échoue, seules les images
-   passent.
+1. **Fichier payant jamais public.** `backend/src/api/media/controllers/media.ts` refuse deux familles
+   d'objets sans l'en-tête `x-media-secret` (comparé à `MEDIA_INTERNAL_SECRET`) : tout objet
+   référencé par un champ `fichier_numerique`, **et tout fichier d'un format vendu** (`.zip`, `.mp3`,
+   `.m4a`, `.wav`, `.flac`, `.aac`, `.ogg`, `.mp4`, `.m4v`). Le bucket R2 reste privé ; le proxy
+   Strapi ne sert plus de contenu payant à un navigateur. La seconde règle couvre les fichiers
+   **remplacés** : retirer une archive d'un produit (nouvelle version uploadée, ancienne détachée)
+   la rendait auparavant publique, la protection étant déduite des seules références en base.
+   Seules les images restent publiques — pour publier un audio ou une archive, le déposer sur un
+   autre support. Échec fermé : si la vérification Strapi échoue, seules les images passent.
 2. **Reprise.** Le proxy média et la route de téléchargement parlent `Range` (`206` +
    `Content-Range`, `416` sur plage invalide, `Accept-Ranges: bytes`). Une coupure réseau ne coûte
    que les octets manquants ; le navigateur reprend là où il s'est arrêté.
@@ -261,14 +265,20 @@ Le lien `/telecharger/<token>` (et sa route `/api/telecharger/<token>`) applique
    {taille, plages, termine_le, tentatives, crc32}}}`). Dès que la couverture atteint la taille
    totale, `termine_le` est posé et toute nouvelle requête répond `410`. `nombre_telechargements`
    n'est plus qu'un journal de tentatives, sans effet bloquant.
+5. **Commande multi-contenus.** `fichiersNumeriques()` résout **tous** les produits numériques du
+   panier (dédupliqués par `documentId`) ; la page `/telecharger/<token>` affiche un lien par
+   fichier (`?f=<documentId>`) et la route sert chacun avec son propre plan d'archive, son propre
+   reçu et son propre état — terminer un fichier ne ferme que celui-là. L'aperçu `?meta=1` renvoie
+   la liste complète avec taille et date de complétion.
 
 Limites connues : le plan suppose une archive ZIP classique (pas de ZIP64 ni de commentaire EOCD) ;
 les fichiers non ZIP sont emballés via `planWrap` après calcul du CRC32 en flux, une fois par
-commande. Une archive contenant des artefacts `__MACOSX/` reste livrée telle quelle — nettoyer
-l'archive source avant l'upload.
+commande. Les archives livrées doivent être propres : `__MACOSX/`, `.DS_Store` ou `._*` issus d'un
+export macOS sont visibles par l'acheteur, les retirer avant l'upload.
 
-Testé le 2026-12-22 sur l'archive réelle de KIKOKO (127 028 626 octets, 27 entrées) : archive livrée
-valide (`zipfile.testzip()` → `None`), reçu présent et lisible, morceau audio identique à l'octet.
+Testé le 2026-12-22 sur l'archive réelle de KIKOKO (127 022 330 octets, 14 entrées, `__MACOSX/`
+retiré et nom de piste corrigé) : archive livrée valide (`zipfile.testzip()` → `None`), reçu présent
+et lisible, morceau audio identique à l'octet.
 
 ## E-mails
 
