@@ -50,25 +50,32 @@ async function resolveDigitalFile(
 ): Promise<{ key: string; nom: string } | null> {
   for (const p of produits) {
     if (!isDigitalItem(p)) continue;
-    const id = p.documentId ?? p.id;
-    if (!id) continue;
+    const documentId = typeof p.documentId === "string" ? p.documentId : null;
+    const numericId = p.id != null && /^\d+$/.test(String(p.id)) ? String(p.id) : null;
+    if (!documentId && !numericId) continue;
 
-    // Strapi v5 : on filtre sur l'id numerique (les lignes de commande le stockent)
-    const res = await fetch(
-      `${strapiUrl}/api/produits?filters[id][$eq]=${encodeURIComponent(
-        String(id)
-      )}&populate=fichier_numerique&pagination[pageSize]=1`,
-      { headers: authHeaders, cache: "no-store" }
-    );
-    if (!res.ok) continue;
+    // Strapi v5 : les lignes de commande stockent le documentId ET l'id numerique.
+    // On essaie le documentId d'abord (filtre fiable), puis l'id numerique.
+    const filters = [
+      ...(documentId ? [`filters[documentId][$eq]=${encodeURIComponent(documentId)}`] : []),
+      ...(numericId ? [`filters[id][$eq]=${encodeURIComponent(numericId)}`] : []),
+    ];
 
-    const product = (await res.json())?.data?.[0];
-    if (!product) continue;
-    const attrs = product.attributes ?? product;
-    const file = attrs.fichier_numerique;
-    const key = keyFromUrl(file?.url);
-    if (key) {
-      return { key, nom: String(attrs.nom || attrs.titre || p.name || "album") };
+    for (const filter of filters) {
+      const res = await fetch(
+        `${strapiUrl}/api/produits?${filter}&populate=fichier_numerique&pagination[pageSize]=1`,
+        { headers: authHeaders, cache: "no-store" }
+      );
+      if (!res.ok) continue;
+
+      const product = (await res.json())?.data?.[0];
+      if (!product) continue;
+      const attrs = product.attributes ?? product;
+      const file = attrs.fichier_numerique;
+      const key = keyFromUrl(file?.url);
+      if (key) {
+        return { key, nom: String(attrs.nom || attrs.titre || p.name || "album") };
+      }
     }
   }
   return null;
