@@ -86,12 +86,20 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
   const attrs = commande.attributes || commande;
 
   if (!['paye', 'livre'].includes(String(attrs.statut))) {
+    const rembourse = String(attrs.statut) === "rembourse";
     return (
       <SiteLayout>
         <section className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
           <div className="text-center max-w-md mx-auto px-4">
-            <h1 className="font-display text-2xl font-bold mb-4">Paiement non confirmé</h1>
-            <p className="text-[var(--color-muted)]">Votre paiement n&apos;a pas encore été confirmé. Le téléchargement sera disponible prochainement.</p>
+            <h1 className="font-display text-2xl font-bold mb-4">
+              {rembourse ? "Commande remboursée" : "Paiement non confirmé"}
+            </h1>
+            <p className="text-[var(--color-muted)]">
+              {rembourse
+                ? "Cette commande a été remboursée : le lien de téléchargement n'est plus actif."
+                : "Votre paiement n'a pas encore été confirmé. Le téléchargement sera disponible prochainement."}{" "}
+              Une question ? Écrivez à contact@takainside.org.
+            </p>
           </div>
         </section>
       </SiteLayout>
