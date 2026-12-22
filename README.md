@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-16 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-22 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -84,7 +84,8 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `STRAPI_API_TOKEN` | lecture serveur du CMS |
 | `NEXT_PUBLIC_STRAPI_API_TOKEN` | lecture côté client (champs publics) |
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | paiement carte |
-| `STRIPE_WEBHOOK_SECRET` | vérification du webhook |
+| `STRIPE_WEBHOOK_SECRET` | vérification de la signature du webhook Stripe |
+| `INTERNAL_EMAIL_SECRET` | secret partagé exigé par `/api/email/send` (en-tête `x-internal-secret`) |
 | `FEDA_API_KEY` / `FEDA_*` | Mobile Money (optionnel) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | e-mails transactionnels |
 | `NEXT_PUBLIC_SITE_URL` | URL canonique (`https://takainside.org`) |
@@ -228,6 +229,23 @@ Un produit publié devient facturable sans redéploiement : le prix est lu dans 
 Resend, domaine `takainside.org` vérifié (DKIM + SPF sur le sous-domaine `send`).
 Envoi depuis `commandes@takainside.org` via `/api/email/send`. Le SPF racine ne doit
 jamais être remplacé, uniquement fusionné.
+
+`/api/email/send` est une route **interne** : elle exige l'en-tête `x-internal-secret`
+égal à `INTERNAL_EMAIL_SECRET` (comparaison en temps constant) et répond `401`
+sinon. Elle est appelée uniquement par le webhook Stripe, qui injecte le secret
+côté serveur. Sans `INTERNAL_EMAIL_SECRET` configurée, la route refuse tout envoi
+(échec fermé) : elle ne peut pas devenir un relais ouvert.
+
+## Webhook Stripe
+
+- URL unique : `https://takainside.org/api/webhooks/stripe` — trois événements
+  (`checkout.session.completed`, `payment_intent.succeeded`, `invoice.payment_succeeded`).
+- Un **seul** endpoint doit être actif sur cette URL. Un endpoint pointant vers un
+  autre chemin (`/webhooks/stripe`) reçoit la page HTML du site et échoue
+  silencieusement : le supprimer.
+- Rotation du secret : créer le nouvel endpoint dans Stripe (le secret n'est
+  affiché qu'à la création), remplacer `STRIPE_WEBHOOK_SECRET` dans Vercel,
+  redéployer, vérifier par un `POST` signé, puis supprimer l'ancien endpoint.
 
 ## Suivi
 

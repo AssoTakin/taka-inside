@@ -418,9 +418,17 @@ ${appUrl}
 
   try {
     const emailApiUrl = `${appUrl}/api/email/send`;
+    const internalSecret = process.env.INTERNAL_EMAIL_SECRET;
+    if (!internalSecret) {
+      console.error("[Email] INTERNAL_EMAIL_SECRET manquante : envoi annulé.");
+      return;
+    }
     const res = await fetch(emailApiUrl, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-internal-secret": internalSecret,
+      },
       body: JSON.stringify({
         to: email,
         subject,

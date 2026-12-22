@@ -1,5 +1,17 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-22 · fermeture des bloqueurs de lancement (sécurité + webhook)
+
+| Domaine | État |
+| --- | --- |
+| `/api/email/send` | ✅ relais ouvert fermé : en-tête `x-internal-secret` exigé (comparaison en temps constant), échec fermé sans `INTERNAL_EMAIL_SECRET` ; seul le webhook Stripe appelle la route |
+| Secret webhook Stripe | ✅ rotation réelle : endpoint `we_1UpH3OEKzPeYzUocxNtwuF5Q`, secret réinjecté dans Vercel production, ancien secret supprimé, signature testée |
+| Endpoint fantôme `/webhooks/stripe` | ✅ désactivé dans Stripe (recevait du HTML en `200`, échecs silencieux) |
+| Single MC Takin | ✅ dépublié dans Strapi (aucun `fichier_numerique`) : retiré de la boutique, de l'API et du sitemap ; brouillon conservé |
+| Bouton WhatsApp | ⏸️ non modifié : mesure au `caretRangeFromPoint` sur mobile et desktop — pas de texte sous la pastille dans le flux normal, chevauchement momentané inhérent à un FAB flottant, déplaçable et position mémorisée |
+| Documentation | ✅ `README.md` (contrat `/api/email/send`, règle « un seul endpoint actif », procédure de rotation) + `CHANGELOG.md` 0.9.5 |
+| Version | **0.9.5** |
+
 ## Session : 2026-12-16 · bouton WhatsApp visible et déplaçable partout
 
 | Domaine | État |

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { timingSafeEqual } from 'crypto';
 import { Resend } from 'resend';
 
 const FROM_EMAIL = 'Taka Inside <commandes@takainside.org>';
@@ -9,7 +10,25 @@ function getResend() {
   return new Resend(key);
 }
 
+/**
+ * Compare le secret partagé en temps constant.
+ * Sans INTERNAL_EMAIL_SECRET, la route refuse de servir : pas de relais ouvert.
+ */
+function isAuthorized(req: NextRequest): boolean {
+  const expected = process.env.INTERNAL_EMAIL_SECRET;
+  if (!expected || expected.length < 16) return false;
+  const provided = req.headers.get('x-internal-secret') ?? '';
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
 export async function POST(req: NextRequest) {
+  if (!isAuthorized(req)) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 401 });
+  }
+
   try {
     const { to, subject, html, text } = await req.json();
 

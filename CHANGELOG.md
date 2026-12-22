@@ -7,6 +7,19 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.5] - 2026-12-22
+
+### Sécurité
+- **`/api/email/send` n'est plus un relais ouvert** : la route exigeait aucune authentification et acceptait n'importe quel destinataire, ce qui permettait d'envoyer du courrier depuis `commandes@takainside.org` au nom de l'association. Elle exige désormais l'en-tête `x-internal-secret` comparé en temps constant à `INTERNAL_EMAIL_SECRET`, et **échoue fermé** (aucun envoi) si la variable est absente. Seul le webhook Stripe, qui injecte le secret côté serveur, l'appelle encore.
+- **Rotation du secret de signature Stripe** : `STRIPE_WEBHOOK_SECRET` n'était plus vérifiable (valeur `sensitive` illisible) et l'endpoint associé n'était plus identifiable. Nouvel endpoint `we_1UpH3OEKzPeYzUocxNtwuF5Q` créé sur `/api/webhooks/stripe` (3 événements, API `2026-05-27.dahlia`), secret réinjecté dans Vercel production, ancien secret supprimé.
+- **Endpoint Stripe fantôme désactivé** : `https://takainside.org/webhooks/stripe` (« TakaInside - Solideat ») recevait la page HTML du site et renvoyait `200`, ce qui masquait les échecs de livraison. Désactivé, en attente de suppression.
+
+### Modifié
+- **Produit « Single MC Takin - Bénin Remix » dépublié** dans Strapi : prix public à 1 € sans `fichier_numerique`, donc invendable. Il disparaît de la boutique, du sitemap et de l'API ; le brouillon reste en base pour republication après dépôt du fichier.
+
+### Corrigé
+- Documentation : `README.md` décrit désormais le contrat d'appel de `/api/email/send`, la règle « un seul endpoint Stripe actif » et la procédure de rotation du secret.
+
 ## [0.9.4] - 2026-12-16
 
 ### Corrigé
