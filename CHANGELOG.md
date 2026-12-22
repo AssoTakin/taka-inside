@@ -9,6 +9,9 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [0.9.9] - 2026-12-22
 
+### Supprimé
+- Route éphémère `/paiement/1eur-test` retirée après le test de bout en bout (paiement réel de 1 €, commande créée, e-mail, téléchargement servi 3/3 puis refusé au-delà, remboursement intégral `re_3UpIQs…`). Le produit de test et son fichier ont également été supprimés du CMS.
+
 ### Corrigé
 - **Page de confirmation inutilisable après paiement** : `/paiement/confirmation` était une page `'use client'` important `SiteLayout`, dont `Header` et `Footer` sont des composants serveur asynchrones. React levait l'erreur #482 (« async Client Component ») et Next affichait sa page d'erreur globale juste après le règlement. La route redevient un composant serveur ; la lecture des paramètres et la vérification Stripe vivent dans `ConfirmationClient`. Vérifié sur build de production.
 - **Téléchargement des produits numériques** : `/api/telecharger/[token]` cherchait le produit par `id` numérique alors que les lignes de commande enregistrent le `documentId` ; toute commande numérique répondait « Fichier indisponible » (404). L'API tente désormais `documentId` puis `id` et sert le fichier (testé : 200, `application/pdf`).

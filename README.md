@@ -224,6 +224,15 @@ Testé le 2026-12-13 : création et suppression d'un produit via l'API (token `S
 répondent `200`/`204` ; `GET /api/media/kikoko_244a63e187.zip` répond `200 application/zip`.
 Un produit publié devient facturable sans redéploiement : le prix est lu dans Strapi à chaque commande.
 
+Testé le 2026-12-22 (0.9.9) avec un vrai paiement de 1 € remboursé : le webhook crée la commande
+(`statut=paye`), l'e-mail part, `/api/telecharger/<token>` sert le fichier (`200 application/pdf`),
+puis répond `401` au-delà de 3 téléchargements. Deux pièges corrigés à cette occasion :
+- `/paiement/confirmation` doit rester un **composant serveur** qui rend `SiteLayout` — `Header` et
+  `Footer` sont asynchrones ; les importer depuis une page `'use client'` provoque l'erreur React
+  #482 et la page d'erreur globale juste après le paiement.
+- `/api/telecharger/[token]` doit résoudre le produit par `documentId` (les lignes de commande
+  stockent cet identifiant), avec repli sur l'`id` numérique.
+
 ## E-mails
 
 Resend, domaine `takainside.org` vérifié (DKIM + SPF sur le sous-domaine `send`).
