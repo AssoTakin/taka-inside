@@ -27,8 +27,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = String(seo?.metaTitle || config.siteName || "Taka Inside");
   const description = String(seo?.metaDescription || config.tagline || "L'Art au Service de l'Humain");
 
-  // Use site-config logo or OG image for social sharing (avoids edge runtime issues with opengraph-image.tsx)
-  const ogImage = extractImage(config.ogImage || config.logo).url || "https://takainside.org/images/logo-taka-inside.jpg";
+  // Carte Open Graph brandée 1200×630 servie depuis /public ; le logo carré
+  // (500×500) n'est utilisé que si un ogImage explicite est configuré dans Strapi.
+  const configuredOg = extractImage(config.ogImage).url;
+  const ogImage = configuredOg || "https://takainside.org/og-image.jpg";
   const images = ogImage ? [{ url: ogImage, width: 1200, height: 630, alt: `${title} — ${description}` }] : [];
 
   return {

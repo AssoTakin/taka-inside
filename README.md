@@ -247,6 +247,15 @@ côté serveur. Sans `INTERNAL_EMAIL_SECRET` configurée, la route refuse tout e
   affiché qu'à la création), remplacer `STRIPE_WEBHOOK_SECRET` dans Vercel,
   redéployer, vérifier par un `POST` signé, puis supprimer l'ancien endpoint.
 
+## Images et partage social
+
+- `frontend/public/og-image.png` / `.jpg` : carte Open Graph 1200×630 servie à
+  `/og-image.jpg`, utilisée par défaut quand `site-config.ogImage` (Strapi) est vide.
+  La remplacer, pas la supprimer : sans elle, `og:image` renvoie du HTML et les
+  aperçus de partage cassent.
+- Ne jamais annoncer un logo carré comme une image 1200×630 : les plateformes
+  recadrent et l'aperçu devient illisible.
+
 ## Suivi
 
 L'état détaillé (fait / en cours / bloqué) est tenu dans [`STATUS.md`](./STATUS.md).

@@ -9,7 +9,7 @@ export const defaultMetadata: Metadata = {
     locale: "fr_FR",
     url: "https://takainside.org",
     siteName: "Taka Inside",
-    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: "Taka Inside" }],
+    images: [{ url: "https://takainside.org/og-image.jpg", width: 1200, height: 630, alt: "Taka Inside — L'Art au Service de l'Humain" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -26,12 +26,18 @@ export const defaultMetadata: Metadata = {
   publisher: "Taka Inside",
 };
 
-const BRAND_SUFFIX = /\s*[|—–-]\s*Taka Inside\s*$/i;
+const BRAND_TAIL = /\s*(?:[|—–-]\s*)?Taka\s*Inside\s*$/i;
 
-/** Retire un suffixe « | Taka Inside » déjà présent : le template du layout
- *  l'ajoute déjà, sinon on obtient « X | Taka Inside | Taka Inside ». */
+/** Retire un suffixe marque déjà présent (« | Taka Inside », « Taka Inside »
+ *  ou « | Label Musical Taka Inside ») : le template du layout l'ajoute
+ *  déjà, sinon on obtient « X | Label Musical Taka Inside | Taka Inside ». */
 export function pageTitle(raw: string): string {
-  const cleaned = String(raw || "").trim().replace(BRAND_SUFFIX, "").trim();
+  let cleaned = String(raw || "").trim();
+  while (BRAND_TAIL.test(cleaned)) {
+    const next = cleaned.replace(BRAND_TAIL, "").trim();
+    if (next === cleaned) break;
+    cleaned = next;
+  }
   return cleaned || "Taka Inside — L'Art au Service de l'Humain";
 }
 

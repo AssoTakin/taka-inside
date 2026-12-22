@@ -9,8 +9,9 @@
 | Endpoint fantôme `/webhooks/stripe` | ✅ désactivé dans Stripe (recevait du HTML en `200`, échecs silencieux) |
 | Single MC Takin | ✅ dépublié dans Strapi (aucun `fichier_numerique`) : retiré de la boutique, de l'API et du sitemap ; brouillon conservé |
 | Bouton WhatsApp | ⏸️ non modifié : mesure au `caretRangeFromPoint` sur mobile et desktop — pas de texte sous la pastille dans le flux normal, chevauchement momentané inhérent à un FAB flottant, déplaçable et position mémorisée |
-| Documentation | ✅ `README.md` (contrat `/api/email/send`, règle « un seul endpoint actif », procédure de rotation) + `CHANGELOG.md` 0.9.5 |
-| Version | **0.9.5** |
+| SEO / partage | ✅ carte OG 1200×630 réelle (`/og-image.jpg`, image/jpeg) + `pageTitle()` ne double plus la marque (« … Taka Inside \| Taka Inside ») |
+| Documentation | ✅ `README.md` (contrat `/api/email/send`, règle « un seul endpoint actif », rotation, carte OG) + `CHANGELOG.md` 0.9.6 |
+| Version | **0.9.6** |
 
 ## Session : 2026-12-16 · bouton WhatsApp visible et déplaçable partout
 

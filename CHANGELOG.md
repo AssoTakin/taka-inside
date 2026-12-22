@@ -7,6 +7,12 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.6] - 2026-12-22
+
+### Corrigé
+- **Aperçu de partage cassé** : `og:image` pointait sur `/og-image.jpg`, chemin qui n'existait pas et renvoyait la page de garde en `text/html` (33 Ko de HTML présenté comme image). Une carte Open Graph brandée 1200×630 (`frontend/public/og-image.png` et `.jpg`, 50 Ko) est désormais servie avec le bon `Content-Type` ; le logo carré (500×500) n'est plus annoncé comme une image 1200×630.
+- **Titres SEO à double marque** : les pages dont le titre CMS contient déjà « … Taka Inside » sans séparateur (`MC Takin — Hip-hop engagé | Label Musical Taka Inside`) produisaient « … | Taka Inside | Taka Inside ». `pageTitle()` retire maintenant tout suffixe marque, séparateur ou non, et de façon répétée ; couvert par `__tests__/lib/seo.test.ts`.
+
 ## [0.9.5] - 2026-12-22
 
 ### Sécurité
