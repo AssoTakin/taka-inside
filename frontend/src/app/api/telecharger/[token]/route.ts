@@ -128,8 +128,17 @@ async function probeSize(cle: string): Promise<number | null> {
     cache: "no-store",
   });
   if (res.status !== 206 && !res.ok) return null;
-  await res.body?.cancel();
   const total = Number(String(res.headers.get("content-range") || "").split("/")[1] || 0);
+  // Le corps du sondage ne fait qu'un octet : on le consomme au lieu de l'annuler.
+  // `body.cancel()` sur le fetch instrumenté par Next ne se résout pas (la requête
+  // reste suspendue jusqu'au timeout du socket) ; lire le corps libère la connexion.
+  if (res.status === 206) {
+    try {
+      await res.arrayBuffer();
+    } catch {
+      /* corps déjà libéré */
+    }
+  }
   if (total) return total;
   return Number(res.headers.get("content-length") || 0) || null;
 }
