@@ -7,6 +7,16 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.8] - 2026-12-22
+
+### Ajouté
+- **Zones de livraison internationales réelles** (Strapi, base = tarif Colissimo jusqu'à 500 g) : Belgique 14,99 €, Suisse 14,99 €, Canada 35,19 €, international « autre » 23,79 €, puis facturation au kilo. Les quatre destinations tombaient auparavant sur des tarifs de repli inférieurs au coût réel.
+- Route éphémère `/paiement/1eur-test` : fabrique une session Stripe et redirige vers l'URL complète, car le fragment de sécurité des URL `checkout.stripe.com/g/pay/…` est tronqué par certains clients de messagerie.
+
+### Modifié
+- **Gate ouvert** : `site-config.gateEnabled = false`. Le site public n'affiche plus « Site en construction » ; `SITE_GATE` reste disponible comme interrupteur d'urgence côté hébergeur.
+
+
 ## [0.9.7] - 2026-12-22
 
 ### Modifié
