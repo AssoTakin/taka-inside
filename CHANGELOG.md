@@ -7,6 +7,10 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Modifié
+- **Produit « T-Shirt Taka Inside » retiré de la boutique** : le produit n'est pas encore disponible (visuel provisoire, stock non prêt). L'entrée est **dépubliée**, pas supprimée définitivement : elle reste dans Strapi en brouillon (`documentId zl1po8y3a0i0e8ldbymjuym5`, image et champs soutien conservés) pour republication quand le produit sera réellement expédiable. Conséquences vérifiées en production : `/boutique` ne liste plus que KIKOKO, `/boutique/t-shirt-taka-inside` répond 404 après revalidation ISR (≤ 5 min), `/api/produits` du frontend ne le renvoie plus, sitemap nettoyé au plus tard à son cycle horaire.
+  - Piège Strapi v5 rencontré : l'API de contenu ne sait pas dépublier (`PUT` avec `publishedAt: null` republie, `POST …/actions/unpublish` renvoie 405). Le seul chemin REST disponible est `DELETE ?status=published` (supprime toutes les versions) puis `POST ?status=draft` pour recréer un brouillon. Sauvegarde JSON de l'entrée d'origine faite avant l'opération. Pour republier : Strapi Admin → Produits → T-Shirt → Publish.
+
 ## [0.9.9] - 2026-12-22
 
 ### Supprimé

@@ -1,5 +1,16 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-22 · boutique — retrait du T-Shirt
+
+| Domaine | État |
+| --- | --- |
+| Produit « T-Shirt Taka Inside » | ✅ dépublié dans Strapi, **brouillon conservé** (`documentId zl1po8y3a0i0e8ldbymjuym5`, image + champs soutien intacts) — produit non disponible (visuel provisoire) |
+| `/boutique` | ✅ ne liste plus que KIKOKO (HTML prod vérifié) |
+| `/boutique/t-shirt-taka-inside` | ✅ HTTP 404 après revalidation ISR |
+| `/api/produits` (frontend) | ✅ T-shirt absent de la réponse |
+| Sitemap | ⏳ retire l'URL au plus tard au cycle horaire (`revalidate = 3600`) |
+| Documentation | ✅ `CHANGELOG.md` — entrée `[Unreleased]`, piège Strapi v5 documenté (pas de dépubl. par l'API de contenu) |
+
 ## Session : 2026-12-22 · fermeture des bloqueurs de lancement (sécurité + webhook)
 
 | Domaine | État |
