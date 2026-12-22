@@ -11,7 +11,8 @@
 | Bouton WhatsApp | ⏸️ non modifié : mesure au `caretRangeFromPoint` sur mobile et desktop — pas de texte sous la pastille dans le flux normal, chevauchement momentané inhérent à un FAB flottant, déplaçable et position mémorisée |
 | SEO / partage | ✅ carte OG 1200×630 réelle (`/og-image.jpg`, image/jpeg) + `pageTitle()` ne double plus la marque (« … Taka Inside \| Taka Inside ») |
 | Documentation | ✅ `README.md` (contrat `/api/email/send`, règle « un seul endpoint actif », rotation, carte OG) + `CHANGELOG.md` 0.9.6 |
-| Version | **0.9.6** |
+| Livraison FR | ✅ tarifs La Poste 2026 (7,85 € pour un T-shirt) — plus de vente à perte ; Mobile Money réservé à BJ/TG/CI |
+| Version | **0.9.7** |
 
 ## Session : 2026-12-16 · bouton WhatsApp visible et déplaçable partout
 

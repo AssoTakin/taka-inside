@@ -84,3 +84,12 @@ export function paymentMethodCode(method: { code?: string; nom?: string; name?: 
   if (raw.includes("feda") || raw.includes("mobile")) return "fedapay";
   return raw;
 }
+
+/** Pays où le Mobile Money (FedaPay, XOF) est réellement utilisable. */
+export const MOBILE_MONEY_COUNTRIES = ["BJ", "TG", "CI"] as const;
+
+/** Un client livré en France, Belgique, Suisse ou Canada ne peut pas payer
+ *  par Mobile Money : afficher l'option ferait échouer la commande chez FedaPay. */
+export function mobileMoneyAvailable(country: string): boolean {
+  return (MOBILE_MONEY_COUNTRIES as readonly string[]).includes(String(country || "").toUpperCase());
+}

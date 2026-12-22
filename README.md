@@ -265,3 +265,12 @@ côté serveur. Sans `INTERNAL_EMAIL_SECRET` configurée, la route refuse tout e
 L'état détaillé (fait / en cours / bloqué) est tenu dans [`STATUS.md`](./STATUS.md).
 L'historique daté des versions est dans [`CHANGELOG.md`](./CHANGELOG.md) ; toute évolution
 significative (fonctionnalité, configuration, procédure) met à jour les deux fichiers.
+
+## Tarifs de livraison
+
+Les frais sont calculés côté serveur à partir des zones `zone-livraisons` de Strapi
+(base + prix au kilo), jamais depuis le navigateur. Les zones France ont été alignées
+sur les tarifs La Poste 2026 (Colissimo domicile 500 g : 7,59 €) : standard
+4 400 XOF + 1 500 XOF/kg, express 9 000 XOF + 1 500 XOF/kg. Le Mobile Money n'est
+proposé que pour une livraison en zone UEMOA (BJ/TG/CI) — ailleurs FedaPay ne peut
+pas encaisser.

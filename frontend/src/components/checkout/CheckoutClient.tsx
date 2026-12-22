@@ -14,6 +14,7 @@ import {
 import {
   CHECKOUT_LABELS as L,
   PAYMENT_METHOD_FALLBACKS,
+  mobileMoneyAvailable,
   paymentMethodCode,
   paymentMethodLabel,
 } from "@/lib/commerce-labels";
@@ -77,7 +78,7 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
     loading: false,
     error: null,
   });
-  const [methods, setMethods] = useState<Method[]>([]);
+  const [allMethods, setAllMethods] = useState<Method[]>([]);
   const [method, setMethod] = useState("stripe");
   const [methodsError, setMethodsError] = useState(false);
   const [methodsLoading, setMethodsLoading] = useState(true);
@@ -94,6 +95,17 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
   const physicalQuantity = items
     .filter((item) => !isDigitalProductType(item.productType))
     .reduce((sum, item) => sum + item.quantity, 0);
+  // Le Mobile Money (XOF) n'a de sens que pour une livraison en zone UEMOA :
+  // ailleurs, la commande échouerait chez FedaPay. La carte reste toujours proposée.
+  const methods = useMemo(() => {
+    const available = allMethods.filter((m) => m.code !== "fedapay" || mobileMoneyAvailable(form.country));
+    return available.length > 0 ? available : allMethods.filter((m) => m.code === "stripe");
+  }, [allMethods, form.country]);
+
+  useEffect(() => {
+    if (methods.length > 0 && !methods.some((m) => m.code === method)) setMethod(methods[0].code);
+  }, [methods, method]);
+
   const requireAddress = hasPhysical || form.invoice;
   const digitalRequired = hasDigital;
   const selectedShipping = shippingMode === "express" ? shipping.express : shipping.standard;
@@ -130,8 +142,7 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
         .filter((m) => m.code === "stripe" || m.code === "fedapay");
 
       if (normalized.length === 0) throw new Error("empty");
-      setMethods(normalized);
-      if (!normalized.some((m) => m.code === method)) setMethod(normalized[0].code);
+      setAllMethods(normalized);
     } catch {
       if (attempt < 2) {
         setTimeout(() => {
@@ -140,7 +151,7 @@ export default function CheckoutClient({ cancelled = false }: { cancelled?: bool
         return;
       }
       setMethodsError(true);
-      setMethods([
+      setAllMethods([
         { code: "stripe", label: PAYMENT_METHOD_FALLBACKS.stripe },
         { code: "fedapay", label: PAYMENT_METHOD_FALLBACKS.fedapay },
       ]);

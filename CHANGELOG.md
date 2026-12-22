@@ -7,6 +7,16 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [0.9.7] - 2026-12-22
+
+### Modifié
+- **Livraison France au vrai tarif** : la zone `France Standard` facturait 800 XOF de base (~1,22 €) et `France Express` 1 500 XOF — très en dessous du tarif La Poste 2026 pour un colis de 500 g (7,59 € en Colissimo domicile). Nouvelles bases : standard 4 400 XOF (6,71 €) + 1 500 XOF/kg, express 9 000 XOF (13,72 €) + 1 500 XOF/kg. Un T-shirt seul revient donc à 7,85 € de port, plus de vente à perte.
+- **Mobile Money masqué hors zone UEMOA** : FedaPay ne paie qu'en XOF ; l'option « Mobile Money » s'affichait pour une livraison en France, Belgique, Suisse ou Canada, où la commande aurait échoué. Elle n'apparaît plus que pour BJ/TG/CI (`mobileMoneyAvailable()`, testé).
+
+### Corrigé
+- **Devise manquante sur le T-shirt** : `produit.devise` valait `null` en base ; renseigné à `EUR`. Les montants et factures ne dépendent plus d'un défaut implicite.
+
+
 ## [0.9.6] - 2026-12-22
 
 ### Corrigé
