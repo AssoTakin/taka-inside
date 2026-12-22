@@ -82,9 +82,24 @@ async function digitalKeys(): Promise<{ keys: Set<string>; failed: boolean }> {
       const raw = p?.fichier_numerique;
       const list = Array.isArray(raw) ? raw : raw ? [raw] : [];
       for (const file of list) {
-        if (!file?.hash) continue;
-        keys.add(file.ext ? `${file.hash}.${file.ext}` : String(file.hash));
+        try {
+          // Strapi stocke `ext` avec le point (".zip") ; le fournisseur S3 nomme
+          // l'objet `${hash}${ext}`. On couvre aussi le nom déduit de `url`
+          // (le fournisseur peut renvoyer une URL absolue R2).
+          const hash = file?.hash ? String(file.hash) : "";
+          const ext = String(file?.ext || "").replace(/^\./, "");
+          if (hash) keys.add(ext ? `${hash}.${ext}` : hash);
+          const url = String(file?.url || "");
+          const base = url.split("?")[0].split("/").pop() || "";
+          if (base) keys.add(base);
+          if (file?.name) keys.add(String(file.name));
+        } catch {
+          /* entrée illisible : ignorée */
+        }
       }
+    }
+    if (!keys.size) {
+      strapi.log.warn("[media] aucun fichier numérique référencé : protection inactive");
     }
     protectedCacheFailed = false;
   } catch (error: any) {
@@ -214,9 +229,12 @@ export default {
 
       ctx.body = object.Body as Readable;
     } catch (error: any) {
+      // ctx.throw() lève une HttpError Koa : la laisser remonter telle quelle
+      // (sinon un 416 deviendrait un 502).
+      if (typeof error?.status === "number" && !error?.$metadata) throw error;
       const status = error?.$metadata?.httpStatusCode;
       if (status === 416 || error?.name === "InvalidRange") {
-        ctx.set("Content-Range", "bytes */*");
+        ctx.set("Cache-Control", "no-store");
         return ctx.throw(416, "Plage invalide");
       }
       if (status === 404 || error?.name === "NoSuchKey" || error?.name === "NotFound") {
