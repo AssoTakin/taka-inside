@@ -14,6 +14,7 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 - **Titres SEO à double marque** : les pages dont le titre CMS contient déjà « … Taka Inside » sans séparateur (`MC Takin — Hip-hop engagé | Label Musical Taka Inside`) produisaient « … | Taka Inside | Taka Inside ». `pageTitle()` retire maintenant tout suffixe marque, séparateur ou non, et de façon répétée ; couvert par `__tests__/lib/seo.test.ts`.
 - **Pages artiste et produit** : elles composaient leur titre à la main (`… | Label Musical Taka Inside`, `… — Boutique Taka Inside`) sans passer par `pageTitle()`, d'où le doublon systématique. Elles utilisent désormais l'helper.
 - **Gate et assets de partage** : le proxy réécrivait `/og-image.jpg` et `/apple-touch-icon.png` vers la page « site en construction » (`200 text/html`). Ces chemins, comme `sitemap.xml` et `robots.txt`, sont désormais exclus du gate — sans quoi aucun aperçu social ne peut fonctionner pendant la construction.
+- **Icône iOS** : `public/apple-touch-icon.png` (180×180) ajouté à la racine — iOS ne demandait jusqu'ici qu'un chemin absent, et l'ajout d'un raccourci donnait une vignette vide.
 
 ## [0.9.5] - 2026-12-22
 
