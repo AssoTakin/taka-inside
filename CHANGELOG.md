@@ -12,6 +12,8 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 ### Corrigé
 - **Aperçu de partage cassé** : `og:image` pointait sur `/og-image.jpg`, chemin qui n'existait pas et renvoyait la page de garde en `text/html` (33 Ko de HTML présenté comme image). Une carte Open Graph brandée 1200×630 (`frontend/public/og-image.png` et `.jpg`, 50 Ko) est désormais servie avec le bon `Content-Type` ; le logo carré (500×500) n'est plus annoncé comme une image 1200×630.
 - **Titres SEO à double marque** : les pages dont le titre CMS contient déjà « … Taka Inside » sans séparateur (`MC Takin — Hip-hop engagé | Label Musical Taka Inside`) produisaient « … | Taka Inside | Taka Inside ». `pageTitle()` retire maintenant tout suffixe marque, séparateur ou non, et de façon répétée ; couvert par `__tests__/lib/seo.test.ts`.
+- **Pages artiste et produit** : elles composaient leur titre à la main (`… | Label Musical Taka Inside`, `… — Boutique Taka Inside`) sans passer par `pageTitle()`, d'où le doublon systématique. Elles utilisent désormais l'helper.
+- **Gate et assets de partage** : le proxy réécrivait `/og-image.jpg` et `/apple-touch-icon.png` vers la page « site en construction » (`200 text/html`). Ces chemins, comme `sitemap.xml` et `robots.txt`, sont désormais exclus du gate — sans quoi aucun aperçu social ne peut fonctionner pendant la construction.
 
 ## [0.9.5] - 2026-12-22
 

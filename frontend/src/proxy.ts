@@ -30,6 +30,8 @@ export async function proxy(request: NextRequest) {
     pathname === "/robots.txt" ||
     pathname === "/manifest.webmanifest" ||
     pathname.startsWith("/opengraph-image") ||
+    pathname.startsWith("/og-image") ||
+    pathname === "/apple-touch-icon.png" ||
     pathname.startsWith("/apple-icon");
 
   if (isPublicPath) {

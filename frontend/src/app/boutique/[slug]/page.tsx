@@ -5,6 +5,7 @@ import { fetchStrapiList } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
 import { toPublicMediaUrl } from "@/lib/media";
 import { resolveProductImage } from "@/lib/product-images";
+import { pageTitle } from "@/lib/seo";
 import AddToCartButton from "./AddToCartButton";
 import SupportButton from "./SupportButton";
 
@@ -88,7 +89,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const product = await getProduct(slug);
   if (!product) return { title: "Produit non trouvé — Taka Inside" };
   return {
-    title: `${product.nom} — Boutique Taka Inside`,
+    title: pageTitle(`${product.nom} — Boutique Taka Inside`),
     description: product.description || `Achetez ${product.nom} à ${formatPrice(product.prix)}`,
   };
 }

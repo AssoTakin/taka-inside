@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { pageTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
@@ -66,7 +67,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const nom = asString(artiste.nom);
   const genre = asString(artiste.genre_musical || artiste.genre);
   return {
-    title: `${nom}${genre ? ` — ${genre}` : ""} | Label Musical Taka Inside`,
+    title: pageTitle(`${nom}${genre ? ` — ${genre}` : ""} | Label Musical Taka Inside`),
     description: `Découvrez ${nom}, artiste du label Taka Inside. Biographie, discographie, actualités et concerts.`,
   };
 }

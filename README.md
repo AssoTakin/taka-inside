@@ -255,6 +255,10 @@ côté serveur. Sans `INTERNAL_EMAIL_SECRET` configurée, la route refuse tout e
   aperçus de partage cassent.
 - Ne jamais annoncer un logo carré comme une image 1200×630 : les plateformes
   recadrent et l'aperçu devient illisible.
+- Le proxy « site en construction » exclut `/og-image*`, `/apple-touch-icon.png`,
+  `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest` : sans cette exception,
+  ces fichiers renvoient la page de garde en `text/html` et cassent les robots
+  comme les aperçus de partage.
 
 ## Suivi
 
