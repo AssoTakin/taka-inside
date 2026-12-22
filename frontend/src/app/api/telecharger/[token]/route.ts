@@ -219,12 +219,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const { token } = await params;
 
   try {
-    const res = await fetch(
-      `${strapiUrl}/api/commandes?filters[token_telechargement][$eq]=${encodeURIComponent(token)}&pagination[pageSize]=1`,
-      { headers: authHeaders, cache: "no-store" },
-    );
-    if (!res.ok) {
-      console.error("[Download] Strapi commande:", res.status);
+    // Un hoquet de Strapi (5xx, coupure) ne doit pas se traduire par un 502 devant
+    // l'acheteur : une seconde tentative suffit à absorber ces incidents courts.
+    let res: Response | null = null;
+    for (let essai = 0; essai < 2; essai++) {
+      try {
+        const tentative = await fetch(
+          `${strapiUrl}/api/commandes?filters[token_telechargement][$eq]=${encodeURIComponent(token)}&pagination[pageSize]=1`,
+          { headers: authHeaders, cache: "no-store" },
+        );
+        if (tentative.ok || tentative.status < 500) {
+          res = tentative;
+          break;
+        }
+        console.error("[Download] Strapi commande:", tentative.status);
+      } catch (error) {
+        console.error("[Download] Strapi commande:", error);
+      }
+      if (essai === 0) await new Promise((suite) => setTimeout(suite, 250));
+    }
+    if (!res || !res.ok) {
       return NextResponse.json({ error: "Erreur serveur" }, { status: 502 });
     }
 
