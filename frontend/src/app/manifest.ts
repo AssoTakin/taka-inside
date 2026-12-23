@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Taka Inside — L'Art au Service de l'Humain",
     short_name: "Taka Inside",
     description:
-      "Association loi 1901 (Marseille, France) qui promeut les musiques, les arts et les cultures du Bénin à travers le monde.",
+      "Association culturelle loi 1901 reconnue d'intérêt général — la culture béninoise comme pont entre les peuples. Éditrice de Made In Bénin Radio.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -134,7 +134,7 @@
 
 ## 1. Vision produit
 
-**Taka Inside** est une association culturelle à but non lucratif de loi 1901, déclarée en France (Marseille, 13008) — *L'Art au Service de l'Humain*. Elle promeut les musiques, les arts et les cultures du Bénin à travers le monde ; elle n'est pas une association de droit béninois.
+**Taka Inside (Takin)** est une association culturelle de loi 1901, enregistrée en France et reconnue d'intérêt général (rescrit fiscal DGFiP, art. 200 et 238 bis du CGI) — *L'Art au Service de l'Humain*. En œuvrant pour la culture béninoise, elle veut bâtir des ponts entre les peuples ; elle pilote depuis plusieurs années le projet **Made In Bénin Radio**. Ce n'est pas une association de droit béninois — ne jamais écrire « association béninoise », et jamais « reconnue d'utilité publique ».
 
 Son site web officiel a pour vocation de :
 - Présenter l'association, ses projets et son équipe
