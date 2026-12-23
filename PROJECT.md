@@ -134,9 +134,7 @@
 
 ## 1. Vision produit
 
-## 1. Vision produit
-
-**Taka Inside** est une association culturelle béninoise — *L'Art au Service de l'Humain*.
+**Taka Inside** est une association culturelle à but non lucratif de loi 1901, déclarée en France (Marseille, 13008) — *L'Art au Service de l'Humain*. Elle promeut les musiques, les arts et les cultures du Bénin à travers le monde ; elle n'est pas une association de droit béninois.
 
 Son site web officiel a pour vocation de :
 - Présenter l'association, ses projets et son équipe
