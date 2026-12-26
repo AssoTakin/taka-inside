@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { clearStrapiCache } from "@/lib/api";
 
 /**
  * Purge à la demande du cache ISR / Data Cache adossé à Strapi.
@@ -47,8 +48,12 @@ async function handle(req: NextRequest) {
   const paths = url.searchParams.getAll("path").map((p) => p.trim()).filter(Boolean);
 
   // 1. Purge de tout le contenu CMS (toutes les requêtes Strapi portent le tag "strapi").
+  //    `clearStrapiCache()` vide aussi le cache mémoire de l'instance courante : sans lui,
+  //    un rendu déclenché juste après la purge pouvait encore relire une réponse vieille
+  //    de 10 s dans la mémoire du processus.
   let tagPurged = false;
   try {
+    clearStrapiCache();
     revalidateTag("strapi", { expire: 0 });
     tagPurged = true;
   } catch (err) {
