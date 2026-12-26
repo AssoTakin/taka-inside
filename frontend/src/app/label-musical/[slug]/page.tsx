@@ -95,7 +95,7 @@ async function fetchArtiste(slug: string) {
     "populate[concerts]": "true",
     "populate[produits_lies][populate]": "*",
   });
-  const artistesData = await fetchStrapiList(`artistes?${qs.toString()}`, { revalidate: 30 });
+  const artistesData = await fetchStrapiList(`artistes?${qs.toString()}`, { revalidate: 10 });
   const artistes: Artiste[] = artistesData && Array.isArray(artistesData) ? (artistesData as unknown as Artiste[]) : [];
   const lower = wanted.toLowerCase();
   return (

@@ -194,10 +194,12 @@ Les pages publiques sont pré-rendues (ISR). Une publication dans Strapi (`publi
 **immédiatement** visible dans l'API publique, mais la page HTML peut encore servir la version
 précédente pendant la fenêtre de revalidation :
 
-- fiche artiste `/label-musical/<slug>` : `revalidate = 30` (page **et** fetch) ;
-- reste du site : Data Cache Next à **60 s** par défaut (`frontend/src/lib/api.ts`), cache mémoire
-  SSR de **10 s** par instance, plus une revalidation en arrière-plan (la première visite après
-  l'expiration peut encore recevoir la copie précédente, la suivante est à jour).
+- fiche artiste `/label-musical/<slug>` : fenêtre ISR **10 s** (`revalidate = 30` sur la page, mais
+  le fetch du CMS à 10 s tire la fenêtre effective à 10 s) ;
+- reste du site : Data Cache Next à **60 s** par défaut (`frontend/src/lib/api.ts`), plus une
+  revalidation en arrière-plan (la première visite après l'expiration peut encore recevoir la
+  copie précédente, la suivante est à jour). Il n'y a **plus** de cache mémoire par instance :
+  il divergeait d'une instance serverless à l'autre et rendait les purges partielles.
 
 Pour ne pas attendre, purger tout de suite :
 

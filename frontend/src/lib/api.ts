@@ -17,9 +17,11 @@ export async function fetchStrapi(
   return fetchStrapiList(endpoint, options);
 }
 
-// Cache simple pour SSR (évite les re-fetch en boucle)
+// Pas de cache mémoire par instance : il divergeait d'une instance serverless à l'autre, donc
+// /api/revalidate ne pouvait pas être immédiat (une instance servait encore sa copie de 10 s).
+// La mutualisation est assurée par le Data Cache de Next (`next.revalidate` + tag `strapi`).
 const serverCache = new Map<string, { data: unknown; ts: number }>();
-const SSR_CACHE_MS = 10_000; // 10 s : une publication dans Strapi doit se voir vite
+const SSR_CACHE_MS = 0;
 
 /** Vide le cache SSR (tests, ou après une mise à jour de contenu urgente). */
 export function clearStrapiCache(): void {
@@ -42,6 +44,7 @@ export async function fetchStrapiList(
   const data = (json as Record<string, unknown>).data;
   const result = Array.isArray(data) ? data as Record<string, unknown>[] : null;
   serverCache.set(cacheKey, { data: result, ts: Date.now() });
+  if (SSR_CACHE_MS === 0) serverCache.clear();
   return result;
 }
 
