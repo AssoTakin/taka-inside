@@ -9,7 +9,7 @@ import { pageTitle } from "@/lib/seo";
 import AddToCartButton from "./AddToCartButton";
 import SupportButton from "./SupportButton";
 
-export const revalidate = 60; // ISR : rafraîchit la page toutes les 60s max
+export const revalidate = 30; // ISR : fenêtre alignée sur le Data Cache CMS (30 s)
 
 const API_BASE = process.env.NEXT_PUBLIC_STRAPI_API_URL || "https://taka-inside-production.up.railway.app";
 

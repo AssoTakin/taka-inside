@@ -196,10 +196,13 @@ précédente pendant la fenêtre de revalidation :
 
 - fiche artiste `/label-musical/<slug>` : fenêtre ISR **10 s** (`revalidate = 10` sur la page et sur
   le fetch du CMS) ;
-- reste du site : Data Cache Next à **60 s** par défaut (`frontend/src/lib/api.ts`), plus une
-  revalidation en arrière-plan (la première visite après l'expiration peut encore recevoir la
-  copie précédente, la suivante est à jour). Il n'y a **plus** de cache mémoire par instance :
-  il divergeait d'une instance serverless à l'autre et rendait les purges partielles.
+- boutique, pages de contenu, pages légales : Data Cache Next à **30 s** par défaut
+  (`frontend/src/lib/api.ts`), plus une revalidation en arrière-plan (la première visite après
+  l'expiration peut encore recevoir la copie précédente, la suivante est à jour) → **≤ 30 s** ;
+- `sitemap.xml` : 1 h, mais purgé par `/api/revalidate`.
+
+Il n'y a **plus** de cache mémoire par instance : il divergeait d'une instance serverless à
+l'autre et rendait les purges partielles.
 
 Pour ne pas attendre, purger tout de suite :
 
