@@ -58,7 +58,7 @@ function formatDate(dateRaw: string): string {
 }
 
 export const dynamicParams = true;
-export const revalidate = 60;
+export const revalidate = 30;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -73,7 +73,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 async function fetchArtiste(slug: string) {
+  const wanted = (() => {
+    try {
+      return decodeURIComponent(slug).trim();
+    } catch {
+      return slug.trim();
+    }
+  })();
   const qs = new URLSearchParams({
+    // Filtre insensible à la casse côté Strapi : /label-musical/sessi et /label-musical/Sessi
+    // renvoient le même artiste (les slugs du CMS sont capitalisés : « Sessi »).
+    "filters[slug][$eqi]": wanted,
     "populate[photo][fields][0]": "url",
     "populate[photo][fields][1]": "alternativeText",
     "populate[photo_cover][fields][0]": "url",
@@ -85,9 +95,14 @@ async function fetchArtiste(slug: string) {
     "populate[concerts]": "true",
     "populate[produits_lies][populate]": "*",
   });
-  const artistesData = await fetchStrapiList(`artistes?${qs.toString()}`);
+  const artistesData = await fetchStrapiList(`artistes?${qs.toString()}`, { revalidate: 30 });
   const artistes: Artiste[] = artistesData && Array.isArray(artistesData) ? (artistesData as unknown as Artiste[]) : [];
-  return artistes.find((a) => (a.slug && a.slug === slug) || a.documentId === slug) || null;
+  const lower = wanted.toLowerCase();
+  return (
+    artistes.find(
+      (a) => (a.slug && a.slug.toLowerCase() === lower) || a.documentId === wanted || a.documentId === slug
+    ) || null
+  );
 }
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {

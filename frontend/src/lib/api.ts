@@ -19,7 +19,7 @@ export async function fetchStrapi(
 
 // Cache simple pour SSR (évite les re-fetch en boucle)
 const serverCache = new Map<string, { data: unknown; ts: number }>();
-const SSR_CACHE_MS = 60_000; // 60 secondes
+const SSR_CACHE_MS = 10_000; // 10 s : une publication dans Strapi doit se voir vite
 
 /** Vide le cache SSR (tests, ou après une mise à jour de contenu urgente). */
 export function clearStrapiCache(): void {
@@ -98,8 +98,10 @@ async function _fetchStrapiRaw(
       headers['Authorization'] = `Bearer ${cleanToken}`;
     }
 
+    // `tags: ['strapi']` permet à /api/revalidate de purger d'un coup tout le contenu CMS.
+    // Défaut 60 s (et non 300 s) : une publication dans Strapi devient visible en ~1 min.
     const res = await fetch(url, {
-      next: { revalidate: options?.revalidate ?? 300 },
+      next: { revalidate: options?.revalidate ?? 60, tags: ["strapi"] },
       headers,
       signal: AbortSignal.timeout(8000),
     });

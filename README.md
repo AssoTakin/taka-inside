@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-23 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-26 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -90,6 +90,7 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `FEDA_API_KEY` / `FEDA_*` | Mobile Money (optionnel) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | e-mails transactionnels |
 | `NEXT_PUBLIC_SITE_URL` | URL canonique (`https://takainside.org`) |
+| `REVALIDATE_SECRET` | secret partagé exigé par `/api/revalidate` (purge ISR à la demande). Absent → l'endpoint répond `503` (échec fermé) |
 
 > Aucun secret n'est commité. Les valeurs de production vivent dans Vercel → Settings → Environment Variables.
 
@@ -186,6 +187,37 @@ node scripts/seed-site-config.mjs      # identité légale + textes du footer ; 
 
 Les scripts lisent `STRAPI_API_TOKEN` dans l'environnement (`~/.hermes/profiles/taka-inside/.env`
 en local) et relisent l'entrée après écriture pour vérifier que les valeurs sont bien appliquées.
+
+### Publier dans Strapi : délai de mise en ligne, purge immédiate
+
+Les pages publiques sont pré-rendues (ISR). Une publication dans Strapi (`publishedAt` posé) est
+**immédiatement** visible dans l'API publique, mais la page HTML peut encore servir la version
+précédente pendant la fenêtre de revalidation :
+
+- fiche artiste `/label-musical/<slug>` : `revalidate = 30` (page **et** fetch) ;
+- reste du site : Data Cache Next à **60 s** par défaut (`frontend/src/lib/api.ts`), cache mémoire
+  SSR de **10 s** par instance, plus une revalidation en arrière-plan (la première visite après
+  l'expiration peut encore recevoir la copie précédente, la suivante est à jour).
+
+Pour ne pas attendre, purger tout de suite :
+
+```bash
+set -a; source ~/.hermes/profiles/taka-inside/.env; set +a   # REVALIDATE_SECRET
+curl "https://takainside.org/api/revalidate?secret=$REVALIDATE_SECRET"
+curl "https://takainside.org/api/revalidate?secret=$REVALIDATE_SECRET&path=/label-musical/Sessi"
+```
+
+Sans `path`, tout le site est purgé (layout racine) et tout le contenu CMS (tag `strapi`).
+Avec `path` (répétable), seules les routes citées sont purgées.
+
+Deux pièges à connaître avant de conclure « la page ne se met pas à jour » :
+
+1. **Brouillon vs publié.** « Enregistrer » dans l'admin Strapi écrit un brouillon ; seul
+   « Publier » (ou `publishedAt` non nul) alimente l'API publique. Contrôle :
+   `GET /api/artistes?status=draft` doit montrer les mêmes valeurs que la version publiée.
+2. **Casse du slug.** Les slugs du CMS sont capitalisés (`Sessi`, `Bmg-yari`) et la recherche se
+   fait avec `filters[slug][$eqi]` : une URL tapée en minuscules (`/label-musical/sessi`) affiche
+   le même artiste au lieu d'un `404`.
 
 ## CMS — types de contenu
 
