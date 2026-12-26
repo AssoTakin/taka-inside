@@ -5,6 +5,17 @@ Toutes les modifications notables du projet Taka Inside sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.10.0] - 2026-12-26
+
+### Ajouté
+- **Textes de section éditables dans Strapi.** Les messages affichés par défaut (« Aucune actualité pour le moment. Revenez bientôt ! », « Aucun artiste pour le moment… », « Aucun produit disponible… ») et les surtitres de section (« Artistes du label », « Actualités du label ») étaient **codés en dur** dans les composants : impossible de les modifier sans déploiement. Ils sont désormais des champs du CMS, avec repli sur le texte actuel tant qu'ils sont vides :
+  - single type **Page Label Musical** → `artistsSectionEyebrow`, `actualitesSectionEyebrow`, `artistsEmptyText`, `actualitesEmptyText` ;
+  - collection **Page Content** → `emptyText` (message d'une liste vide, utilisé par la boutique).
+  Modifier le texte dans Strapi suffit ; le site suit en ≤ 10 s (aucun code à toucher, aucun redéploiement).
+
+### Modifié
+- **`/label-musical` et `/boutique` lisent ces champs** avec repli sur les valeurs historiques : aucune page ne change d'apparence tant que les champs restent vides.
+
 ## [Unreleased]
 
 ### Ajouté

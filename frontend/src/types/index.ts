@@ -199,6 +199,10 @@ export interface LabelMusicalPage {
   artistsSectionCta?: CtaButton;
   artistsSectionCtaThreshold?: number;
   artistsPerRow?: number;
+  artistsSectionEyebrow?: string;
+  actualitesSectionEyebrow?: string;
+  artistsEmptyText?: string;
+  actualitesEmptyText?: string;
   actualitesSectionTitle?: string;
   actualitesSectionDescription?: string;
   actualites?: Actualite[];

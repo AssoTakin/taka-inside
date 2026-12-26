@@ -159,6 +159,13 @@ export default async function LabelMusicalPage() {
     secondaryCta: { label: "En savoir plus", link: "/association", style: "outline" },
   };
   const artistFallbackLabel = page?.artistFallbackLabel || "Artiste";
+  // Textes par défaut pilotés depuis Strapi (Page Label Musical) : plus besoin de toucher au code.
+  const artistsSectionEyebrow = (page?.artistsSectionEyebrow || "").trim() || "Artistes du label";
+  const actualitesSectionEyebrow = (page?.actualitesSectionEyebrow || "").trim() || "Actualités du label";
+  const artistsEmptyText =
+    (page?.artistsEmptyText || "").trim() || "Aucun artiste pour le moment. Revenez bientôt !";
+  const actualitesEmptyText =
+    (page?.actualitesEmptyText || "").trim() || "Aucune actualité pour le moment. Revenez bientôt !";
 
   const heroBgUrl = hero?.backgroundImage
     ? getImageUrl(hero.backgroundImage as unknown as { url: string } | null)
@@ -224,7 +231,7 @@ export default async function LabelMusicalPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Artistes du label</span>
+              <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">{artistsSectionEyebrow}</span>
               <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--color-foreground)] mt-2">{artistsSectionTitle}</h2>
               {artistsSectionDescription && (
                 <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(artistsSectionDescription)}</div>
@@ -235,7 +242,7 @@ export default async function LabelMusicalPage() {
 
           {artistes.length === 0 && (
             <div className="text-center py-12 bg-[var(--color-card)] rounded-2xl border border-[var(--color-border)]">
-              <p className="text-[var(--color-muted)]">Aucun artiste pour le moment. Revenez bientôt !</p>
+              <p className="text-[var(--color-muted)]">{artistsEmptyText}</p>
             </div>
           )}
 
@@ -282,7 +289,7 @@ export default async function LabelMusicalPage() {
       <section id="actualites" className="py-16 md:py-24 bg-[var(--color-card)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10">
-            <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">Actualités du label</span>
+            <span className="text-taka-red text-sm font-semibold uppercase tracking-wider">{actualitesSectionEyebrow}</span>
             <h2 className="font-display text-3xl md:text-4xl font-bold text-[var(--color-foreground)] mt-2">{actualitesSectionTitle}</h2>
             {actualitesSectionDescription && (
               <div className="text-[var(--color-muted)] mt-3 max-w-2xl">{renderRichText(actualitesSectionDescription)}</div>
@@ -291,7 +298,7 @@ export default async function LabelMusicalPage() {
 
           {actualites.length === 0 ? (
             <div className="text-center py-12 bg-[var(--color-background)] rounded-2xl border border-[var(--color-border)]">
-              <p className="text-[var(--color-muted)]">Aucune actualité pour le moment. Revenez bientôt !</p>
+              <p className="text-[var(--color-muted)]">{actualitesEmptyText}</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

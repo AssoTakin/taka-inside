@@ -24,6 +24,10 @@
     "subtitle": {
       "type": "string"
     },
+    "emptyText": {
+      "type": "text",
+      "description": "Message affiché quand la page n'a aucun élément à lister (ex. boutique vide)"
+    },
     "content": {
       "type": "blocks"
     },

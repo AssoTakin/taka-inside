@@ -227,6 +227,20 @@ Deux pièges à connaître avant de conclure « la page ne se met pas à jour »
    Routes concernées : `label-musical/[slug]`, `boutique/[slug]`, `projets/[slug]`,
    `(pages)/[slug]` (page-contents), `legal-pages`, plus l'API `benevole`.
 
+### Modifier les textes « par défaut » du site (sans déploiement)
+
+Les messages de liste vide et les surtitres de section sont des champs Strapi, pas du code. Dans l'admin Strapi (`https://taka-inside-production.up.railway.app/admin`), **Content Manager** :
+
+| Texte affiché | Où l'éditer |
+| --- | --- |
+| « Actualités du label » (surtitre) | **Page Label Musical** → `actualitesSectionEyebrow` |
+| « Aucune actualité pour le moment. Revenez bientôt ! » | **Page Label Musical** → `actualitesEmptyText` |
+| « Artistes du label » (surtitre) | **Page Label Musical** → `artistsSectionEyebrow` |
+| « Aucun artiste pour le moment. Revenez bientôt ! » | **Page Label Musical** → `artistsEmptyText` |
+| « Aucun produit disponible pour le moment. » | **Page Content** → entrée `boutique` → `emptyText` |
+
+Champ vide = texte par défaut du code (comportement identique à avant). Une fois rempli, le changement est visible en ≤ 10 s, ou immédiatement via `/api/revalidate`. Les **actualités** elles-mêmes ne sont pas un texte : ce sont des entrées de la section *Actualités* du single type **Page Label Musical** (bouton « Add an entry ») — tant qu'il n'y en a aucune, c'est le message vide qui s'affiche.
+
 ### Garde-fou automatique : réconciliation CMS ↔ site
 
 Une régression sur cette chaîne (cache, casse, contenu non publié) se voit en une commande :

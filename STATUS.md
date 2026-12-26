@@ -14,9 +14,10 @@
 | Page commande | ✅ `/commande/<id>` relue sans cache (`revalidate: 0`) : un statut de paiement ne peut plus rester « en attente » 30 s |
 | Garde-fou automatique | ✅ `frontend/scripts/cms-reconciliation.mjs` (`npm run check:cms`) : **12 vérifications, 0 écart** en prod ; lancé toutes les 3 h par `.github/workflows/cms-reconciliation.yml` (secret `STRAPI_API_TOKEN`), run manuel `51939558903` **success** — le run pré-déploiement `51938711336` avait échoué sur les sondes de casse, ce qui prouve que le garde-fou détecte bien la régression |
 | État des contenus de test | ✅ `Bmg-yari` → `genre_musical` = « Hip-hop » (brouillon et publié identiques, même `updatedAt`) ; `/contact` sous-titre d'origine restauré |
-| Documentation | ✅ `README.md` (« Publier dans Strapi », pièges, garde-fou) + `CHANGELOG.md` `[Unreleased]` |
+| Textes « par défaut » éditables | ✅ les messages de liste vide et surtitres de `/label-musical` et `/boutique` sont des champs CMS (`artistsEmptyText`, `actualitesEmptyText`, `artistsSectionEyebrow`, `actualitesSectionEyebrow`, `page-contents.emptyText`) ; repli sur le texte historique tant qu'ils sont vides |
+| Documentation | ✅ `README.md` (« Publier dans Strapi », « Modifier les textes par défaut », pièges, garde-fou) + `CHANGELOG.md` 0.10.0 |
 | Commits | `7e252a2`, `8988c10`, `2b4184b`, `6c91e4b`, `4fcd0aa`, `e2ffe86`, `71707e7` — prod `dpl_EKr59pLZxSBE4SiEEosSW1e7bFD4` |
-| Version | **0.9.9** |
+| Version | **0.10.0** |
 
 ## Session : 2026-12-22 · boutique — retrait du T-Shirt
 

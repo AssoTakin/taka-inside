@@ -115,6 +115,10 @@ export default async function BoutiquePage() {
       : DEFAULT_DESCRIPTION;
   const title =
     typeof pageData.title === "string" && pageData.title.trim() ? pageData.title.trim() : "Notre Boutique";
+  const emptyText =
+    typeof pageData.emptyText === "string" && pageData.emptyText.trim()
+      ? pageData.emptyText.trim()
+      : "Aucun produit disponible pour le moment.";
 
   return (
     <SiteLayout>
@@ -141,7 +145,7 @@ export default async function BoutiquePage() {
 
           {products.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-[var(--color-muted)]">Aucun produit disponible pour le moment.</p>
+              <p className="text-[var(--color-muted)]">{emptyText}</p>
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

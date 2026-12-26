@@ -53,6 +53,26 @@
       "max": 4,
       "description": "Nombre de cartes artistes par ligne sur desktop"
     },
+    "artistsSectionEyebrow": {
+      "type": "string",
+      "default": "Artistes du label",
+      "description": "Petit texte au-dessus du titre de la section artistes"
+    },
+    "actualitesSectionEyebrow": {
+      "type": "string",
+      "default": "Actualités du label",
+      "description": "Petit texte au-dessus du titre de la section actualités"
+    },
+    "artistsEmptyText": {
+      "type": "text",
+      "default": "Aucun artiste pour le moment. Revenez bientôt !",
+      "description": "Message affiché quand aucun artiste n'est publié"
+    },
+    "actualitesEmptyText": {
+      "type": "text",
+      "default": "Aucune actualité pour le moment. Revenez bientôt !",
+      "description": "Message affiché quand aucune actualité n'est saisie"
+    },
     "actualitesSectionTitle": {
       "type": "string",
       "default": "Nos actualités"
