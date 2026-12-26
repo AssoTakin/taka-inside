@@ -1,5 +1,21 @@
 # STATUS — Taka Inside
 
+## Session : 2026-12-26 · « j'ai publié dans Strapi, la page ne se met pas à jour »
+
+| Domaine | État |
+| --- | --- |
+| Cause | ✅ **cache, pas bug** : Data Cache Next à 300 s par défaut + `revalidate = 60` de la page + cache mémoire 60 s → jusqu'à ~5 min de retard. Le contenu Strapi était déjà à jour, le HTML était servi depuis le cache |
+| Data Cache par défaut | ✅ 300 s → **60 s**, toutes les requêtes Strapi portent le tag `strapi` |
+| Cache mémoire per-instance | ✅ **supprimé** (il divergeait d'une instance serverless à l'autre : aucune purge ne pouvait être immédiate) |
+| Fiche artiste `/label-musical/<slug>` | ✅ fenêtre ISR **10 s** (fetch CMS 10 s) — mesuré en production |
+| Publication → visible | ✅ mesuré : **3 s** sans purge ; **2 s** après purge |
+| `GET\|POST /api/revalidate` | ✅ purge à la demande, secret `REVALIDATE_SECRET` (Vercel prod/preview/dev), échec fermé `401`/`503` |
+| Slug insensible à la casse | ✅ `/label-musical/sessi` → **200** (était 404) ; `filters[slug][$eqi]` comme `projets/[slug]` |
+| Contenu de test | ✅ retiré : `Bmg-yari` remis à « Hip-hop engagé », page vérifiée sans résidu |
+| Documentation | ✅ `README.md` (« Publier dans Strapi : délai de mise en ligne, purge immédiate ») + `CHANGELOG.md` `[Unreleased]` |
+| Commits | `7e252a2`, `8988c10`, `2b4184b` — prod `dpl_nRCwp7BZdxgVkrMbovM1ChSnUpjg` |
+| Version | **0.9.9** |
+
 ## Session : 2026-12-22 · boutique — retrait du T-Shirt
 
 | Domaine | État |
@@ -204,4 +220,4 @@
 
 ---
 
-*Dernière mise à jour : 2026-12-15 — Hermes (profil taka-inside)*
+*Dernière mise à jour : 2026-12-26 — Hermes (profil taka-inside)*
