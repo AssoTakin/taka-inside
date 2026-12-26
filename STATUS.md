@@ -4,16 +4,18 @@
 
 | Domaine | État |
 | --- | --- |
-| Cause | ✅ **cache, pas bug** : Data Cache Next à 300 s par défaut + `revalidate = 60` de la page + cache mémoire 60 s → jusqu'à ~5 min de retard. Le contenu Strapi était déjà à jour, le HTML était servi depuis le cache |
-| Data Cache par défaut | ✅ 300 s → **60 s**, toutes les requêtes Strapi portent le tag `strapi` |
-| Cache mémoire per-instance | ✅ **supprimé** (il divergeait d'une instance serverless à l'autre : aucune purge ne pouvait être immédiate) |
-| Fiche artiste `/label-musical/<slug>` | ✅ fenêtre ISR **10 s** (fetch CMS 10 s) — mesuré en production |
-| Publication → visible | ✅ mesuré : **3 s** sans purge ; **2 s** après purge |
-| `GET\|POST /api/revalidate` | ✅ purge à la demande, secret `REVALIDATE_SECRET` (Vercel prod/preview/dev), échec fermé `401`/`503` |
-| Slug insensible à la casse | ✅ `/label-musical/sessi` → **200** (était 404) ; `filters[slug][$eqi]` comme `projets/[slug]` |
-| Contenu de test | ✅ retiré : `Bmg-yari` remis à « Hip-hop engagé », page vérifiée sans résidu |
-| Documentation | ✅ `README.md` (« Publier dans Strapi : délai de mise en ligne, purge immédiate ») + `CHANGELOG.md` `[Unreleased]` |
-| Commits | `7e252a2`, `8988c10`, `2b4184b` — prod `dpl_nRCwp7BZdxgVkrMbovM1ChSnUpjg` |
+| Cause | ✅ **cache, pas bug de connexion Strapi ↔ site** : Data Cache Next à 300 s par défaut + `revalidate = 60` de la page + cache mémoire 60 s par instance → jusqu'à ~5 min de retard. Le contenu Strapi était déjà publié (brouillon et publié au même `updatedAt`), seul le HTML sortait du cache |
+| Data Cache par défaut (`api.ts`) | ✅ 300 s → 60 s → **10 s** ; toutes les requêtes Strapi portent le tag `strapi` |
+| Cache mémoire per-instance | ✅ **supprimé** (`serverCache`, `SSR_CACHE_MS`) : il divergeait d'une instance serverless à l'autre, aucune purge ne pouvait être immédiate |
+| Fenêtres par route | ✅ fiche artiste **10 s**, fiche produit **10 s**, pages de contenu **10 s**, pages légales **30 s**, `sitemap.xml` 1 h mais purgé |
+| Publication → visible (mesuré en prod) | ✅ `/contact` **13,7 s** (26 s puis 33 s avant resserrage à 10 s) ; fiche artiste `/label-musical/Bmg-yari` **1,4 s** ; purge **1,6 s** |
+| `GET\|POST /api/revalidate` | ✅ purge à la demande (`REVALIDATE_SECRET`), échec fermé `401`/`503`, purge aussi `/sitemap.xml` |
+| Slug insensible à la casse **partout** | ✅ `filters[slug][$eqi]` + `normalizeSlug()` sur artiste, **produit**, **page-contents**, **legal-pages** et l'API `benevole` : `/label-musical/sessi`, `/boutique/KIKOKO`, `/CONTACT`, `/DEVENIR-BENEVOLE` → **200** (404 avant) |
+| Page commande | ✅ `/commande/<id>` relue sans cache (`revalidate: 0`) : un statut de paiement ne peut plus rester « en attente » 30 s |
+| Garde-fou automatique | ✅ `frontend/scripts/cms-reconciliation.mjs` (`npm run check:cms`) : **12 vérifications, 0 écart** en prod ; lancé toutes les 3 h par `.github/workflows/cms-reconciliation.yml` (secret `STRAPI_API_TOKEN`), run manuel `51939558903` **success** — le run pré-déploiement `51938711336` avait échoué sur les sondes de casse, ce qui prouve que le garde-fou détecte bien la régression |
+| État des contenus de test | ✅ `Bmg-yari` → `genre_musical` = « Hip-hop » (brouillon et publié identiques, même `updatedAt`) ; `/contact` sous-titre d'origine restauré |
+| Documentation | ✅ `README.md` (« Publier dans Strapi », pièges, garde-fou) + `CHANGELOG.md` `[Unreleased]` |
+| Commits | `7e252a2`, `8988c10`, `2b4184b`, `6c91e4b`, `4fcd0aa`, `e2ffe86`, `71707e7` — prod `dpl_EKr59pLZxSBE4SiEEosSW1e7bFD4` |
 | Version | **0.9.9** |
 
 ## Session : 2026-12-22 · boutique — retrait du T-Shirt
@@ -182,12 +184,14 @@
 | Bucket R2 | `taka-inside-digital` (privé) |
 | Domaine | `takainside.org` (seul domaine officiel) |
 | Gate | `?preview=taka2026` — interrupteur `GATE_ENABLED` dans `proxy.ts` |
+| Garde-fou CMS ↔ site | `.github/workflows/cms-reconciliation.yml` (toutes les 3 h, secret de dépôt `STRAPI_API_TOKEN`) → `frontend/scripts/cms-reconciliation.mjs` |
 | Conformité commande | ✅ CGV + renoncement numérique, contrôlés côté serveur |
 
 ### Variables Vercel (production)
 
 `STRAPI_API_TOKEN`, `NEXT_PUBLIC_STRAPI_API_TOKEN`, `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`,
-`STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `FEDA_*`, `VERCEL_FORCE_NO_BUILD_CACHE=1`, `VERCEL_TOKEN`.
+`STRIPE_WEBHOOK_SECRET`, `RESEND_API_KEY`, `REVALIDATE_SECRET` (purge `/api/revalidate`, sonde `401` sans secret),
+`FEDA_*`, `VERCEL_FORCE_NO_BUILD_CACHE=1`, `VERCEL_TOKEN`.
 `EMAIL_FROM` non défini → fallback code `Taka Inside <commandes@takainside.org>`.
 `PAYPAL_*` absents (volontairement).
 
