@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "CGV de la boutique Taka Inside : produits, prix, livraison, droit de rétractation et réclamations.",
 };
 
-export const revalidate = 60;
+export const revalidate = 30;
 
 export default async function CGVPage() {
   const { title, sections } = await getLegalPageData("conditions-generales-vente");

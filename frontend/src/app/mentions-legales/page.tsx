@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Mentions légales du site Taka Inside.",
 };
 
-export const revalidate = 60;
+export const revalidate = 30;
 
 export default async function MentionsLegalesPage() {
   const { title, sections } = await getLegalPageData("mentions-legales");

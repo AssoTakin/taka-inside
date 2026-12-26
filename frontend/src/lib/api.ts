@@ -97,7 +97,7 @@ async function _fetchStrapiRaw(
     // `tags: ['strapi']` permet à /api/revalidate de purger d'un coup tout le contenu CMS.
     // Défaut 60 s (et non 300 s) : une publication dans Strapi devient visible en ~1 min.
     const res = await fetch(url, {
-      next: { revalidate: options?.revalidate ?? 30, tags: ["strapi"] },
+      next: { revalidate: options?.revalidate ?? 10, tags: ["strapi"] },
       headers,
       signal: AbortSignal.timeout(8000),
     });

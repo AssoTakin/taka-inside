@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Données personnelles, finalités, durées de conservation et droits RGPD chez Taka Inside.",
 };
 
-export const revalidate = 60;
+export const revalidate = 30;
 
 export default async function PolitiqueConfidentialitePage() {
   const { title, sections } = await getLegalPageData("politique-confidentialite");

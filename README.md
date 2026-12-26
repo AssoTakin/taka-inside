@@ -196,9 +196,10 @@ précédente pendant la fenêtre de revalidation :
 
 - fiche artiste `/label-musical/<slug>` : fenêtre ISR **10 s** (`revalidate = 10` sur la page et sur
   le fetch du CMS) ;
-- boutique, pages de contenu, pages légales : Data Cache Next à **30 s** par défaut
-  (`frontend/src/lib/api.ts`), plus une revalidation en arrière-plan (la première visite après
-  l'expiration peut encore recevoir la copie précédente, la suivante est à jour) → **≤ 30 s** ;
+- boutique, pages de contenu : Data Cache Next à **10 s** par défaut (`frontend/src/lib/api.ts`),
+  plus une revalidation en arrière-plan (la première visite après l'expiration peut encore
+  recevoir la copie précédente, la suivante est à jour) → **≤ 10 s** ;
+- pages légales (CGV, mentions, confidentialité) : **30 s** ;
 - `sitemap.xml` : 1 h, mais purgé par `/api/revalidate`.
 
 Il n'y a **plus** de cache mémoire par instance : il divergeait d'une instance serverless à
