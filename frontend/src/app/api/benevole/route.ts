@@ -48,7 +48,7 @@ async function fetchPageContent(slug: string): Promise<Record<string, unknown> |
   if (!apiUrl) return null;
 
   try {
-    const res = await fetch(`${apiUrl}/api/page-contents?filters[slug][$eq]=${encodeURIComponent(slug)}&status=published`, {
+    const res = await fetch(`${apiUrl}/api/page-contents?filters[slug][$eqi]=${encodeURIComponent(slug)}&status=published`, {
       headers: {
         ...(cleanToken ? { Authorization: `Bearer ${cleanToken}` } : {}),
       },

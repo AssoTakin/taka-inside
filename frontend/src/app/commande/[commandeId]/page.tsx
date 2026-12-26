@@ -19,7 +19,7 @@ async function fetchCommande(commandeId: string) {
           'Content-Type': 'application/json',
           ...(strapiToken ? { 'Authorization': `Bearer ${strapiToken}` } : {}),
         },
-        next: { revalidate: 30 },
+        next: { revalidate: 0 },
       }
     );
     if (!res.ok) return null;

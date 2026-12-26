@@ -194,8 +194,8 @@ Les pages publiques sont pré-rendues (ISR). Une publication dans Strapi (`publi
 **immédiatement** visible dans l'API publique, mais la page HTML peut encore servir la version
 précédente pendant la fenêtre de revalidation :
 
-- fiche artiste `/label-musical/<slug>` : fenêtre ISR **10 s** (`revalidate = 30` sur la page, mais
-  le fetch du CMS à 10 s tire la fenêtre effective à 10 s) ;
+- fiche artiste `/label-musical/<slug>` : fenêtre ISR **10 s** (`revalidate = 10` sur la page et sur
+  le fetch du CMS) ;
 - reste du site : Data Cache Next à **60 s** par défaut (`frontend/src/lib/api.ts`), plus une
   revalidation en arrière-plan (la première visite après l'expiration peut encore recevoir la
   copie précédente, la suivante est à jour). Il n'y a **plus** de cache mémoire par instance :
@@ -217,9 +217,33 @@ Deux pièges à connaître avant de conclure « la page ne se met pas à jour »
 1. **Brouillon vs publié.** « Enregistrer » dans l'admin Strapi écrit un brouillon ; seul
    « Publier » (ou `publishedAt` non nul) alimente l'API publique. Contrôle :
    `GET /api/artistes?status=draft` doit montrer les mêmes valeurs que la version publiée.
-2. **Casse du slug.** Les slugs du CMS sont capitalisés (`Sessi`, `Bmg-yari`) et la recherche se
-   fait avec `filters[slug][$eqi]` : une URL tapée en minuscules (`/label-musical/sessi`) affiche
-   le même artiste au lieu d'un `404`.
+2. **Casse du slug.** Les slugs du CMS sont capitalisés (`Sessi`, `Bmg-yari`) et **toutes** les
+   recherches par slug passent par `filters[slug][$eqi]` (insensible à la casse) + `normalizeSlug()`
+   : `/label-musical/sessi`, `/boutique/KIKOKO` et `/CONTACT` répondent `200` au lieu de `404`.
+   Routes concernées : `label-musical/[slug]`, `boutique/[slug]`, `projets/[slug]`,
+   `(pages)/[slug]` (page-contents), `legal-pages`, plus l'API `benevole`.
+
+### Garde-fou automatique : réconciliation CMS ↔ site
+
+Une régression sur cette chaîne (cache, casse, contenu non publié) se voit en une commande :
+
+```bash
+cd frontend && npm run check:cms        # SITE_URL=http://localhost:3000 pour tester un build local
+```
+
+Le script (`frontend/scripts/cms-reconciliation.mjs`) parcourt **tous** les contenus publiés de
+`artistes`, `produits`, `projets` et `page-contents`, et pour chacun vérifie que :
+
+- la page répond `200` ;
+- le texte du contenu (`nom` / `titre` / `title`) figure dans le HTML servi ;
+- la variante en **MAJUSCULES** du slug répond aussi `200` (sonde de casse) ;
+- le brouillon n'est pas plus récent que la publication (sinon « Publish » n'a pas été cliqué) ;
+- `/api/revalidate` sans secret répond `401`.
+
+Code de sortie `1` au premier écart. Il tourne aussi **tout seul toutes les 3 heures** via
+`.github/workflows/cms-reconciliation.yml` (secret de dépôt `STRAPI_API_TOKEN`) : une régression
+casse le workflow et laisse une trace datée dans l'onglet Actions, au lieu d'attendre qu'un
+visiteur s'en aperçoive. `STRICT_DRAFT=1` transforme un brouillon non publié en échec.
 
 ## CMS — types de contenu
 

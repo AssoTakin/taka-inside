@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import SiteLayout from "@/components/layout/SiteLayout";
-import { fetchStrapiList } from "@/lib/api";
+import { fetchStrapiList, normalizeSlug } from "@/lib/api";
 import { formatPrice } from "@/lib/price";
 import { toPublicMediaUrl } from "@/lib/media";
 import { resolveProductImage } from "@/lib/product-images";
@@ -59,7 +59,10 @@ function resolveImageUrl(image: unknown): string | null {
   return null;
 }
 async function getProduct(slug: string): Promise<Product | null> {
-  const data = await fetchStrapiList(`produits?filters[slug][$eq]=${encodeURIComponent(slug)}&populate=*`);
+  const clean = normalizeSlug(slug);
+  // $eqi : slug insensible à la casse (Strapi peut contenir « T-Shirt-Taka » et le lien circuler
+  // en minuscules). Sans cela, la fiche produit répondait 404 alors que le produit existait.
+  const data = await fetchStrapiList(`produits?filters[slug][$eqi]=${encodeURIComponent(clean)}&populate=*`);
   if (!data || data.length === 0) return null;
   const p = data[0];
   const slugStr = String(p.slug || "");

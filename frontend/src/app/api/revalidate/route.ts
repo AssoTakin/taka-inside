@@ -48,9 +48,8 @@ async function handle(req: NextRequest) {
   const paths = url.searchParams.getAll("path").map((p) => p.trim()).filter(Boolean);
 
   // 1. Purge de tout le contenu CMS (toutes les requêtes Strapi portent le tag "strapi").
-  //    `clearStrapiCache()` vide aussi le cache mémoire de l'instance courante : sans lui,
-  //    un rendu déclenché juste après la purge pouvait encore relire une réponse vieille
-  //    de 10 s dans la mémoire du processus.
+  //    Il n'y a plus de cache mémoire par instance : la purge est donc identique sur toutes
+  //    les instances serverless, sans copie résiduelle dans un processus.
   let tagPurged = false;
   try {
     clearStrapiCache();
@@ -60,7 +59,8 @@ async function handle(req: NextRequest) {
     console.warn("[revalidate] revalidateTag a échoué:", err instanceof Error ? err.message : err);
   }
 
-  // 2. Purge des routes pré-rendues.
+  // 2. Purge des routes pré-rendues (y compris le sitemap, sinon un nouvel artiste reste
+  //    invisible pour Google jusqu'à 1 h).
   const revalidated: string[] = [];
   if (paths.length === 0) {
     revalidatePath("/", "layout");
@@ -71,6 +71,12 @@ async function handle(req: NextRequest) {
       revalidatePath(normalized);
       revalidated.push(normalized);
     }
+  }
+  try {
+    revalidatePath("/sitemap.xml");
+    revalidated.push("/sitemap.xml");
+  } catch (err) {
+    console.warn("[revalidate] sitemap non purgé:", err instanceof Error ? err.message : err);
   }
 
   return NextResponse.json(

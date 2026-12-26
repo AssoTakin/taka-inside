@@ -1,0 +1,40 @@
+name: Réconciliation CMS ↔ site
+
+# Garde-fou : vérifie que tout contenu PUBLIÉ dans Strapi est réellement servi par le site
+# (page 200, texte présent, slug insensible à la casse) et signale les brouillons modifiés
+# mais jamais publiés. Échoue => notification GitHub, et l'historique montre depuis quand.
+#
+# Lancement manuel : onglet Actions → ce workflow → « Run workflow ».
+# Local : cd frontend && npm run check:cms
+
+on:
+  schedule:
+    - cron: "0 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - "frontend/scripts/cms-reconciliation.mjs"
+      - ".github/workflows/cms-reconciliation.yml"
+
+concurrency:
+  group: cms-reconciliation
+  cancel-in-progress: true
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Réconciliation Strapi → site
+        env:
+          SITE_URL: https://takainside.org
+          NEXT_PUBLIC_STRAPI_API_URL: https://taka-inside-production.up.railway.app
+          STRAPI_API_TOKEN: ${{ secrets.STRAPI_API_TOKEN }}
+        run: node frontend/scripts/cms-reconciliation.mjs

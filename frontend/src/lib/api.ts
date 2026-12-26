@@ -17,15 +17,27 @@ export async function fetchStrapi(
   return fetchStrapiList(endpoint, options);
 }
 
-// Pas de cache mémoire par instance : il divergeait d'une instance serverless à l'autre, donc
-// /api/revalidate ne pouvait pas être immédiat (une instance servait encore sa copie de 10 s).
-// La mutualisation est assurée par le Data Cache de Next (`next.revalidate` + tag `strapi`).
-const serverCache = new Map<string, { data: unknown; ts: number }>();
-const SSR_CACHE_MS = 0;
+// Aucun cache mémoire par instance : il divergeait d'une instance serverless à l'autre, donc
+// /api/revalidate ne pouvait jamais être immédiat. La mutualisation est assurée par le Data
+// Cache de Next (`next.revalidate` + tag `strapi`).
+
+/**
+ * Normalise un slug d'URL avant de le comparer à Strapi.
+ * Strapi enregistre parfois des slugs capitalisés (« Sessi », « Bmg-yari ») alors que les liens
+ * circulent en minuscules : sans ce traitement, l'URL en minuscules répondait 404.
+ * Les requêtes Strapi doivent utiliser `filters[slug][$eqi]` (insensible à la casse).
+ */
+export function normalizeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug).trim();
+  } catch {
+    return (slug || '').trim();
+  }
+}
 
 /** Vide le cache SSR (tests, ou après une mise à jour de contenu urgente). */
 export function clearStrapiCache(): void {
-  serverCache.clear();
+  /* plus de cache mémoire : conservé pour compatibilité d'appel depuis /api/revalidate */
 }
 
 /** Fetch a list from Strapi */
@@ -33,19 +45,10 @@ export async function fetchStrapiList(
   endpoint: string,
   options?: { populate?: string; filters?: string; sort?: string; revalidate?: number }
 ): Promise<Record<string, unknown>[] | null> {
-  const cacheKey = endpoint + JSON.stringify(options);
-  const cached = serverCache.get(cacheKey);
-  if (cached && Date.now() - cached.ts < SSR_CACHE_MS) {
-    return cached.data as Record<string, unknown>[] | null;
-  }
-
   const json = await _fetchStrapiRaw(endpoint, options);
   if (!json || typeof json !== 'object') return null;
   const data = (json as Record<string, unknown>).data;
-  const result = Array.isArray(data) ? data as Record<string, unknown>[] : null;
-  serverCache.set(cacheKey, { data: result, ts: Date.now() });
-  if (SSR_CACHE_MS === 0) serverCache.clear();
-  return result;
+  return Array.isArray(data) ? data as Record<string, unknown>[] : null;
 }
 
 /** Fetch a single item from Strapi */
@@ -53,25 +56,15 @@ export async function fetchStrapiSingle(
   endpoint: string,
   options?: { populate?: string; filters?: string; sort?: string; revalidate?: number }
 ): Promise<Record<string, unknown> | null> {
-  const cacheKey = 'single:' + endpoint + JSON.stringify(options);
-  const cached = serverCache.get(cacheKey);
-  if (cached && Date.now() - cached.ts < SSR_CACHE_MS) {
-    return cached.data as Record<string, unknown> | null;
-  }
-
   // Essayer d'abord comme liste (collection), sinon comme single type
   const list = await fetchStrapiList(endpoint, options);
-  if (list && list.length > 0) {
-    serverCache.set(cacheKey, { data: list[0], ts: Date.now() });
-    return list[0];
-  }
+  if (list && list.length > 0) return list[0];
 
   // Single type: data est un objet, pas un tableau
   const json = await _fetchStrapiRaw(endpoint, options);
   if (!json || typeof json !== 'object') return null;
   const data = (json as Record<string, unknown>).data;
   if (data && typeof data === 'object' && !Array.isArray(data)) {
-    serverCache.set(cacheKey, { data: data as Record<string, unknown>, ts: Date.now() });
     return data as Record<string, unknown>;
   }
   return null;
@@ -189,9 +182,10 @@ export async function fetchHomepageLight(): Promise<Record<string, unknown> | nu
   return fetchStrapiSingle('homepage?populate[hero][populate]=*&populate=sections');
 }
 
-/** Fetch a page content by slug */
+/** Fetch a page content by slug (insensible à la casse) */
 export async function fetchPageContent(slug: string): Promise<Record<string, unknown> | null> {
-  return fetchStrapiSingle(`page-contents?filters[slug][$eq]=${slug}&populate=*`);
+  const clean = normalizeSlug(slug);
+  return fetchStrapiSingle(`page-contents?filters[slug][$eqi]=${encodeURIComponent(clean)}&populate=*`);
 }
 
 /** Render richtext field from Strapi to plain text */
@@ -215,9 +209,10 @@ export async function fetchLabelMusicalPage(): Promise<Record<string, unknown> |
   );
 }
 
-/** Fetch a legal page by slug */
+/** Fetch a legal page by slug (insensible à la casse) */
 export async function fetchLegalPage(slug: string): Promise<Record<string, unknown> | null> {
-  return fetchStrapiSingle(`legal-pages?filters[slug][$eq]=${slug}&populate=*`);
+  const clean = normalizeSlug(slug);
+  return fetchStrapiSingle(`legal-pages?filters[slug][$eqi]=${encodeURIComponent(clean)}&populate=*`);
 }
 
 /** Fetch payment methods */
