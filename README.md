@@ -86,6 +86,7 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `STRIPE_SECRET_KEY` / `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | paiement carte |
 | `STRIPE_WEBHOOK_SECRET` | vérification de la signature du webhook Stripe |
 | `INTERNAL_EMAIL_SECRET` | secret partagé exigé par `/api/email/send` (en-tête `x-internal-secret`) |
+| `RECEIPT_VERIFY_SECRET` | secret HMAC des codes de contrôle imprimés sur les reçus de don ; requis en production |
 | `MEDIA_INTERNAL_SECRET` | secret partagé avec Strapi : seul le serveur peut lire un `fichier_numerique` via `/api/media/<clé>` (en-tête `x-media-secret`). Doit être **identique** côté Railway et Vercel |
 | `FEDAPAY_SECRET_KEY` | Mobile Money (FedaPay) — clé secrète serveur. Absente → `/api/fedapay/create-transaction` répond `503` |
 | `FEDAPAY_WEBHOOK_SECRET` | optionnel : vérification de la signature `X-FEDAPAY-SIGNATURE`. Absent → le webhook est traité sans vérification (le règlement relit de toute façon l'état chez FedaPay) |
@@ -423,6 +424,24 @@ La génération échoue **sans bloquer** le remerciement : l'e-mail part quand m
 et l'échec est journalisé (`[Dons] Génération du reçu PDF impossible`). Les pièces
 jointes transitent par `sendTransactionalEmail({ attachments })` → `/api/email/send`
 (`filename`, `content` en base64, `contentType`).
+
+#### Vérifier l'authenticité d'un reçu
+
+Le reçu n'est **pas** signé au sens eIDAS (aucun certificat) : il porte un **code de
+contrôle** calculé par `frontend/src/lib/receipt-verification.ts` —
+`HMAC-SHA256(numéro de reçu | montant à 2 décimales)` avec `RECEIPT_VERIFY_SECRET`,
+tronqué à 8 caractères Crockford (affiché `7K2M-9XQF`) — imprimé sur la ligne
+« Contrôle d'authenticité : https://takainside.org/verifier-recu — code … ».
+
+La page publique `/verifier-recu` (formulaire → `POST /api/verifier-recu`) recherche la
+fiche `dons` par `numero_recu` dans Strapi, **recalcule** le code et compare en temps
+constant. Réponse : montant, date, nom abrégé du donateur — jamais l'e-mail ni l'adresse
+postale. Un faux reçu, même avec un numéro recopié d'un reçu réel, est rejeté. La route
+est limitée à 12 vérifications par minute et par IP.
+
+Sans `RECEIPT_VERIFY_SECRET`, `buildVerificationCode` lève : `donations.ts` attrape
+l'erreur et envoie le reçu **sans** le code (remerciement prioritaire), mais la
+vérification ne peut alors rien valider. La variable est donc requise en production.
 
 ## Paiements
 

@@ -10,6 +10,10 @@ import { strapiUrl, strapiHeaders, sanitizeString } from "@/lib/order-fulfillmen
 import { sendTransactionalEmail } from "@/lib/mailer";
 import { buildDonationThankYou } from "@/lib/donation-email";
 import { buildDonationReceiptPdf, donationReceiptFileName } from "@/lib/don-receipt";
+import {
+  buildVerificationCode,
+  formatVerificationCode,
+} from "@/lib/receipt-verification";
 
 export type DonationContext = {
   transactionId: string;
@@ -168,6 +172,19 @@ export async function createDonation(ctx: DonationContext): Promise<DonationResu
   return { don, created: true, receiptNumber, emailSent };
 }
 
+/**
+ * Code de contrôle imprimé sur le reçu. Si le secret de vérification manque, le
+ * reçu part quand même — sans le code, plutôt que pas de reçu du tout.
+ */
+function verificationCode(receiptNumber: string, montantEur: number): string | null {
+  try {
+    return formatVerificationCode(buildVerificationCode(receiptNumber, montantEur));
+  } catch (err) {
+    console.warn("[Dons] Code de vérification indisponible:", err);
+    return null;
+  }
+}
+
 /** PDF du reçu fiscal, en pièce jointe du mail de remerciement. */
 function buildReceiptAttachment(ctx: DonationContext, receiptNumber: string) {
   try {
@@ -184,6 +201,7 @@ function buildReceiptAttachment(ctx: DonationContext, receiptNumber: string) {
       methode: ctx.provider === "fedapay" ? "Mobile Money (FedaPay)" : "Carte bancaire (Stripe)",
       frequence: ctx.frequence === "mensuel" ? "Mensuel" : "Ponctuel",
       reference: ctx.transactionId.replace(/^stripe_don_|^fedapay_/, ""),
+      codeVerification: verificationCode(receiptNumber, ctx.montantEur),
     });
     return {
       filename: donationReceiptFileName(receiptNumber),

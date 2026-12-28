@@ -11,6 +11,7 @@
  * Helvetica en WinAnsi, encodage déterministe).
  */
 import { LOGO_JPEG_B64, LOGO_JPEG_WIDTH, LOGO_JPEG_HEIGHT } from "./taka-logo";
+import { VERIFICATION_URL } from "./receipt-verification";
 import {
   PdfCanvas,
   PAGE_W,
@@ -33,6 +34,8 @@ export interface DonationReceiptData {
   methode: string;
   frequence: string;
   reference?: string | null;
+  /** Code de contrôle calculé par `receipt-verification.ts` (HMAC). */
+  codeVerification?: string | null;
 }
 
 /** Montant en toutes lettres : « cent euros et cinquante centimes ». */
@@ -186,6 +189,15 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   );
   if (data.reference) {
     canvas.right(PAGE_W - MARGIN, y, 8, false, `Réf. paiement ${data.reference.slice(0, 46)}`);
+  }
+  if (data.codeVerification) {
+    canvas.text(
+      MARGIN,
+      y - 46,
+      8,
+      false,
+      `Contrôle d'authenticité : ${VERIFICATION_URL} — code ${data.codeVerification}`
+    );
   }
   canvas.text(
     MARGIN,

@@ -7,6 +7,16 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+### Ajouté
+- **Un reçu de don est maintenant vérifiable.** Le PDF porte un code de contrôle
+  `HMAC-SHA256(numéro de reçu, montant)` calculé avec `RECEIPT_VERIFY_SECRET` (secret
+  serveur), affiché sur la ligne « Contrôle d'authenticité ». La page publique
+  `/verifier-recu` saisit numéro + code, retrouve la fiche `dons` dans Strapi, recalcule
+  le code et répond : montant, date, donateur abrégé. Un faux reçu — y compris avec un
+  numéro recopié d'un reçu réel — est rejeté. La route ne renvoie jamais l'e-mail ni
+  l'adresse postale, et se limite à 12 vérifications par minute et par IP. Ce n'est pas
+  une signature eIDAS (pas de certificat) : c'est une preuve d'émission contrôlable.
+
 ### Corrigé
 - **Le reçu fiscal est désormais un vrai PDF joint au mail de remerciement.** Jusqu'ici le mail ne portait qu'une référence (`TI-2026-00001`) : un donateur ne peut pas justifier sa réduction d'impôt avec un numéro dans un e-mail. `don-receipt.ts` génère une page A4 sans dépendance avec les mentions du Cerfa 11580*05 (organisme, SIRET, RNA, qualité d'intérêt général, montant en chiffres et en toutes lettres, taux de 66 %, signature), expédiée en pièce jointe via `/api/email/send`. Le document est à l'en-tête du logo de l'association (JPEG embarqué dans `taka-logo.ts`) ; la contre-valeur FCFA n'apparaît que pour un règlement Mobile Money. La mention « signé
   électroniquement » a été retirée : elle n'était pas vérifiable (aucune signature
