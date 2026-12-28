@@ -438,9 +438,17 @@ relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
   reprises dans `lib/fedapay.ts`, message `503` dédié ensuite) ; `POST
   /v1/webhooks` **refuse la clé d'API** (« Impossible d'authentifier
   l'utilisateur ») : l'URL `https://takainside.org/api/webhooks/fedapay` doit
-  être déclarée dans le **tableau de bord FedaPay** (événements
-  `transaction.approved`, `transaction.declined`, `transaction.canceled`), avec
-  le secret de signature recopié dans `FEDAPAY_WEBHOOK_SECRET`.
+  être déclarée dans le **tableau de bord FedaPay**, et elle l'est —
+  **webhook `#12912`, « Tous les événements », actif depuis le 2026-12-28**,
+  réception vérifiée dans les logs Vercel (`transaction.created` → `200`).
+  FedaPay désactive un webhook après 10 échecs : laisser l'option
+  « Désactiver le webhook lorsque l'application génère des erreurs » **OFF**.
+  Le point de terminaison ne traite que la famille `transaction.*` ; les autres
+  événements sont acquittés puis ignorés (leur `entity.id` n'est pas une
+  transaction). Le secret de signature se révèle par webhook (Workbench →
+  Webhooks → « Click to reveal », distinct en test et en live) et se recopie
+  dans `FEDAPAY_WEBHOOK_SECRET` ; il reste facultatif, le règlement relisant
+  toujours l'état réel chez FedaPay.
 - Don **mensuel** : carte bancaire uniquement. FedaPay n'encaisse que des
   paiements unitaires ; `/api/fedapay/create-transaction` répond `400` sur un
   don `mensuel` et le sélecteur masque Mobile Money dans ce mode.
