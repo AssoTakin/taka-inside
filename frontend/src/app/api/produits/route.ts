@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { fetchStrapiList } from "@/lib/api";
+import { toPublicMediaUrl } from "@/lib/media";
 
 const API_BASE = process.env.NEXT_PUBLIC_STRAPI_API_URL || 'https://taka-inside-production.up.railway.app';
 
@@ -7,8 +8,8 @@ function resolveImageUrl(image: unknown): string | null {
   if (!image || typeof image !== 'object') return null;
   const url = (image as { url?: string }).url;
   if (!url) return null;
-  if (url.startsWith('http')) return url;
-  return `${API_BASE}${url}`;
+  // Les URLs R2 brutes répondent 400 : on passe par le proxy Strapi.
+  return toPublicMediaUrl(url, API_BASE);
 }
 
 export async function GET(_req: NextRequest) {
@@ -36,13 +37,7 @@ export async function GET(_req: NextRequest) {
     soutien_label_valider: String(p.soutien_label_valider || "Ajouter au panier"),
   }));
 
-  // Forcer l'image KIKOKO depuis le repo public/
-  const KIKOKO_IMAGE = "/images/kikoko-cover.jpg";
-  produits.forEach((p) => {
-    if (p.slug === "kikoko") {
-      p.image = KIKOKO_IMAGE;
-    }
-  });
+  // Plus aucun visuel forcé depuis le dépôt : le média Strapi fait foi.
 
   return NextResponse.json(
     { produits },

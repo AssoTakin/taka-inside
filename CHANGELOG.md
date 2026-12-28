@@ -5,6 +5,11 @@ Toutes les modifications notables du projet Taka Inside sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [Unreleased]
+
+### Corrigé
+- **La médiathèque Strapi commande à nouveau les visuels de la boutique.** `resolveProductImage` et `GET /api/produits` convertissent désormais les URLs R2 via `toPublicMediaUrl` (proxy `/api/media/<clé>`) au lieu de les écarter : la pochette KIKOKO vient du CMS et non plus de trois copies locales divergentes (`public/images/kikoko-cover.jpg`, `public/images/produits/kikoko.jpg`, override codé en dur dans la route API). Les fichiers du dépôt ne servent plus que de repli. Conséquence : changer un visuel dans Strapi suffit, sans redéploiement.
+
 ## [0.11.0] - 2026-12-28
 
 ### Ajouté
