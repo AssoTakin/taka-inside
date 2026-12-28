@@ -92,7 +92,11 @@ async function processEvent(event: Stripe.Event) {
     }
 
     // ─── Dons mensuels : chaque échéance payée crée une fiche don ───
-    case "invoice.paid": {
+    // Stripe émet `invoice.payment_succeeded` ET `invoice.paid` : l'endpoint
+    // n'écoute que les deux ensemble pour ne pas perdre les renouvellements.
+    // L'idempotence (`stripe_inv_<id>`) protège d'un double envoi.
+    case "invoice.paid":
+    case "invoice.payment_succeeded": {
       const invoice = event.data.object as Stripe.Invoice;
       const subscriptionId =
         (invoice as any).subscription ||
