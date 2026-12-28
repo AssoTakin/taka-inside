@@ -56,19 +56,29 @@ async function fedapayRequest<T>(
   const key = process.env.FEDAPAY_SECRET_KEY;
   if (!key) throw new FedaPayError("FEDAPAY_SECRET_KEY manquante", 503);
 
-  const res = await fetch(`${FEDAPAY_API}${path}`, {
-    method: init.method || "GET",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    ...(init.body ? { body: JSON.stringify(init.body) } : {}),
-    cache: "no-store",
-    signal: AbortSignal.timeout(15_000),
-  });
-
-  const text = await res.text();
+  // FedaPay passe par Cloudflare : un 502/504 isolé arrive sans que la requête
+  // soit invalide. On retente deux fois avant de déclarer l'échec, sinon un
+  // incident réseau passager se transforme en « paiement impossible ».
+  let res: Response | null = null;
+  let text = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    res = await fetch(`${FEDAPAY_API}${path}`, {
+      method: init.method || "GET",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "User-Agent": "TakaInside/1.0 (+https://takainside.org)",
+      },
+      ...(init.body ? { body: JSON.stringify(init.body) } : {}),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    text = await res.text();
+    if (res.ok || ![429, 502, 503, 504].includes(res.status)) break;
+    if (attempt < 2) await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+  }
+  if (!res) throw new FedaPayError("FedaPay injoignable", 502);
   let json: any = null;
   try {
     json = text ? JSON.parse(text) : null;
@@ -94,10 +104,9 @@ function unwrapTransaction(json: any): FedaPayTransaction {
 }
 
 export async function createTransaction(body: Record<string, unknown>): Promise<FedaPayTransaction> {
-  const json = await fedapayRequest<any>("/transactions", {
-    method: "POST",
-    body: { transaction: body },
-  });
+  // L'API FedaPay attend les champs **à la racine** : l'enveloppe
+  // `{ transaction: … }` fait répondre « Paramètre manquant currency ».
+  const json = await fedapayRequest<any>("/transactions", { method: "POST", body });
   return unwrapTransaction(json);
 }
 
@@ -112,18 +121,25 @@ export async function updateTransaction(
 ): Promise<FedaPayTransaction> {
   const json = await fedapayRequest<any>(`/transactions/${encodeURIComponent(String(id))}`, {
     method: "PUT",
-    body: { transaction: body },
+    body,
   });
   return unwrapTransaction(json);
 }
 
-/** Jeton de paiement : renvoie l'URL de la page FedaPay hébergée. */
+/**
+ * Jeton de paiement : `/transactions/:id/token` renvoie `{ token, url }`.
+ * On renvoie l'**URL** (`https://process.fedapay.com/<token>`) : le jeton seul
+ * n'est pas une adresse de paiement.
+ */
 export async function getPaymentUrl(id: number | string): Promise<string | null> {
   try {
     const json = await fedapayRequest<any>(`/transactions/${encodeURIComponent(String(id))}/token`, {
       method: "POST",
     });
-    return json?.token || json?.["v1/transaction"]?.token || null;
+    const url = json?.url || json?.["v1/transaction"]?.url;
+    if (url) return url;
+    const token = json?.token || json?.["v1/transaction"]?.token;
+    return token ? `https://process.fedapay.com/${token}` : null;
   } catch (err) {
     console.error("[FedaPay] Jeton de paiement indisponible:", err);
     return null;

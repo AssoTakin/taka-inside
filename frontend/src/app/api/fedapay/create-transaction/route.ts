@@ -8,6 +8,7 @@ import {
   updateTransaction,
   eurToXof,
   fedapayConfigured,
+  FedaPayError,
 } from "@/lib/fedapay";
 import { appUrl } from "@/lib/mailer";
 
@@ -18,6 +19,20 @@ import { appUrl } from "@/lib/mailer";
  * `custom_metadata` : l'URL de retour n'est qu'un confort d'affichage,
  * jamais une preuve (elle est modifiable par le client).
  */
+/** Indicatif téléphonique attendu par FedaPay, déduit du pays du client. */
+function phoneCountry(pays: string): string {
+  const map: Record<string, string> = {
+    BJ: "BJ", Bénin: "BJ", Benin: "BJ",
+    TG: "TG", Togo: "TG",
+    CI: "CI", "Côte d'Ivoire": "CI", "Cote d'Ivoire": "CI",
+    FR: "FR", France: "FR",
+    BE: "BE", Belgique: "BE",
+    CA: "CA", Canada: "CA",
+    US: "US", "États-Unis": "US", "Etats-Unis": "US",
+  };
+  return map[pays] || "BJ";
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -187,7 +202,12 @@ export async function POST(req: NextRequest) {
         lastname: String(customer?.nom || customer?.prenom || "").slice(0, 100),
         email,
         ...(customer?.telephone || customer?.phone
-          ? { phone_number: { number: String(customer.telephone || customer.phone), country: "BJ" } }
+          ? {
+              phone_number: {
+                number: String(customer.telephone || customer.phone),
+                country: phoneCountry(String(customer?.pays || "")),
+              },
+            }
           : {}),
       },
     } as unknown as Record<string, unknown>);
@@ -197,6 +217,9 @@ export async function POST(req: NextRequest) {
     try {
       await updateTransaction(tx.id, {
         callback_url: `${appUrl}/paiement/confirmation?method=fedapay&tx=${tx.id}`,
+        // Référence stable et relisible : c'est elle qui rattache la
+        // transaction à sa fiche don/commande lors de la réconciliation.
+        merchant_reference: `ti_${tx.id}`,
       });
     } catch (err) {
       console.warn("[FedaPay] URL de retour non mise à jour:", err);
@@ -221,6 +244,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
     console.error("[FedaPay] create-transaction:", err);
+    if (err instanceof FedaPayError && err.status >= 500) {
+      return NextResponse.json(
+        {
+          error:
+            "Le paiement Mobile Money est momentanément indisponible. Réessayez dans un instant ou réglez par carte bancaire.",
+        },
+        { status: 503 }
+      );
+    }
     const message = err instanceof Error ? err.message : "Erreur serveur";
     return NextResponse.json({ error: message }, { status: 500 });
   }
