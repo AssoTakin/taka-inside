@@ -105,6 +105,15 @@ export class PdfCanvas {
     );
   }
 
+  /** Place une image XObject (nom déclaré dans les ressources /XObject de la page). */
+  image(name: string, x: number, y: number, width: number, height: number): void {
+    this.ops.push(
+      winAnsi(
+        `q ${width.toFixed(1)} 0 0 ${height.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} cm /${name} Do Q\n`,
+      ),
+    );
+  }
+
   band(y: number, height: number): void {
     this.ops.push(winAnsi(`0.96 0.98 0.96 rg ${MARGIN} ${y.toFixed(1)} ${PAGE_W - 2 * MARGIN} ${height} re f 0 0 0 rg\n`));
   }

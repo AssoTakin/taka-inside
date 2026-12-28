@@ -10,6 +10,7 @@
  * Génération sans dépendance, sur les primitives de `receipt.ts` (une page A4,
  * Helvetica en WinAnsi, encodage déterministe).
  */
+import { LOGO_JPEG_B64, LOGO_JPEG_WIDTH, LOGO_JPEG_HEIGHT } from "./taka-logo";
 import {
   PdfCanvas,
   PAGE_W,
@@ -99,13 +100,17 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   const canvas = new PdfCanvas();
   const date = Number.isNaN(data.date.getTime()) ? new Date() : data.date;
 
-  canvas.text(MARGIN, PAGE_H - 72, 17, true, "TAKA INSIDE");
-  canvas.text(MARGIN, PAGE_H - 89, 9, false, "L'Art au Service de l'Humain");
+  const logoW = 46;
+  const logoH = (logoW * LOGO_JPEG_HEIGHT) / LOGO_JPEG_WIDTH;
+  canvas.image("Im1", MARGIN, PAGE_H - 66 - logoH, logoW, logoH);
+  canvas.text(MARGIN + logoW + 14, PAGE_H - 76, 17, true, "TAKA INSIDE");
+  canvas.text(MARGIN + logoW + 14, PAGE_H - 93, 9, false, "L'Art au Service de l'Humain");
   canvas.right(PAGE_W - MARGIN, PAGE_H - 72, 14, true, "REÇU DE DON");
   canvas.right(PAGE_W - MARGIN, PAGE_H - 89, 9, false, `N° ${data.numero}`);
-  canvas.rule(PAGE_H - 104);
+  canvas.right(PAGE_W - MARGIN, PAGE_H - 101, 7.5, false, "Organisme d'intérêt général");
+  canvas.rule(PAGE_H - 114);
 
-  let y = PAGE_H - 128;
+  let y = PAGE_H - 138;
   canvas.text(MARGIN, y, 9, true, "ORGANISME BÉNÉFICIAIRE");
   const organisme = [
     "TAKA INSIDE — association déclarée (loi du 1er juillet 1901)",
@@ -131,6 +136,13 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   canvas.text(MARGIN, y - 15, 8.5, false, `Date du versement : ${frenchDate(date)}`);
   canvas.text(MARGIN, y - 28, 8.5, false, `Forme du don : ${data.methode}`);
   canvas.text(MARGIN, y - 41, 8.5, false, `Fréquence : ${data.frequence}`);
+  canvas.text(
+    MARGIN,
+    y - 54,
+    8.5,
+    false,
+    "Affectation : non affecté — activités d'intérêt général de l'association"
+  );
 
   y -= 62;
   canvas.right(PAGE_W - MARGIN, y, 12, true, `Montant : ${euros(data.montantEur)}`);
@@ -150,7 +162,8 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
     );
   }
 
-  y -= 88;
+  y = 330;
+  canvas.rule(y + 24);
   canvas.text(MARGIN, y, 9, true, "AVANTAGE FISCAL");
   const fiscal = [
     "Ce don ouvre droit à une réduction d'impôt sur le revenu égale à 66 % du montant versé,",
@@ -160,8 +173,8 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   ];
   fiscal.forEach((line, i) => canvas.text(MARGIN, y - 14 - i * 12, 8, false, line));
 
-  y = 132;
-  canvas.rule(y + 20);
+  y = 168;
+  canvas.rule(y + 22);
   canvas.text(MARGIN, y, 8.5, false, `Fait à Marseille, le ${frenchDate(date)}`);
   canvas.text(MARGIN, y - 18, 8.5, true, "Pour TAKA INSIDE — Samuel Dokponou, Président");
   canvas.text(MARGIN, y - 31, 8, false, "Document généré et signé électroniquement par l'organisme.");
@@ -172,12 +185,13 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   canvas.text(MARGIN, 58, 7.5, false, "takainside.org · kwabo@takainside.org");
 
   const content = canvas.stream;
+  const logo = Buffer.from(LOGO_JPEG_B64, "base64");
 
   const objects: Uint8Array[] = [
     winAnsi("<< /Type /Catalog /Pages 2 0 R >>"),
     winAnsi("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
     winAnsi(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << /Im1 8 0 R >> >> /Contents 4 0 R >>`
     ),
     concat([winAnsi(`<< /Length ${content.length} >>\nstream\n`), content, winAnsi("endstream")]),
     winAnsi("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"),
@@ -185,6 +199,13 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
     winAnsi(
       `<< /Title (Recu de don ${data.numero}) /Producer (Taka Inside) /CreationDate (${pdfString(date)}) >>`
     ),
+    concat([
+      winAnsi(
+        `<< /Type /XObject /Subtype /Image /Width ${LOGO_JPEG_WIDTH} /Height ${LOGO_JPEG_HEIGHT} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${logo.length} >>\nstream\n`
+      ),
+      logo,
+      winAnsi("\nendstream"),
+    ]),
   ];
 
   const chunks: Uint8Array[] = [winAnsi("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")];

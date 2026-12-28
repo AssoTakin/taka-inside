@@ -409,7 +409,10 @@ supprimer ne casse rien, le repli prend le relais.
 
 Chaque don payé envoie le remerciement **et** un reçu fiscal PDF en pièce jointe
 (`RECU-DON-TI-AAAA-NNNNN-TAKA-INSIDE.pdf`), généré par `frontend/src/lib/don-receipt.ts`
-sur les primitives PDF de `receipt.ts` (aucune dépendance). Le document porte les
+sur les primitives PDF de `receipt.ts` (aucune dépendance). L'en-tête porte le logo
+de l'association, embarqué en JPEG base64 dans `frontend/src/lib/taka-logo.ts` (pas de
+lecture de `public/` au runtime : ce dossier n'est pas garanti dans le bundle
+serverless). Le document porte les
 mentions du Cerfa 11580\*05 : organisme (SIRET, RNA, siège), qualité d'organisme
 d'intérêt général (art. 200 et 238 bis du CGI), donateur, date et forme du versement,
 montant en chiffres **et en toutes lettres**, taux de 66 % et limite de 20 % du

@@ -179,7 +179,8 @@ function buildReceiptAttachment(ctx: DonationContext, receiptNumber: string) {
       donateurEmail: sanitizeString(ctx.email, 160),
       pays: sanitizeString(ctx.pays, 60) || null,
       montantEur: ctx.montantEur,
-      montantXof: ctx.montantXof ?? null,
+      // La contre-valeur FCFA n'a de sens que si le don a été réglé en Mobile Money.
+      montantXof: ctx.provider === "fedapay" ? ctx.montantXof ?? null : null,
       methode: ctx.provider === "fedapay" ? "Mobile Money (FedaPay)" : "Carte bancaire (Stripe)",
       frequence: ctx.frequence === "mensuel" ? "Mensuel" : "Ponctuel",
       reference: ctx.transactionId.replace(/^stripe_don_|^fedapay_/, ""),
