@@ -28,11 +28,11 @@ export interface ReceiptData {
   reference?: string | null;
 }
 
-const PAGE_W = 595;
-const PAGE_H = 842;
-const MARGIN = 56;
+export const PAGE_W = 595;
+export const PAGE_H = 842;
+export const MARGIN = 56;
 
-function money(amount: number, devise: string): string {
+export function money(amount: number, devise: string): string {
   const value = Number.isFinite(amount) ? amount : 0;
   if (devise === "XOF" || devise === "FCFA") {
     return `${value.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
@@ -40,7 +40,7 @@ function money(amount: number, devise: string): string {
   return `${value.toFixed(2).replace(".", ",")} €`;
 }
 
-function winAnsi(input: string): Uint8Array {
+export function winAnsi(input: string): Uint8Array {
   const out = new Uint8Array(input.length);
   for (let i = 0; i < input.length; i++) {
     const char = input[i];
@@ -75,12 +75,12 @@ const WINANSI_SPECIALS: Record<string, number> = {
   "Œ": 0x8c,
 };
 
-function escapePdf(input: string): Uint8Array {
+export function escapePdf(input: string): Uint8Array {
   const escaped = input.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
   return winAnsi(escaped);
 }
 
-class PdfCanvas {
+export class PdfCanvas {
   private ops: Uint8Array[] = [];
 
   text(x: number, y: number, size: number, bold: boolean, value: string): void {
@@ -114,7 +114,7 @@ class PdfCanvas {
   }
 }
 
-function concat(parts: Uint8Array[]): Uint8Array {
+export function concat(parts: Uint8Array[]): Uint8Array {
   const length = parts.reduce((sum, part) => sum + part.length, 0);
   const out = new Uint8Array(length);
   let offset = 0;
@@ -125,7 +125,7 @@ function concat(parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-const MOIS = [
+export const MOIS = [
   "janvier",
   "février",
   "mars",
@@ -140,12 +140,12 @@ const MOIS = [
   "décembre",
 ];
 
-function frenchDate(date: Date): string {
+export function frenchDate(date: Date): string {
   const day = String(date.getUTCDate()).padStart(2, "0");
   return `${day} ${MOIS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
-function pdfString(date: Date): string {
+export function pdfString(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `D:${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}Z`;
 }

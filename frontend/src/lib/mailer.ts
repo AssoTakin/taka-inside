@@ -14,10 +14,12 @@ export type TransactionalEmail = {
   text: string;
   html: string;
   replyTo?: string;
+  /** Pièces jointes (PDF de reçu, etc.). `content` est encodé en base64. */
+  attachments?: { filename: string; content: string; contentType?: string }[];
 };
 
 export async function sendTransactionalEmail(props: TransactionalEmail): Promise<boolean> {
-  const { to, subject, text, html, replyTo } = props;
+  const { to, subject, text, html, replyTo, attachments } = props;
 
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) {
     console.warn("[Email] Adresse destinataire invalide — envoi annulé:", to);
@@ -44,6 +46,7 @@ export async function sendTransactionalEmail(props: TransactionalEmail): Promise
         html,
         from: process.env.EMAIL_FROM || "Taka Inside <commandes@takainside.org>",
         ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(attachments && attachments.length ? { attachments } : {}),
       }),
     });
 

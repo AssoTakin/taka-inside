@@ -405,6 +405,22 @@ utilise son texte de repli : une panne du CMS ne bloque jamais un remerciement.
 Le modèle `don-merci` est créé au premier démarrage du backend (bootstrap) ; le
 supprimer ne casse rien, le repli prend le relais.
 
+### Reçu fiscal joint au mail de remerciement
+
+Chaque don payé envoie le remerciement **et** un reçu fiscal PDF en pièce jointe
+(`RECU-DON-TI-AAAA-NNNNN-TAKA-INSIDE.pdf`), généré par `frontend/src/lib/don-receipt.ts`
+sur les primitives PDF de `receipt.ts` (aucune dépendance). Le document porte les
+mentions du Cerfa 11580\*05 : organisme (SIRET, RNA, siège), qualité d'organisme
+d'intérêt général (art. 200 et 238 bis du CGI), donateur, date et forme du versement,
+montant en chiffres **et en toutes lettres**, taux de 66 % et limite de 20 % du
+revenu imposable, signature de l'organisme. Le numéro `{{numero_recu}}` affiché dans
+le mail est celui du PDF.
+
+La génération échoue **sans bloquer** le remerciement : l'e-mail part quand même,
+et l'échec est journalisé (`[Dons] Génération du reçu PDF impossible`). Les pièces
+jointes transitent par `sendTransactionalEmail({ attachments })` → `/api/email/send`
+(`filename`, `content` en base64, `contentType`).
+
 ## Paiements
 
 Deux prestataires, un seul chemin de vérité : **l'état d'un paiement est toujours
@@ -416,6 +432,10 @@ relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
 - `success_url` contient `session_id={CHECKOUT_SESSION_ID}` ; `/paiement/confirmation`
   appelle `/api/verify-checkout-session` et n'affiche « payé » que si Stripe le dit.
 - Un don exige **e-mail et nom** (`400` sinon) : sans destinataire, pas de reçu.
+- Un paiement carte émet **deux** événements (`checkout.session.completed` et
+  `payment_intent.succeeded`) : seul le premier enregistre le don, le second s'efface
+  dès que le PaymentIntent provient d'une session Checkout. Une fiche par paiement,
+  donc un seul numéro de reçu.
 - Dons mensuels : `mode=subscription`, `subscription_data.metadata` porte le
   contexte, et chaque `invoice.paid` crée une fiche don.
 

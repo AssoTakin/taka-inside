@@ -9,6 +9,7 @@
 import { strapiUrl, strapiHeaders, sanitizeString } from "@/lib/order-fulfillment";
 import { sendTransactionalEmail } from "@/lib/mailer";
 import { buildDonationThankYou } from "@/lib/donation-email";
+import { buildDonationReceiptPdf, donationReceiptFileName } from "@/lib/don-receipt";
 
 export type DonationContext = {
   transactionId: string;
@@ -167,6 +168,33 @@ export async function createDonation(ctx: DonationContext): Promise<DonationResu
   return { don, created: true, receiptNumber, emailSent };
 }
 
+/** PDF du reçu fiscal, en pièce jointe du mail de remerciement. */
+function buildReceiptAttachment(ctx: DonationContext, receiptNumber: string) {
+  try {
+    const nom = [sanitizeString(ctx.prenom, 60), sanitizeString(ctx.nom, 80)].filter(Boolean).join(" ").trim();
+    const pdf = buildDonationReceiptPdf({
+      numero: receiptNumber,
+      date: new Date(),
+      donateurNom: nom || sanitizeString(ctx.email, 120),
+      donateurEmail: sanitizeString(ctx.email, 160),
+      pays: sanitizeString(ctx.pays, 60) || null,
+      montantEur: ctx.montantEur,
+      montantXof: ctx.montantXof ?? null,
+      methode: ctx.provider === "fedapay" ? "Mobile Money (FedaPay)" : "Carte bancaire (Stripe)",
+      frequence: ctx.frequence === "mensuel" ? "Mensuel" : "Ponctuel",
+      reference: ctx.transactionId.replace(/^stripe_don_|^fedapay_/, ""),
+    });
+    return {
+      filename: donationReceiptFileName(receiptNumber),
+      content: Buffer.from(pdf).toString("base64"),
+      contentType: "application/pdf",
+    };
+  } catch (err) {
+    console.error("[Dons] Génération du reçu PDF impossible:", err);
+    return null;
+  }
+}
+
 async function sendDonationThankYou(ctx: DonationContext, receiptNumber: string): Promise<boolean> {
   const montant = ctx.montantEur.toFixed(2).replace(".", ",");
   const built = await buildDonationThankYou({
@@ -187,10 +215,15 @@ async function sendDonationThankYou(ctx: DonationContext, receiptNumber: string)
     `[Dons] Mail de remerciement ${built.usedCmsTemplate ? "édité dans Strapi" : "par défaut (CMS indisponible)"} → ${ctx.email}`
   );
 
+  // Reçu fiscal en pièce jointe : un numéro dans le corps du mail ne permet pas
+  // au donateur de justifier sa réduction d'impôt.
+  const receipt = buildReceiptAttachment(ctx, receiptNumber);
+
   return sendTransactionalEmail({
     to: ctx.email,
     subject: built.subject,
-    text: built.text,
+    text: built.text + (receipt ? "\n\nVotre reçu fiscal est joint à cet e-mail (PDF)." : ""),
     html: built.html,
+    ...(receipt ? { attachments: [receipt] } : {}),
   });
 }

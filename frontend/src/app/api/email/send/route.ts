@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { to, subject, html, text } = await req.json();
+    const { to, subject, html, text, attachments } = await req.json();
 
     if (!to || !subject || (!html && !text)) {
       return NextResponse.json(
@@ -40,12 +40,23 @@ export async function POST(req: NextRequest) {
     }
 
     const resend = getResend();
+    const files = Array.isArray(attachments)
+      ? attachments
+          .filter((a: any) => a && typeof a.filename === "string" && typeof a.content === "string")
+          .map((a: any) => ({
+            filename: a.filename,
+            content: a.content,
+            ...(a.contentType ? { contentType: a.contentType } : {}),
+          }))
+      : undefined;
+
     const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to,
       subject,
       html,
       text,
+      ...(files && files.length ? { attachments: files } : {}),
     });
 
     if (error) {

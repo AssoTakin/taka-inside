@@ -102,7 +102,7 @@ export async function buildDonationThankYou(
   const receiptHtml = map.numero_recu
     ? `<p style="margin:18px 0 0;font-size:12px;color:#6B7280;">Référence de votre don : <strong>${escapeHtml(
         map.numero_recu
-      )}</strong> — conservez cet e-mail, il vaut reçu.</p>`
+      )}</strong> — votre <strong>reçu fiscal</strong> est joint à cet e-mail au format PDF. Conservez-le pour votre déclaration de revenus.</p>`
     : "";
 
   const html = emailShell({
@@ -119,7 +119,9 @@ export async function buildDonationThankYou(
     template.boutonTexte && template.boutonUrl
       ? `\n${substitute(template.boutonTexte, map)} : ${resolveUrl(substitute(template.boutonUrl, map))}`
       : "",
-    map.numero_recu ? `\nRéférence de votre don : ${map.numero_recu}` : "",
+    map.numero_recu
+      ? `\nRéférence de votre don : ${map.numero_recu}\nVotre reçu fiscal (PDF) est joint à cet e-mail : conservez-le pour votre déclaration de revenus.`
+      : "",
     template.signature ? `\n${substitute(template.signature, map)}` : "",
     `\n${EMAIL_BRAND} — ${appUrl}`,
   ]
