@@ -17,7 +17,11 @@ async function listRecentTransactions(limit = 30) {
   const key = process.env.FEDAPAY_SECRET_KEY;
   if (!key) throw new Error("FEDAPAY_SECRET_KEY manquante");
 
-  const res = await fetch(`${FEDAPAY_API}/transactions?per_page=${limit}`, {
+  // `/v1/transactions` sans `/search` répond `400 — Invoquer /v1/transactions
+  // est obsolète` : la liste paginée vit sur `/transactions/search`.
+  // Le filtre `status` y est ignoré (on reçoit tous les états) : le tri par
+  // statut reste fait côté code, juste en dessous.
+  const res = await fetch(`${FEDAPAY_API}/transactions/search?per_page=${limit}`, {
     headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
     cache: "no-store",
   });

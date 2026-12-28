@@ -444,7 +444,9 @@ relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
   `merchant_reference` est **unique** : un `POST /v1/transactions` rejoué avec
   la même référence répond `400 — merchant_reference … n'est pas disponible`,
   et `GET /v1/transactions` sans `/search` répond `400 — obsolète` (utiliser
-  `GET /v1/transactions/search?merchant_reference=…`).
+  `GET /v1/transactions/search?merchant_reference=…`). Toute la liste paginée
+  passe par `/v1/transactions/search?per_page=…`, y compris le cron de
+  réconciliation `0 6 * * *` (le filtre `status` y est ignoré).
   FedaPay désactive un webhook après 10 échecs : laisser l'option
   « Désactiver le webhook lorsque l'application génère des erreurs » **OFF**.
   Le point de terminaison ne traite que la famille `transaction.*` ; les autres
