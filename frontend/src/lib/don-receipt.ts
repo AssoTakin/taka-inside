@@ -187,8 +187,13 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   if (data.reference) {
     canvas.right(PAGE_W - MARGIN, y, 8, false, `Réf. paiement ${data.reference.slice(0, 46)}`);
   }
-  canvas.text(MARGIN, 70, 7.5, false, "Reçu de don — Taka Inside · 1 boulevard de la Pérouse, 13008 Marseille");
-  canvas.text(MARGIN, 58, 7.5, false, "takainside.org · kwabo@takainside.org");
+  canvas.text(
+    MARGIN,
+    64,
+    7.5,
+    false,
+    "Reçu de don — Taka Inside, association loi 1901 · 1 boulevard de la Pérouse, 13008 Marseille · SIRET 914 156 666 00010"
+  );
 
   const content = canvas.stream;
   const logo = Buffer.from(LOGO_JPEG_B64, "base64");
