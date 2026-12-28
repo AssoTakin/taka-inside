@@ -106,8 +106,42 @@ function unwrapTransaction(json: any): FedaPayTransaction {
 export async function createTransaction(body: Record<string, unknown>): Promise<FedaPayTransaction> {
   // L'API FedaPay attend les champs **à la racine** : l'enveloppe
   // `{ transaction: … }` fait répondre « Paramètre manquant currency ».
-  const json = await fedapayRequest<any>("/transactions", { method: "POST", body });
-  return unwrapTransaction(json);
+  try {
+    const json = await fedapayRequest<any>("/transactions", { method: "POST", body });
+    return unwrapTransaction(json);
+  } catch (err) {
+    // `merchant_reference` est unique côté FedaPay. Si la réponse d'une création
+    // réussie se perd (502 Cloudflare, délai dépassé), la reprise se solde par
+    // un `400 — merchant_reference n'est pas disponible` : le client verrait un
+    // échec alors qu'une transaction l'attend. On retrouve celle-ci par
+    // référence et on la réutilise.
+    const ref = typeof body.merchant_reference === "string" ? body.merchant_reference : null;
+    if (!ref || !(err instanceof FedaPayError) || err.status !== 400) throw err;
+    const existing = await findTransactionByMerchantReference(ref).catch(() => null);
+    if (existing) {
+      console.warn(`[FedaPay] Création rejouée, transaction ${existing.id} réutilisée (${ref})`);
+      return existing;
+    }
+    throw err;
+  }
+}
+
+/**
+ * Retrouve une transaction par `merchant_reference`
+ * (`GET /transactions/search?merchant_reference=…` → `{ "v1/transactions": […] }`).
+ * `/v1/transactions` sans `/search` répond `400 — Invoquer /v1/transactions est
+ * obsolète`.
+ */
+export async function findTransactionByMerchantReference(
+  ref: string
+): Promise<FedaPayTransaction | null> {
+  const json = await fedapayRequest<any>(
+    `/transactions/search?merchant_reference=${encodeURIComponent(ref)}`
+  );
+  const list = json?.["v1/transactions"] ?? json?.transactions ?? json?.data;
+  const first = Array.isArray(list) ? list[0] : null;
+  if (!first || typeof first !== "object") return null;
+  return unwrapTransaction({ "v1/transaction": first });
 }
 
 export async function getTransaction(id: number | string): Promise<FedaPayTransaction> {

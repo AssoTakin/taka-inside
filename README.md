@@ -441,6 +441,10 @@ relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
   être déclarée dans le **tableau de bord FedaPay**, et elle l'est —
   **webhook `#12912`, « Tous les événements », actif depuis le 2026-12-28**,
   réception vérifiée dans les logs Vercel (`transaction.created` → `200`).
+  `merchant_reference` est **unique** : un `POST /v1/transactions` rejoué avec
+  la même référence répond `400 — merchant_reference … n'est pas disponible`,
+  et `GET /v1/transactions` sans `/search` répond `400 — obsolète` (utiliser
+  `GET /v1/transactions/search?merchant_reference=…`).
   FedaPay désactive un webhook après 10 échecs : laisser l'option
   « Désactiver le webhook lorsque l'application génère des erreurs » **OFF**.
   Le point de terminaison ne traite que la famille `transaction.*` ; les autres
