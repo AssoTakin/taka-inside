@@ -75,6 +75,20 @@ async function processEvent(event: Stripe.Event) {
     case "payment_intent.succeeded": {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
       if (paymentIntent.metadata?.type === "don") {
+        // Un don passé par Checkout déclenche AUSSI `checkout.session.completed`,
+        // et les deux événements arrivent à la même seconde : la recherche
+        // d'idempotence ne voyait encore rien et le don était enregistré deux
+        // fois (deux numéros de reçu pour un seul paiement). Si le PaymentIntent
+        // provient d'une session Checkout, c'est elle qui enregistre le don.
+        const sessions = await getStripe().checkout.sessions.list({
+          payment_intent: paymentIntent.id,
+          limit: 1,
+        });
+        if (sessions.data.length > 0) {
+          console.log(`[Webhook] Don ${paymentIntent.id} pris en charge par checkout.session.completed`);
+          break;
+        }
+
         await recordStripeDonation({
           meta: paymentIntent.metadata as Record<string, string>,
           montant: (paymentIntent.amount_received || 0) / 100,

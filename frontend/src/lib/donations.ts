@@ -65,7 +65,14 @@ function buildReceiptNumber(id: number | string, date: Date): string {
  * reçu et envoie le mail de remerciement éditable.
  */
 export async function createDonation(ctx: DonationContext): Promise<DonationResult | null> {
-  const existing = await findDonByTransactionId(ctx.transactionId);
+  let existing = await findDonByTransactionId(ctx.transactionId);
+  if (!existing) {
+    // Deux événements Stripe pour un même paiement (session + PaymentIntent)
+    // arrivent à quelques centaines de millisecondes d'intervalle : la seconde
+    // recherche évite d'ouvrir deux fiches et deux numéros de reçu.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    existing = await findDonByTransactionId(ctx.transactionId);
+  }
   if (existing) {
     console.log(`[Dons] Don déjà enregistré pour ${ctx.transactionId}`);
     return {
