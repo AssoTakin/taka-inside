@@ -95,6 +95,12 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `REVALIDATE_SECRET` | secret partagé exigé par `/api/revalidate` (purge ISR à la demande). Absent → l'endpoint répond `503` (échec fermé) |
 
 > Aucun secret n'est commité. Les valeurs de production vivent dans Vercel → Settings → Environment Variables.
+>
+> Les identifiants du bucket (`R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) ne sont **pas** des
+> variables du frontend : seul Strapi les lit (Railway). Ils ont été retirés du projet Vercel, où aucun code
+> ne les lisait. Le frontend se contente de réécrire les URLs R2 héritées vers le proxy `/api/media/<clé>`.
+> Toutes les variables secrètes sont en type **Sensitive** (écriture seule) : impossible de les relire, ni
+> depuis le dashboard, ni via l'API.
 
 ## Scripts
 
