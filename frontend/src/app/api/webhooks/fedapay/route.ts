@@ -40,6 +40,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Payload illisible" }, { status: 400 });
   }
 
+  // FedaPay peut être configuré sur « tous les événements » : les événements
+  // payout.*, customer.*, payment_request.* portent un entity.id qui n'est PAS
+  // une transaction. On ne traite donc que la famille transaction.* pour éviter
+  // qu'un identifiant homonyme ne réconcilie la mauvaise transaction.
+  const eventName: string = String(payload?.name ?? payload?.event ?? "");
+  if (eventName && !eventName.startsWith("transaction.")) {
+    return NextResponse.json({ received: true, ignored: eventName });
+  }
+
   const transactionId = extractTransactionId(payload);
   if (!transactionId) {
     console.warn("[FedaPay] Webhook sans identifiant de transaction:", raw.slice(0, 300));
