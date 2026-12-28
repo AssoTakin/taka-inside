@@ -5,7 +5,7 @@
  * fiscal : le donateur en a besoin pour obtenir sa réduction d'impôt, et
  * l'administration exige les mentions du Cerfa n° 11580*05 (organisme
  * bénéficiaire, qualité d'intérêt général, donateur, montant en chiffres et
- * en lettres, date du versement, signature de l'organisme).
+ * en lettres, date du versement, identification de l'organisme émetteur).
  *
  * Génération sans dépendance, sur les primitives de `receipt.ts` (une page A4,
  * Helvetica en WinAnsi, encodage déterministe).
@@ -177,7 +177,13 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   canvas.rule(y + 22);
   canvas.text(MARGIN, y, 8.5, false, `Fait à Marseille, le ${frenchDate(date)}`);
   canvas.text(MARGIN, y - 18, 8.5, true, "Pour TAKA INSIDE — Samuel Dokponou, Président");
-  canvas.text(MARGIN, y - 31, 8, false, "Document généré et signé électroniquement par l'organisme.");
+  canvas.text(
+    MARGIN,
+    y - 31,
+    8,
+    false,
+    "Reçu établi par voie électronique par l'organisme — takainside.org · kwabo@takainside.org"
+  );
   if (data.reference) {
     canvas.right(PAGE_W - MARGIN, y, 8, false, `Réf. paiement ${data.reference.slice(0, 46)}`);
   }
