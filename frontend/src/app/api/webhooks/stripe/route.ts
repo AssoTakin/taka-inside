@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { downloadPolicySentence, downloadPolicyShort, isDigitalProductType } from "@/lib/digital-policy";
-import { orderEmailHtml, orderEmailSubject } from "@/lib/email-templates";
+import {
+  createOrder,
+  findOrderByTransactionId,
+  generateDownloadToken,
+  parseProduits,
+  sanitizeString,
+  sendOrderConfirmationEmail,
+  type OrderContext,
+} from "@/lib/order-fulfillment";
+import { createDonation } from "@/lib/donations";
+import { isDigitalProductType } from "@/lib/digital-policy";
 
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -12,10 +21,6 @@ function getStripe(): Stripe {
 function getEndpointSecret(): string {
   return process.env.STRIPE_WEBHOOK_SECRET || "";
 }
-
-const strapiUrl = process.env.NEXT_PUBLIC_STRAPI_API_URL || "http://localhost:1337";
-const strapiToken = process.env.STRAPI_API_TOKEN;
-const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://takainside.org";
 
 export async function POST(req: NextRequest) {
   const payload = await req.text();
@@ -36,7 +41,7 @@ export async function POST(req: NextRequest) {
     await processEvent(event);
   } catch (err: unknown) {
     console.error("[Stripe Webhook] Échec du traitement:", err);
-    // 500 → Stripe rejoue l'événement (idempotence assurée par stripe_event_id)
+    // 500 → Stripe rejoue l'événement (idempotence assurée par transaction_id)
     return NextResponse.json({ error: "Processing failed" }, { status: 500 });
   }
 
@@ -45,10 +50,23 @@ export async function POST(req: NextRequest) {
 
 async function processEvent(event: Stripe.Event) {
   switch (event.type) {
-    // ─── Événement principal : session checkout complétée ───
+    // ─── Session checkout complétée : don OU commande ───
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
-      const transaction_id = session.payment_intent as string || session.id;
+      const meta = session.metadata || {};
+
+      if (meta.type === "don") {
+        await recordStripeDonation({
+          meta,
+          montant: (session.amount_total || 0) / 100,
+          transactionId: `stripe_don_${session.payment_intent || session.id}`,
+          email: sanitizeString(meta.email || session.customer_details?.email, 160),
+          subscriptionId: typeof session.subscription === "string" ? session.subscription : null,
+        });
+        break;
+      }
+
+      const transaction_id = (session.payment_intent as string) || session.id;
       await createOrderFromStripeSession(session, event.id, transaction_id);
       break;
     }
@@ -56,7 +74,60 @@ async function processEvent(event: Stripe.Event) {
     // ─── Fallback : payment_intent.succeeded (pour compatibilité) ───
     case "payment_intent.succeeded": {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      if (paymentIntent.metadata?.type === "don") {
+        await recordStripeDonation({
+          meta: paymentIntent.metadata as Record<string, string>,
+          montant: (paymentIntent.amount_received || 0) / 100,
+          transactionId: `stripe_don_${paymentIntent.id}`,
+          email: sanitizeString(
+            (paymentIntent.metadata as Record<string, string>)?.email || paymentIntent.receipt_email,
+            160
+          ),
+          subscriptionId: null,
+        });
+        break;
+      }
       await createOrderFromPaymentIntent(paymentIntent, event.id);
+      break;
+    }
+
+    // ─── Dons mensuels : chaque échéance payée crée une fiche don ───
+    case "invoice.paid": {
+      const invoice = event.data.object as Stripe.Invoice;
+      const subscriptionId =
+        (invoice as any).subscription ||
+        (invoice as any).subscription_details?.subscription ||
+        null;
+
+      if (!subscriptionId) break;
+
+      const subscription = await getStripe().subscriptions.retrieve(String(subscriptionId));
+      const meta = (subscription.metadata || {}) as Record<string, string>;
+
+      if (meta.type !== "don") {
+        console.log(`[Webhook] Facture hors don ignorée: ${invoice.id}`);
+        break;
+      }
+
+      await recordStripeDonation({
+        meta,
+        montant: (invoice.amount_paid || 0) / 100,
+        transactionId: `stripe_inv_${invoice.id}`,
+        email: sanitizeString(meta.email || invoice.customer_email, 160),
+        subscriptionId: String(subscriptionId),
+      });
+      break;
+    }
+
+    case "invoice.payment_failed": {
+      const invoice = event.data.object as Stripe.Invoice;
+      console.warn(`[Webhook] Échéance de don impayée: ${invoice.id}`);
+      break;
+    }
+
+    case "customer.subscription.deleted": {
+      const subscription = event.data.object as Stripe.Subscription;
+      console.log(`[Webhook] Don mensuel résilié: ${subscription.id}`);
       break;
     }
 
@@ -71,8 +142,57 @@ async function processEvent(event: Stripe.Event) {
   }
 }
 
-async function createOrderFromStripeSession(session: Stripe.Checkout.Session, eventId: string, transaction_id: string) {
-  // Idempotence
+/**
+ * Un don (ponctuel ou échéance mensuelle) crée une fiche `dons`.
+ * Auparavant, un don Stripe créait une commande fantôme dans la boutique.
+ */
+async function recordStripeDonation(params: {
+  meta: Record<string, string>;
+  montant: number;
+  transactionId: string;
+  email: string;
+  subscriptionId: string | null;
+}) {
+  const { meta, montant, transactionId, email, subscriptionId } = params;
+
+  if (!montant || montant <= 0) {
+    console.warn(`[Webhook] Don sans montant: ${transactionId}`);
+    return;
+  }
+
+  const result = await createDonation({
+    transactionId,
+    provider: "stripe",
+    montantEur: montant,
+    frequence: meta.frequency === "monthly" ? "mensuel" : "ponctuel",
+    email,
+    prenom: sanitizeString(meta.prenom, 100),
+    nom: sanitizeString(meta.nom, 100),
+    telephone: sanitizeString(meta.telephone, 40),
+    adresse: sanitizeString(meta.adresse, 200),
+    code_postal: sanitizeString(meta.code_postal, 20),
+    ville: sanitizeString(meta.ville, 120),
+    pays: sanitizeString(meta.pays, 60) || "FR",
+    message: sanitizeString(meta.message, 1000),
+    newsletter: meta.newsletter === "true",
+    anonyme: meta.anonyme === "true",
+  });
+
+  if (!result) {
+    console.error(`[Webhook] Don ${transactionId} non enregistré (CMS). Abonnement: ${subscriptionId || "—"}`);
+    return;
+  }
+
+  console.log(
+    `[Webhook] Don ${result.created ? "enregistré" : "déjà présent"} — ${montant.toFixed(2)} € — reçu ${result.receiptNumber}`
+  );
+}
+
+async function createOrderFromStripeSession(
+  session: Stripe.Checkout.Session,
+  eventId: string,
+  transaction_id: string
+) {
   const existing = await findOrderByTransactionId(transaction_id);
   if (existing) {
     console.log(`[Webhook] Commande déjà existante pour ${transaction_id}`);
@@ -83,371 +203,142 @@ async function createOrderFromStripeSession(session: Stripe.Checkout.Session, ev
   const cust = session.customer_details;
 
   // Fusion : formulaire prioritaire, fallback Stripe
-  const nomClient = sanitizeString(meta.nom || cust?.name, 200) || sanitizeString(meta.nomClient, 200) || "Client Stripe";
-  const prenom = sanitizeString(meta.prenom, 100);
-  const nom = sanitizeString(meta.nom, 100);
-  const email = sanitizeString(meta.email || cust?.email, 100) || "";
-  const telephone = sanitizeString(meta.telephone || cust?.phone, 100) || "";
+  const nomClient = sanitizeString(meta.nom || cust?.name, 200) || "Client Stripe";
+  const produits = parseProduits(meta.produits);
 
   const stripeAddr = cust?.address;
   const cartHasPhysical = meta.hasPhysical === "true";
   const needsInvoice = meta.needsInvoice === "true" || cartHasPhysical;
 
-  const adresse = sanitizeString(meta.adresse, 200)
-    || stripeAddr?.line1
-    || (needsInvoice ? "" : "N/A — Contenu digital");
-
-  const ville = sanitizeString(meta.ville, 100)
-    || stripeAddr?.city
-    || (needsInvoice ? "" : "N/A");
-
-  const code_postal = sanitizeString(meta.code_postal, 20)
-    || stripeAddr?.postal_code
-    || (needsInvoice ? "" : "N/A");
-
-  const pays = sanitizeString(meta.pays, 50)
-    || stripeAddr?.country
-    || "FR";
-
-  const rawTypeLivraison = meta.type_livraison || (cartHasPhysical ? "physique" : "numerique");
-  // L'enum Strapi n'accepte que physique | numerique | ticket ; le panier envoie "digital".
-  const type_livraison = rawTypeLivraison === "digital" ? "numerique" : rawTypeLivraison;
-  const cout_livraison = Number(meta.cout_livraison) || 0;
-  const poids_kg = Number(meta.poids_kg) || 0;
-  const shipping_type = sanitizeString(meta.shipping_type, 50) || 'standard';
-
-  const produits = parseProduits(meta.produits);
-  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => isDigitalProductType(p.type));
-
-  const { token, expiration } = hasDigital ? generateDownloadToken() : { token: null, expiration: null };
-
-  const total = (session.amount_total || 0) / 100;
-
-  const commandePayload = {
-    data: {
-      nomClient: `${prenom} ${nom}`.trim() || nomClient,
-      email,
-      telephone,
-      adresse,
-      ville,
-      code_postal,
-      pays,
-        cout_livraison,
-      poids_kg,
-      shipping_type,
-      produits,
-      total,
-      montant_paye: total,
-      methode_paiement: "stripe",
-      transaction_id,
-      statut: "paye",
-      token_telechargement: token,
-      date_expiration_telechargement: expiration,
-      nombre_telechargements: 0,
-      stripe_event_id: eventId,
-      needs_invoice: needsInvoice,
-      adresse_facturation: needsInvoice ? {
-        ligne1: stripeAddr?.line1 || sanitizeString(meta.adresse, 200) || "",
-        ligne2: stripeAddr?.line2 || "",
-        ville: stripeAddr?.city || sanitizeString(meta.ville, 100) || "",
-        code_postal: stripeAddr?.postal_code || sanitizeString(meta.code_postal, 20) || "",
-        pays: stripeAddr?.country || sanitizeString(meta.pays, 50) || "",
-      } : null,
-    },
+  const ctx: OrderContext = {
+    transactionId: transaction_id,
+    methode: "stripe",
+    methodeLabel: "Carte bancaire (Stripe)",
+    eventId,
+    email: sanitizeString(meta.email || cust?.email, 160),
+    prenom: sanitizeString(meta.prenom, 100),
+    nom: sanitizeString(meta.nom, 100),
+    nomClient,
+    telephone: sanitizeString(meta.telephone || cust?.phone, 100),
+    adresse: sanitizeString(meta.adresse, 200) || stripeAddr?.line1 || "",
+    ville: sanitizeString(meta.ville, 100) || stripeAddr?.city || "",
+    code_postal: sanitizeString(meta.code_postal, 20) || stripeAddr?.postal_code || "",
+    pays: sanitizeString(meta.pays, 50) || stripeAddr?.country || "FR",
+    produits,
+    total: (session.amount_total || 0) / 100,
+    coutLivraison: Number(meta.cout_livraison) || 0,
+    poidsKg: Number(meta.poids_kg) || 0,
+    shippingType: sanitizeString(meta.shipping_type, 50) || "standard",
+    typeLivraison: meta.type_livraison || (cartHasPhysical ? "physique" : "numerique"),
+    needsInvoice,
+    adresseFacturation: session.customer_details?.address
+      ? {
+          ligne1: session.customer_details.address.line1 || "",
+          ligne2: session.customer_details.address.line2 || "",
+          ville: session.customer_details.address.city || "",
+          code_postal: session.customer_details.address.postal_code || "",
+          pays: session.customer_details.address.country || "FR",
+        }
+      : null,
   };
 
-  const commande = await createOrder(commandePayload, transaction_id);
-
-  await sendConfirmationEmail({
-    email,
-    nomClient: commandePayload.data.nomClient,
-    commande,
-    hasDigital,
-    type_livraison,
-    token,
-    needsInvoice,
-    produits,
-    total,
-    methode: 'Stripe',
-  });
+  await fulfilStripeOrder(ctx, session);
 }
 
 async function createOrderFromPaymentIntent(paymentIntent: Stripe.PaymentIntent, eventId: string) {
-  const { id: transaction_id, metadata, amount } = paymentIntent;
+  const existing = await findOrderByTransactionId(paymentIntent.id);
+  if (existing) return;
 
-  const existing = await findOrderByTransactionId(transaction_id);
-  if (existing) {
-    console.log(`[Webhook] Commande déjà existante pour ${transaction_id}`);
-    return;
-  }
-
-  const meta = metadata || {};
-  const cartHasPhysical = meta.hasPhysical === "true";
-  const needsInvoice = meta.needsInvoice === "true" || cartHasPhysical;
-
+  const meta = (paymentIntent.metadata || {}) as Record<string, string>;
   const produits = parseProduits(meta.produits);
-  const hasDigital = meta.hasDigital === "true" || produits.some((p: any) => isDigitalProductType(p.type));
-  const { token, expiration } = hasDigital ? generateDownloadToken() : { token: null, expiration: null };
 
-  const nomClient = sanitizeString(meta.nomClient, 200) || "Client Stripe";
-  const email = sanitizeString(meta.email || paymentIntent.receipt_email, 100) || "";
-  const telephone = sanitizeString(meta.telephone, 100) || "";
-  const adresse = sanitizeString(meta.adresse, 200) || (needsInvoice ? "" : "N/A — Contenu digital");
-  const ville = sanitizeString(meta.ville, 100) || (needsInvoice ? "" : "N/A");
-  const code_postal = sanitizeString(meta.code_postal, 20) || (needsInvoice ? "" : "N/A");
-  const pays = sanitizeString(meta.pays, 50) || "FR";
-  const rawTypeLivraison = meta.type_livraison || (cartHasPhysical ? "physique" : "numerique");
-  // L'enum Strapi n'accepte que physique | numerique | ticket ; le panier envoie "digital".
-  const type_livraison = rawTypeLivraison === "digital" ? "numerique" : rawTypeLivraison;
-  const cout_livraison = Number(meta.cout_livraison) || 0;
-  const shipping_type = sanitizeString(meta.shipping_type, 50) || 'standard';
+  const ctx: OrderContext = {
+    transactionId: paymentIntent.id,
+    methode: "stripe",
+    methodeLabel: "Carte bancaire (Stripe)",
+    eventId,
+    email: sanitizeString(meta.email || paymentIntent.receipt_email, 160),
+    prenom: sanitizeString(meta.prenom, 100),
+    nom: sanitizeString(meta.nom, 100),
+    nomClient: sanitizeString(meta.nom, 200),
+    telephone: sanitizeString(meta.telephone, 100),
+    adresse: sanitizeString(meta.adresse, 200),
+    ville: sanitizeString(meta.ville, 100),
+    code_postal: sanitizeString(meta.code_postal, 20),
+    pays: sanitizeString(meta.pays, 50) || "FR",
+    produits,
+    total: (paymentIntent.amount_received || 0) / 100,
+    coutLivraison: Number(meta.cout_livraison) || 0,
+    poidsKg: Number(meta.poids_kg) || 0,
+    shippingType: sanitizeString(meta.shipping_type, 50) || "standard",
+    typeLivraison: meta.type_livraison || (meta.hasPhysical === "true" ? "physique" : "numerique"),
+    needsInvoice: meta.needsInvoice === "true" || meta.hasPhysical === "true",
+    adresseFacturation: null,
+  };
 
-  const commandePayload = {
+  await fulfilStripeOrder(ctx, null);
+}
+
+/** Création + e-mail, avec journalisation propre à Stripe. */
+async function fulfilStripeOrder(ctx: OrderContext, session: Stripe.Checkout.Session | null) {
+  const cartHasPhysical = (ctx.produits || []).some((p) => !isDigitalProductType(p?.type));
+  const needsInvoice = ctx.needsInvoice === true || cartHasPhysical;
+  const hasDigital =
+    (ctx.produits || []).some((p) => isDigitalProductType(p?.type)) || ctx.typeLivraison === "numerique";
+
+  const { token, expiration } = hasDigital
+    ? generateDownloadToken()
+    : { token: null, expiration: null };
+
+  const payload = {
     data: {
-      nomClient,
-      email,
-      telephone,
-      adresse,
-      ville,
-      code_postal,
-      pays,
-        cout_livraison,
-      shipping_type,
-      produits,
-      total: amount / 100,
-      montant_paye: amount / 100,
+      nomClient: `${ctx.prenom} ${ctx.nom}`.trim() || ctx.nomClient || "Client Stripe",
+      email: ctx.email,
+      telephone: ctx.telephone || "",
+      adresse: ctx.adresse || (needsInvoice ? "" : "N/A — Contenu digital"),
+      ville: ctx.ville || (needsInvoice ? "" : "N/A"),
+      code_postal: ctx.code_postal || (needsInvoice ? "" : "N/A"),
+      pays: ctx.pays || "FR",
+      cout_livraison: ctx.coutLivraison || 0,
+      poids_kg: ctx.poidsKg || 0,
+      shipping_type: ctx.shippingType || "standard",
+      produits: ctx.produits,
+      total: ctx.total,
+      montant_paye: ctx.total,
       methode_paiement: "stripe",
-      transaction_id,
+      transaction_id: ctx.transactionId,
       statut: "paye",
       token_telechargement: token,
       date_expiration_telechargement: expiration,
       nombre_telechargements: 0,
-      stripe_event_id: eventId,
+      stripe_event_id: ctx.eventId || "",
       needs_invoice: needsInvoice,
-      adresse_facturation: needsInvoice ? {
-        ligne1: adresse,
-        ligne2: "",
-        ville,
-        code_postal,
-        pays,
-      } : null,
+      adresse_facturation:
+        needsInvoice && ctx.adresseFacturation
+          ? ctx.adresseFacturation
+          : needsInvoice
+            ? {
+                ligne1: ctx.adresse,
+                ligne2: session?.customer_details?.address?.line2 || "",
+                ville: ctx.ville,
+                code_postal: ctx.code_postal,
+                pays: ctx.pays || "FR",
+              }
+            : null,
     },
   };
 
-  const commande = await createOrder(commandePayload, transaction_id);
+  const commande = await createOrder(payload, ctx.transactionId);
 
-  await sendConfirmationEmail({
-    email,
-    nomClient,
+  await sendOrderConfirmationEmail({
+    email: ctx.email,
+    nomClient: payload.data.nomClient,
     commande,
-    hasDigital,
-    type_livraison,
     token,
     needsInvoice,
-    produits,
-    total: amount / 100,
-    methode: 'Stripe',
+    produits: ctx.produits,
+    total: ctx.total,
+    methode: "Carte bancaire (Stripe)",
+    typeLivraison: ctx.typeLivraison || (cartHasPhysical ? "physique" : "numerique"),
   });
-}
-
-async function findOrderByTransactionId(transactionId: string) {
-  try {
-    const res = await fetch(
-      `${strapiUrl}/api/commandes?filters[transaction_id][$eq]=${encodeURIComponent(transactionId)}`,
-      {
-        headers: {
-          "Content-Type": "application/json",
-          ...(strapiToken ? { Authorization: `Bearer ${strapiToken}` } : {}),
-        },
-      }
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    return data.data?.[0] || null;
-  } catch (err) {
-    console.error("[Webhook] Erreur idempotence:", err);
-    return null;
-  }
-}
-
-async function createOrder(payload: any, transactionId: string) {
-  const res = await fetch(`${strapiUrl}/api/commandes`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      ...(strapiToken ? { Authorization: `Bearer ${strapiToken}` } : {}),
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(
-      `Erreur création commande: ${err.error?.message || res.statusText}`
-    );
-  }
-
-  const data = await res.json();
-  console.log(`[Webhook] Commande créée: ${data.data?.id} pour ${transactionId}`);
-  return data.data;
-}
-
-function generateDownloadToken() {
-  return {
-    token: crypto.randomUUID(),
-    expiration: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-  };
-}
-
-function parseProduits(raw: string | undefined): any[] {
-  if (!raw) return [];
-  try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function sanitizeString(str: unknown, maxLength = 200): string {
-  if (!str || typeof str !== 'string') return '';
-  return str.trim().slice(0, maxLength).replace(/[<>]/g, '');
-}
-
-// ─── Email de confirmation ───
-async function sendConfirmationEmail(props: {
-  email: string;
-  nomClient: string;
-  commande: any;
-  hasDigital: boolean;
-  token: string | null;
-  type_livraison: string;
-  needsInvoice: boolean;
-  produits: any[];
-  total: number;
-  methode: string;
-}) {
-  const {
-    email, nomClient, commande, hasDigital, token,
-    type_livraison, needsInvoice, produits, total, methode,
-  } = props;
-
-  if (!email) {
-    console.log("[Email] Pas d'email client — pas d'envoi");
-    return;
-  }
-
-  const orderId = commande?.id || 'N/A';
-  const orderNumber = typeof orderId === 'number' ? String(orderId).slice(-6).toUpperCase() : String(orderId).slice(-6).toUpperCase();
-
-  const produitsList = produits.map(p =>
-    `• ${sanitizeString(p.name, 100)} × ${p.quantity} — ${(p.price * p.quantity).toFixed(2).replace('.', ',')} €`
-  ).join('\n');
-
-  const digitalProducts = produits.filter(p => isDigitalProductType(p.type));
-  const physicalProducts = produits.filter(p => p.type !== 'digital');
-
-  const subject = orderEmailSubject(needsInvoice, orderNumber);
-
-  let body = `Bonjour ${nomClient},
-
-${needsInvoice ? '🧾 FACTURE' : '📧 CONFIRMATION'} — Commande #${orderNumber}
-
-Produits :
-${produitsList}
-
-Total : ${total.toFixed(2).replace('.', ',')} €
-Moyen de paiement : ${methode}
-`;
-
-  if (digitalProducts.length > 0) {
-    body += `
-🎵 Téléchargement
-`;
-    digitalProducts.forEach(p => {
-      body += `• ${p.name} : prêt à télécharger\n`;
-    });
-    if (token) {
-      body += `Lien de téléchargement : ${appUrl}/telecharger/${token}\n`;
-      body += `${downloadPolicySentence()}\n`;
-    }
-    body += `Vous pouvez aussi consulter votre commande ici : ${appUrl}/commande/${orderId}\n`;
-  }
-
-  if (physicalProducts.length > 0) {
-    body += `
-📦 Livraison
-Votre commande contient ${physicalProducts.length} article(s) physique(s).
-Elle sera préparée et expédiée sous 2-3 jours ouvrés.
-Vous recevrez un email avec le numéro de suivi dès l'expédition.
-`;
-  }
-
-  if (needsInvoice) {
-    body += `
-🧾 Facture
-Votre facture complète est jointe à cet email et disponible dans votre espace commande :
-${appUrl}/commande/${orderId}
-`;
-  } else {
-    body += `
-📧 Reçu simplifié
-Cet email fait office de reçu d'achat.
-`;
-  }
-
-  body += `
-Merci pour votre soutien !
-L'équipe Taka Inside
-${appUrl}
-`;
-
-  const html = orderEmailHtml({
-    appUrl,
-    nomClient,
-    orderNumber,
-    produits,
-    total,
-    token,
-    needsInvoice,
-    digitalProducts,
-    physicalProducts,
-    orderId,
-    methode,
-  });
-
-  try {
-    const emailApiUrl = `${appUrl}/api/email/send`;
-    const internalSecret = process.env.INTERNAL_EMAIL_SECRET;
-    if (!internalSecret) {
-      console.error("[Email] INTERNAL_EMAIL_SECRET manquante : envoi annulé.");
-      return;
-    }
-    const res = await fetch(emailApiUrl, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-internal-secret": internalSecret,
-      },
-      body: JSON.stringify({
-        to: email,
-        subject,
-        text: body,
-        html,
-        from: process.env.EMAIL_FROM || "Taka Inside <commandes@takainside.org>",
-      }),
-    });
-
-    // Ne jamais annoncer un envoi réussi sans vérifier la réponse du fournisseur :
-    // une clé Resend invalide ou un domaine non vérifié renvoyait 500 en silence.
-    if (!res.ok) {
-      const detail = await res.text();
-      console.error(`[Email] Échec envoi à ${email} (${res.status}) : ${detail.slice(0, 400)}`);
-      return;
-    }
-
-    console.log("[Email] Confirmation envoyée à", email);
-  } catch (err) {
-    console.error("[Email] Erreur envoi:", err);
-  }
 }

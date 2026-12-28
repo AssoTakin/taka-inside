@@ -2,16 +2,46 @@ import { NextRequest, NextResponse } from "next/server";
 import { assertTotalsMatch, cartTotal, CartPricingError } from "@/lib/cart-pricing";
 import { resolveCartItems } from "@/lib/cart-pricing-server";
 import { computeShipping, estimateCartWeight } from "@/lib/shipping";
+import {
+  createTransaction,
+  getPaymentUrl,
+  updateTransaction,
+  eurToXof,
+  fedapayConfigured,
+} from "@/lib/fedapay";
+import { appUrl } from "@/lib/mailer";
 
+/**
+ * Création d'une transaction FedaPay (mobile money).
+ *
+ * Tout ce qui permet de livrer après le paiement voyage dans
+ * `custom_metadata` : l'URL de retour n'est qu'un confort d'affichage,
+ * jamais une preuve (elle est modifiable par le client).
+ */
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { amount, description, callback_url, currency = "xof", customer, items, hasDigital, hasPhysical, shipping, legal } = body;
+    const {
+      amount,
+      description,
+      customer,
+      items,
+      shipping,
+      legal,
+      donation,
+    } = body;
+
+    if (!fedapayConfigured()) {
+      console.error("[FedaPay] FEDAPAY_SECRET_KEY manquante");
+      return NextResponse.json({ error: "Service temporairement indisponible" }, { status: 503 });
+    }
 
     const isShop = Array.isArray(items) && items.length > 0;
     let effectiveAmount = Number(amount) || 0;
     let shippingCost = 0;
+    let weightKg = 0;
     let pricedItems: Awaited<ReturnType<typeof resolveCartItems>> = [];
+    let hasPhysical = false;
 
     if (isShop) {
       // Commande boutique : acceptation des CGV obligatoire
@@ -36,16 +66,17 @@ export async function POST(req: NextRequest) {
       }
 
       // Livraison recalculée côté serveur, comme pour Stripe.
-      const hasPhysicalItem = pricedItems.some((i) => !i.isDigital);
+      hasPhysical = pricedItems.some((i) => !i.isDigital);
       const declaredShipping = Math.max(0, Number(shipping?.cost) || 0);
-      if (hasPhysicalItem) {
+      if (hasPhysical) {
         const physicalQuantity = pricedItems
           .filter((i) => !i.isDigital)
           .reduce((sum, i) => sum + i.quantity, 0);
+        weightKg = estimateCartWeight(physicalQuantity);
         const quote = await computeShipping({
           pays: customer?.pays || "FR",
           type: shipping?.type === "express" ? "express" : "standard",
-          weightKg: estimateCartWeight(physicalQuantity),
+          weightKg,
         });
         shippingCost = quote.cost;
       }
@@ -56,126 +87,140 @@ export async function POST(req: NextRequest) {
         ) / 100;
     }
 
+    const isDonation = !isShop;
+
     if (!effectiveAmount || effectiveAmount <= 0) {
       return NextResponse.json({ error: "Montant invalide" }, { status: 400 });
     }
-    // Don libre : borné côté serveur (le panier boutique, lui, est déjà recalculé).
-    if (!isShop && effectiveAmount > 10000) {
+    if (isDonation && effectiveAmount > 10000) {
       return NextResponse.json(
         { error: "Montant du don invalide (10 000 € maximum)." },
         { status: 400 }
       );
     }
 
-    // Validation minimale des données client
-    if (customer?.email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(customer.email)) {
-      return NextResponse.json({ error: "Email invalide" }, { status: 400 });
-    }
-
-    const secretKey = process.env.FEDAPAY_SECRET_KEY;
-    if (!secretKey) {
-      console.error("[FedaPay] FEDAPAY_SECRET_KEY manquante");
+    // L'e-mail est obligatoire : sans lui, ni reçu ni remerciement.
+    const email = String(customer?.email || "").trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
       return NextResponse.json(
-        { error: "Service temporairement indisponible" },
-        { status: 503 }
+        { error: "Une adresse e-mail valide est nécessaire pour vous envoyer le reçu." },
+        { status: 400 }
       );
     }
-
-    // Conversion EUR → XOF (FedaPay ne supporte que XOF)
-    const inputCurrency = currency.toUpperCase();
-    let finalAmount = Math.round(effectiveAmount * 100); // centimes
-    let finalCurrency = inputCurrency;
-    
-    if (inputCurrency === 'EUR') {
-      const EUR_TO_XOF = 655.957;
-      finalAmount = Math.round(effectiveAmount * EUR_TO_XOF); // pas de centimes en XOF
-      finalCurrency = 'XOF';
+    if (isDonation && !String(customer?.nom || "").trim()) {
+      return NextResponse.json({ error: "Le nom est nécessaire pour le reçu." }, { status: 400 });
     }
 
-    const response = await fetch("https://api.fedapay.com/v1/transactions", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        description: description || "Don Taka Inside",
-        amount: finalAmount,
-        currency: { iso: finalCurrency },
-        callback_url:
-          callback_url ||
-          `${process.env.NEXT_PUBLIC_APP_URL || "https://frontend-4uiva32uq-sam-takas-projects.vercel.app"}/paiement/confirmation?method=fedapay`,
-        metadata: {
-          source: "taka-inside",
-          customer_email: customer?.email || "",
-          customer_nom: customer?.nom || "",
-          customer_prenom: customer?.prenom || "",
-          customer_telephone: customer?.telephone || "",
-          customer_adresse: customer?.adresse || "",
-          customer_ville: customer?.ville || "",
-          customer_code_postal: customer?.codePostal || "",
-          customer_pays: customer?.pays || "",
-          hasDigital: hasDigital ? "true" : "false",
-          hasPhysical: hasPhysical ? "true" : "false",
-          produits: isShop
-            ? JSON.stringify(
-                pricedItems.map((i) => ({
-                  id: i.id,
-                  documentId: i.documentId,
-                  name: i.name,
-                  quantity: i.quantity,
-                  price: i.price,
-                  type: i.isDigital ? "digital" : "physique",
-                  productType: i.productType,
-                }))
-              )
-            : "[]",
-          shipping_type: shipping?.type || "standard",
-          shipping_cost: String(shippingCost),
-          cgv_accepted: items ? "true" : "false",
-          cgv_accepted_at: legal?.acceptedAt || "",
-          digital_waiver: legal?.digitalWaiver ? "true" : "false",
+    const freqRaw = String(donation?.frequency || "once").toLowerCase();
+    const frequence = ["monthly", "mensuel"].includes(freqRaw) ? "mensuel" : "ponctuel";
+
+    // FedaPay n'encaisse que des paiements unitaires : un don récurrent par
+    // Mobile Money ne serait jamais reconduit. On refuse plutôt que de laisser
+    // croire à un don mensuel (carte bancaire = Stripe, avec abonnement réel).
+    if (isDonation && frequence === "mensuel") {
+      return NextResponse.json(
+        {
+          error:
+            "Le don mensuel n'est possible que par carte bancaire. Choisissez « Carte Bancaire » pour un don récurrent, ou un don ponctuel par Mobile Money.",
         },
-      }),
-    });
-
-    const txData = await response.json();
-    console.log("[FedaPay] Response:", JSON.stringify(txData).slice(0, 1000));
-    const tx = txData["v1/transaction"] || txData["transaction"] || txData;
-
-    if (!response.ok || !tx?.id) {
-      console.error("[FedaPay] Create error:", JSON.stringify(txData).slice(0, 500));
-      return NextResponse.json(
-        { error: "Impossible de créer le paiement — réessayez plus tard" },
-        { status: 500, headers: { "Cache-Control": "no-store" } }
+        { status: 400 }
       );
     }
 
-    // Générer le token/payment page
-    const tokenRes = await fetch(`https://api.fedapay.com/v1/transactions/${tx.id}/token`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${secretKey}`,
-        "Content-Type": "application/json",
-      },
-    });
-    const tokenData = await tokenRes.json();
+    // Contexte complet, relu plus tard dans le webhook / la vérification.
+    const customMetadata = isDonation
+      ? {
+          source: "taka-inside",
+          type: "don",
+          email,
+          prenom: String(customer?.prenom || ""),
+          nom: String(customer?.nom || ""),
+          telephone: String(customer?.telephone || customer?.phone || ""),
+          adresse: String(customer?.adresse || ""),
+          code_postal: String(customer?.codePostal || ""),
+          ville: String(customer?.ville || ""),
+          pays: String(customer?.pays || ""),
+          frequence,
+          total: effectiveAmount,
+          message: String(donation?.message || ""),
+          newsletter: donation?.newsletter === true,
+        }
+      : {
+          source: "taka-inside",
+          type: "boutique",
+          email,
+          prenom: String(customer?.prenom || ""),
+          nom: String(customer?.nom || ""),
+          telephone: String(customer?.telephone || customer?.phone || ""),
+          adresse: String(customer?.adresse || ""),
+          code_postal: String(customer?.codePostal || ""),
+          ville: String(customer?.ville || ""),
+          pays: String(customer?.pays || ""),
+          total: effectiveAmount,
+          cout_livraison: shippingCost,
+          poids_kg: weightKg,
+          shipping_type: shipping?.type === "express" ? "express" : "standard",
+          type_livraison: hasPhysical ? "physique" : "numerique",
+          needs_invoice: hasPhysical,
+          produits: pricedItems.map((i) => ({
+            id: i.id,
+            documentId: i.documentId,
+            name: i.name,
+            quantity: i.quantity,
+            price: i.price,
+            type: i.isDigital ? "digital" : "physique",
+            productType: i.productType,
+          })),
+        };
 
-    return NextResponse.json({
-      url: tokenData.url,
-      token: tokenData.token,
-      transactionId: tx.id,
-      reference: tx.reference,
-      originalAmount: effectiveAmount,
-      originalCurrency: inputCurrency,
-      convertedAmount: finalAmount,
-      convertedCurrency: finalCurrency,
-    }, { headers: { "Cache-Control": "no-store" } });
+    const amountXof = eurToXof(effectiveAmount);
+
+    const tx = await createTransaction({
+      description: String(description || (isDonation ? "Don Taka Inside" : "Commande Taka Inside")).slice(0, 200),
+      amount: amountXof,
+      currency: { iso: "XOF" },
+      callback_url: `${appUrl}/paiement/confirmation?method=fedapay`,
+      merchant_reference: `ti_${Date.now()}`,
+      custom_metadata: customMetadata,
+      customer: {
+        firstname: String(customer?.prenom || customer?.nom || "Client").slice(0, 100),
+        lastname: String(customer?.nom || customer?.prenom || "").slice(0, 100),
+        email,
+        ...(customer?.telephone || customer?.phone
+          ? { phone_number: { number: String(customer.telephone || customer.phone), country: "BJ" } }
+          : {}),
+      },
+    } as unknown as Record<string, unknown>);
+
+    // L'identifiant n'existe qu'après création : on réécrit l'URL de retour
+    // pour transporter `tx`, ce qui évite de dépendre du localStorage.
+    try {
+      await updateTransaction(tx.id, {
+        callback_url: `${appUrl}/paiement/confirmation?method=fedapay&tx=${tx.id}`,
+      });
+    } catch (err) {
+      console.warn("[FedaPay] URL de retour non mise à jour:", err);
+    }
+
+    const paymentUrl = await getPaymentUrl(tx.id);
+
+    return NextResponse.json(
+      {
+        url: paymentUrl,
+        transactionId: tx.id,
+        reference: tx.reference,
+        originalAmount: effectiveAmount,
+        originalCurrency: "EUR",
+        convertedAmount: amountXof,
+        convertedCurrency: "XOF",
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err: unknown) {
     if (err instanceof CartPricingError) {
       return NextResponse.json({ error: err.message }, { status: err.status });
     }
-    console.error("FedaPay error:", err);
+    console.error("[FedaPay] create-transaction:", err);
     const message = err instanceof Error ? err.message : "Erreur serveur";
     return NextResponse.json({ error: message }, { status: 500 });
   }

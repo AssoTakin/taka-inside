@@ -76,6 +76,8 @@ export async function GET(req: NextRequest) {
       items,
       shipping: shippingCost > 0 ? { type: shippingType, cost: shippingCost } : undefined,
       sessionId: session.id,
+      isDonation: metadata.type === "don",
+      donationAmount: Number(metadata.amount || 0),
       metadata,
     });
   } catch (err: unknown) {

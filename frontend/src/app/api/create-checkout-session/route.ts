@@ -41,6 +41,40 @@ export async function POST(req: NextRequest) {
       }
       const stripe = getStripe();
       const mode = frequency === 'monthly' ? 'subscription' : 'payment';
+
+      // Identité du donateur : indispensable pour le reçu et le remerciement.
+      const donorEmail = sanitizeString(customer?.email, 160);
+      if (!donorEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(donorEmail)) {
+        return NextResponse.json(
+          { error: "Une adresse e-mail valide est nécessaire pour vous envoyer le reçu." },
+          { status: 400 }
+        );
+      }
+      const donorNom = sanitizeString(customer?.nom, 100);
+      if (!donorNom) {
+        return NextResponse.json(
+          { error: "Le nom est nécessaire pour le reçu du don." },
+          { status: 400 }
+        );
+      }
+
+      const donationMetadata: Record<string, string> = {
+        type: "don",
+        amount: String(donation),
+        frequency: frequency || "one-time",
+        email: donorEmail,
+        prenom: sanitizeString(customer?.prenom, 100),
+        nom: donorNom,
+        telephone: sanitizeString(customer?.telephone || customer?.phone, 40),
+        adresse: sanitizeString(customer?.adresse, 200),
+        code_postal: sanitizeString(customer?.codePostal, 20),
+        ville: sanitizeString(customer?.ville, 120),
+        pays: sanitizeString(customer?.pays, 60),
+        message: sanitizeString(body.message, 1000),
+        newsletter: customer?.newsletter === true ? "true" : "false",
+        anonyme: body.anonyme === true ? "true" : "false",
+      };
+
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ["card"],
         line_items: [{
@@ -57,13 +91,17 @@ export async function POST(req: NextRequest) {
           quantity: 1,
         }],
         mode: mode as "payment" | "subscription",
-        success_url: successUrl || `${req.nextUrl.origin}/paiement/confirmation?status=success`,
+        customer_email: donorEmail,
+        // `session_id` permet à la page de confirmation de vérifier le paiement
+        // auprès de Stripe au lieu d'afficher un succès de complaisance.
+        success_url:
+          successUrl ||
+          `${req.nextUrl.origin}/paiement/confirmation?status=success&session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: cancelUrl || `${req.nextUrl.origin}/faire-un-don?status=cancelled`,
-        metadata: {
-          type: "don",
-          amount: String(donation),
-          frequency: frequency || "one-time",
-        },
+        metadata: donationMetadata,
+        ...(mode === 'subscription'
+          ? { subscription_data: { metadata: donationMetadata } }
+          : { payment_intent_data: { metadata: donationMetadata } }),
       });
       return NextResponse.json({ url: session.url, sessionId: session.id, metadata: session.metadata });
     }
@@ -205,7 +243,9 @@ export async function POST(req: NextRequest) {
       payment_method_types: ["card"],
       line_items: lineItems,
       mode: "payment",
-      success_url: successUrl || `${req.nextUrl.origin}/paiement/confirmation?status=success`,
+      success_url:
+        successUrl ||
+        `${req.nextUrl.origin}/paiement/confirmation?status=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancelUrl || `${req.nextUrl.origin}/checkout?status=cancelled`,
       customer_email: email,
       billing_address_collection: needsInvoice ? 'required' : 'auto',

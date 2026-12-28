@@ -5,6 +5,29 @@ Toutes les modifications notables du projet Taka Inside sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/),
 versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
+## [0.11.0] - 2026-12-28
+
+### Ajouté
+- **Encaissement mobile money opérationnel (FedaPay).** Le formulaire `/faire-un-don` et le passage en caisse boutique envoient désormais leur contexte complet à `/api/fedapay/create-transaction` (`custom_metadata` : type, e-mail, prénom, nom, téléphone, fréquence, message, produits, livraison). Tout ce qui permet de livrer après paiement voyage avec la transaction : l'URL de retour n'est qu'un confort d'affichage, jamais une preuve.
+- **Point de règlement unique.** `frontend/src/lib/fedapay-settlement.ts` (`settleFedapayTransaction`) est appelé par la page de retour (`GET /api/fedapay/verify?tx=`), le webhook (`POST /api/webhooks/fedapay`, signature `X-FEDAPAY-SIGNATURE` + HMAC du corps brut) et le cron de réconciliation (`GET /api/cron/reconcile-fedapay`, protégé par `CRON_SECRET`, planifié une fois par jour dans `vercel.json`). L'état est **toujours relu** via `GET /v1/transactions/:id`, jamais déduit du paramètre d'URL.
+- **Les dons sont enfin enregistrés.** `frontend/src/lib/donations.ts` crée une fiche `dons` (idempotente sur `transaction_id`), attribue un numéro de reçu `TI-<année>-<n°>`, l'enregistre (`numero_recu`, `recu_envoye`) et envoie le remerciement. Avant, un don payé ne produisait rien (FedaPay) ou une commande fantôme (Stripe).
+- **Dons mensuels Stripe suivis** : `invoice.paid` crée une fiche par échéance, `invoice.payment_failed` et `customer.subscription.deleted` sont journalisés ; `subscription_data.metadata` porte le contexte du don.
+- **Délivrabilité des e-mails transactionnels.** `frontend/src/lib/mailer.ts` (`sendTransactionalEmail`) passe par `/api/email/send` avec `INTERNAL_EMAIL_SECRET`, valide le destinataire et **échoue explicitement** (booléen + log) au lieu d'avaler une erreur Resend.
+- **Mail de remerciement éditable sans redéploiement.** Nouveau content-type Strapi **`email-template`** (`cle` unique, `objet`, `preheader`, `titre`, `corps` en **blocs riches**, `boutonTexte`/`boutonUrl`, `signature`, `actif`). `frontend/src/lib/cms-email-template.ts` le lit avec un cache de 60 s, `frontend/src/lib/rich-blocks.ts` convertit les blocs en HTML e-mail (styles en ligne, aucun flexbox) et en texte brut, `frontend/src/lib/donation-email.ts` substitue les variables `{{prenom}}`, `{{montant}}`, `{{montant_xof}}`, `{{date}}`, `{{methode}}`, `{{numero_recu}}`, `{{lien_site}}`, `{{lien_projets}}`. Repli codé en dur si le CMS est indisponible : un CMS en panne ne bloque jamais un e-mail. Le modèle `don-merci` est créé automatiquement au démarrage du backend (`bootstrap`).
+- **`GET /api/fedapay/verify`** : retour de paiement mobile money, réponse `{state, kind, orderId, donId, email}` en `no-store`, `400` si `tx` n'est pas numérique.
+
+### Modifié
+- **La page de confirmation refuse d'afficher un faux succès.** `ConfirmationClient.tsx` ne dit « Paiement confirmé » que si Stripe (`verify-checkout-session`) ou FedaPay (`fedapay/verify`) confirme l'encaissement ; `?status=success` sans référence de transaction affiche « Aucun paiement à confirmer ». Les dons ont leur propre écran (montant, référence, remerciement) au lieu d'un renvoi vers la boutique.
+- **`success_url` Stripe transporte `session_id={CHECKOUT_SESSION_ID}`** (il ne le faisait pas : d'où le succès sans commande). E-mail et nom du donateur deviennent **obligatoires** côté API (`400` sinon), sans quoi aucun reçu n'est envoyable.
+- **Chiffres du site calculés, plus inventés.** `frontend/src/lib/site-stats.ts` compte projets, artistes et bénévoles dans le CMS et calcule les années depuis 2021 : les « 10+ / 5+ / 50+ » codés en dur sur l'accueil et `/association` disparaissent (réel : 4 projets, 2 artistes). Un compteur à 0 est préférable à un chiffre décoratif.
+- **Sous-titre de la boutique** : plus de mention de BeniExpress (transporteur non contractualisé) ni de promesse de livraison non tenue.
+- **`/faire-un-don`** : le texte ne promet plus un « reçu fiscal » abstrait mais décrit le justificatif numéroté réellement envoyé par e-mail après paiement.
+- **Étiquettes de projets** : l'accueil n'affiche plus la liste brute des tags CMS (« musique, reprises, tubes, bénin »), mais le premier tag.
+
+### Corrigé
+- **Le formulaire de don collecte l'identité nécessaire au reçu** (nom\*, e-mail\*, prénom, téléphone, pays, message, consentement newsletter) et bloque l'envoi tant que nom et e-mail valides manquent.
+- **Le webhook Stripe ne traite plus un don comme une commande** ; la création de commande est factorisée dans `frontend/src/lib/order-fulfillment.ts` (partagée avec FedaPay).
+
 ## [0.10.0] - 2026-12-26
 
 ### Ajouté

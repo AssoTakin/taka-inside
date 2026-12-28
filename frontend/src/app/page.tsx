@@ -6,6 +6,7 @@ import { RastaLine } from "@/components/ui/RastaLine";
 import { ReactNode } from "react";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchHomepage, fetchHomepageLight, fetchSiteConfig, fetchStrapiList, getImageUrl, extractData, fetchGlobalCta } from "@/lib/api";
+import { getSiteStats } from "@/lib/site-stats";
 import { formatPrice } from "@/lib/price";
 import { resolveProjectCover } from "@/lib/project-cover";
 import { Metadata } from "next";
@@ -184,13 +185,9 @@ export default async function HomePage() {
   const statsSection = activeSections.find(s => s.__component === 'homepage.stats-section') as Record<string, unknown> | undefined;
   const stats = statsSection?.stats as Record<string, unknown>[] | undefined;
 
-  // Use default stats if Strapi stats are empty/missing
-  const effectiveStats = (stats && stats.length > 0) ? stats : [
-    { value: "10+", label: "Projets réalisés" },
-    { value: "5+", label: "Artistes signés" },
-    { value: "3", label: "Années d'existence" },
-    { value: "50+", label: "Bénévoles actifs" },
-  ];
+  // Chiffres réels : compteurs CMS + années calculées (aucun « 10+ » décoratif).
+  const realStats = await getSiteStats();
+  const effectiveStats = (stats && stats.length > 0) ? stats : realStats;
 
   return (
     <SiteLayout>
@@ -520,7 +517,7 @@ function FeaturedProjectsSection({ section, projets }: { section: Record<string,
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className={`${statutColor(statut)} text-[var(--color-inverse-foreground)] text-xs font-semibold px-3 py-1 rounded-lg whitespace-nowrap`}>{statutLabel(statut)}</span>
-                    <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{String(projet.tags || 'Projet')}</span>
+                    <span className="text-[var(--color-muted)] text-xs truncate text-right max-w-[50%]">{String(projet.tags || 'Projet').split(',')[0].trim()}</span>
                   </div>
                   <Link href={`/projets/${slug}`} className="block py-2">
                     <h3 className="font-display text-xl font-bold mb-1 group-hover:text-taka-yellow transition-colors">{String(projet.titre)}</h3>

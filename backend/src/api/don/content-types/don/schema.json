@@ -15,9 +15,27 @@
       "type": "string",
       "required": true
     },
+    "prenom": {
+      "type": "string"
+    },
     "email": {
       "type": "email",
       "required": true
+    },
+    "telephone": {
+      "type": "string"
+    },
+    "adresse": {
+      "type": "string"
+    },
+    "code_postal": {
+      "type": "string"
+    },
+    "ville": {
+      "type": "string"
+    },
+    "pays": {
+      "type": "string"
     },
     "montant": {
       "type": "decimal",
@@ -27,6 +45,32 @@
       "type": "enumeration",
       "enum": ["EUR", "FCFA"],
       "default": "EUR"
+    },
+    "montant_xof": {
+      "type": "decimal"
+    },
+    "frequence": {
+      "type": "enumeration",
+      "enum": ["ponctuel", "mensuel"],
+      "default": "ponctuel"
+    },
+    "methode_paiement": {
+      "type": "enumeration",
+      "enum": ["stripe", "fedapay", "espece", "virement"],
+      "default": "stripe"
+    },
+    "transaction_id": {
+      "type": "string"
+    },
+    "date_don": {
+      "type": "datetime"
+    },
+    "numero_recu": {
+      "type": "string"
+    },
+    "recu_envoye": {
+      "type": "boolean",
+      "default": false
     },
     "message": {
       "type": "text"

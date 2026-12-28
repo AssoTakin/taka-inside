@@ -104,7 +104,7 @@ async function getProducts(): Promise<Product[]> {
 }
 
 const DEFAULT_DESCRIPTION =
-  "CDs, t-shirts, produits dérivés et artisanat béninois. Livraison via BeniExpress ou retrait sur place à Cotonou.";
+  "CDs, t-shirts, produits dérivés et artisanat béninois, préparés et expédiés depuis Cotonou.";
 
 export default async function BoutiquePage() {
   const [products, pageRaw] = await Promise.all([getProducts(), fetchPageContent("boutique")]);

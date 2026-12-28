@@ -1,0 +1,50 @@
+{
+  "kind": "collectionType",
+  "collectionName": "email_templates",
+  "info": {
+    "singularName": "email-template",
+    "pluralName": "email-templates",
+    "displayName": "Modèle d'e-mail",
+    "description": "E-mails transactionnels dont le texte et la mise en forme sont modifiables sans redéploiement"
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "nom": {
+      "type": "string",
+      "required": true
+    },
+    "cle": {
+      "type": "string",
+      "required": true,
+      "unique": true
+    },
+    "objet": {
+      "type": "string",
+      "required": true
+    },
+    "preheader": {
+      "type": "string"
+    },
+    "titre": {
+      "type": "string"
+    },
+    "corps": {
+      "type": "blocks"
+    },
+    "boutonTexte": {
+      "type": "string"
+    },
+    "boutonUrl": {
+      "type": "string"
+    },
+    "signature": {
+      "type": "text"
+    },
+    "actif": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}

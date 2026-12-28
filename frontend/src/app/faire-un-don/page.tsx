@@ -45,7 +45,8 @@ export default async function FaireUnDonPage() {
           <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-[var(--color-muted)]">
             Taka Inside est une association loi 1901 reconnue d&apos;intérêt général. Vos dons ouvrent droit à
             une réduction d&apos;impôt de 66&nbsp;% dans les conditions prévues par les articles 200 et 238 bis
-            du Code général des impôts. Un reçu fiscal vous est adressé.
+            du Code général des impôts. Un justificatif de don numéroté vous est envoyé par e-mail
+            immédiatement après le paiement&nbsp;; il récapitule le montant, la date et le moyen de paiement.
           </p>
         </div>
       </section>

@@ -3,267 +3,272 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { downloadPolicyShort } from "@/lib/digital-policy";
 
-interface OrderInfo {
-  id: string;
-  token: string | null;
-  hasDigital: boolean;
-  hasPhysical: boolean;
-  needsInvoice?: boolean;
-  email: string;
-  total: number;
-  items: Array<{name: string; quantity: number; type?: string}>;
-  shipping?: { type: string; cost: number };
-  methode?: string;
+type State = "loading" | "paid" | "pending" | "failed" | "unknown";
+
+interface PaidInfo {
+  kind: "commande" | "don" | "inconnu";
+  reference: string;
+  orderId?: string | null;
+  donId?: string | null;
+  email?: string | null;
+  montant?: number | null;
+  methode: string;
 }
 
-interface ServerOrderInfo {
-  success: boolean;
-  amount: number;
-  email: string;
-  customerName?: string;
-  hasDigital: boolean;
-  hasPhysical: boolean;
-  needsInvoice?: boolean;
-  items: Array<{name: string; quantity: number; type?: string}>;
-  shipping?: { type: string; cost: number };
-  sessionId: string;
-  paymentStatus: string;
-}
-
+/**
+ * Page de retour de paiement (Stripe et FedaPay).
+ *
+ * Règle : le succès n'est affiché QUE si un prestataire de paiement confirme
+ * l'encaissement. Aucun paramètre d'URL (`status=success`) n'est cru sur
+ * parole — il était auparavant suffisant pour afficher « Paiement confirmé ».
+ */
 export default function ConfirmationClient() {
   return (
-    <Suspense fallback={<ConfirmationLoading />}>
+    <Suspense fallback={<Screen state="loading" />}>
       <ConfirmationContent />
     </Suspense>
   );
 }
 
-function ConfirmationLoading() {
+function ConfirmationContent() {
+  const searchParams = useSearchParams();
+  const sessionId = searchParams.get("session_id");
+  const tx = searchParams.get("tx");
+  const method = searchParams.get("method");
+  const status = searchParams.get("status");
+
+  const [state, setState] = useState<State>("loading");
+  const [info, setInfo] = useState<PaidInfo | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function verifyFedaPay(transactionId: string) {
+      try {
+        const res = await fetch(`/api/fedapay/verify?tx=${encodeURIComponent(transactionId)}`);
+        const data = await res.json();
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setError(data.error || "Vérification impossible auprès de FedaPay.");
+          setState("unknown");
+          return;
+        }
+
+        if (data.state === "paid") {
+          setInfo({
+            kind: data.kind === "don" ? "don" : data.kind === "commande" ? "commande" : "inconnu",
+            reference: transactionId,
+            orderId: data.orderId ?? null,
+            donId: data.donId ?? null,
+            email: data.email ?? null,
+            methode: "Mobile Money (FedaPay)",
+          });
+          setState("paid");
+          localStorage.removeItem("taka-cart");
+          localStorage.removeItem("taka-pending-order");
+        } else if (data.state === "failed") {
+          setError(data.message || "Le paiement a été refusé ou annulé.");
+          setState("failed");
+        } else {
+          setError(data.message || "Le paiement est en attente de confirmation de l'opérateur.");
+          setState("pending");
+        }
+      } catch {
+        if (!cancelled) {
+          setError("Impossible de joindre le service de vérification.");
+          setState("unknown");
+        }
+      }
+    }
+
+    async function verifyStripe(sid: string) {
+      try {
+        const res = await fetch(`/api/verify-checkout-session?session_id=${encodeURIComponent(sid)}`);
+        const data = await res.json();
+        if (cancelled) return;
+
+        if (!res.ok) {
+          setError(data.error || "Vérification impossible auprès de Stripe.");
+          setState("unknown");
+          return;
+        }
+
+        if (!data.success) {
+          setError(
+            data.paymentStatus === "unpaid"
+              ? "Le paiement n'a pas abouti. Aucun montant n'a été débité."
+              : "Le paiement n'est pas encore confirmé."
+          );
+          setState(data.paymentStatus === "unpaid" ? "failed" : "pending");
+          return;
+        }
+
+        setInfo({
+          kind: data.isDonation ? "don" : "commande",
+          reference: data.sessionId,
+          orderId: null,
+          donId: null,
+          email: data.email || null,
+          montant: typeof data.amount === "number" ? data.amount : null,
+          methode: "Carte bancaire (Stripe)",
+        });
+        setState("paid");
+        localStorage.removeItem("taka-cart");
+        localStorage.removeItem("taka-pending-order");
+      } catch {
+        if (!cancelled) {
+          setError("Impossible de joindre le service de vérification.");
+          setState("unknown");
+        }
+      }
+    }
+
+    if (sessionId) {
+      verifyStripe(sessionId);
+    } else if (tx) {
+      verifyFedaPay(tx);
+    } else {
+      // Retour sans référence de transaction : on ne peut rien affirmer.
+      setState(status === "cancelled" ? "failed" : "unknown");
+      setError(
+        status === "cancelled"
+          ? "Le paiement a été annulé."
+          : "Aucune transaction à vérifier n'a été trouvée dans cette adresse."
+      );
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId, tx, status, method]);
+
+  if (state === "loading") return <Screen state="loading" />;
+
+  if (state === "failed" || state === "pending" || state === "unknown") {
+    return <Screen state={state} message={error || undefined} />;
+  }
+
+  const isDonation = info?.kind === "don";
+
   return (
     <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-taka-yellow mx-auto mb-4" />
-        <p className="text-[var(--color-muted)]">Vérification du paiement...</p>
+      <div className="text-center max-w-lg mx-auto px-4">
+        <div className="w-20 h-20 rounded-full bg-taka-green/15 flex items-center justify-center mx-auto mb-6">
+          <svg className="w-10 h-10 text-taka-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+
+        <h1 className="font-display text-3xl font-bold mb-4">
+          {isDonation ? "Merci pour votre don !" : "Paiement confirmé !"}
+        </h1>
+
+        <p className="text-[var(--color-muted)] mb-6">
+          {isDonation
+            ? "Votre don a bien été reçu. Un e-mail de remerciement vient de vous être envoyé."
+            : "Votre paiement a bien été reçu. Un e-mail de confirmation vient de vous être envoyé."}
+          {info?.email ? ` (${info.email})` : ""}
+        </p>
+
+        {isDonation && info?.montant ? (
+          <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-6 mb-6">
+            <p className="text-sm font-semibold mb-1">Montant du don</p>
+            <p className="text-2xl font-display font-bold">
+              {info.montant.toFixed(2).replace(".", ",")} €
+            </p>
+            <p className="text-xs text-[var(--color-muted)] mt-1">Réglé par {info.methode}</p>
+          </div>
+        ) : null}
+
+        {!isDonation && info?.orderId ? (
+          <div className="bg-taka-green/10 border border-taka-green/30 rounded-xl p-6 mb-6">
+            <p className="text-sm font-semibold mb-1">Votre commande</p>
+            <p className="text-sm text-[var(--color-muted)] mb-3">
+              Retrouvez le détail, votre facture et vos liens de téléchargement.
+            </p>
+            <Link href={`/commande/${info.orderId}`} className="btn btn-primary w-full justify-center">
+              Voir ma commande
+            </Link>
+          </div>
+        ) : null}
+
+        {isDonation && info?.donId ? (
+          <p className="text-xs text-[var(--color-muted)] mb-6">
+            Référence de votre don : {String(info.donId)}
+          </p>
+        ) : null}
+
+        <p className="text-xs text-[var(--color-muted)] mb-8">
+          Conservez l'e-mail reçu : il vaut reçu et vous sera demandé pour toute question.
+        </p>
+
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href={isDonation ? "/projets" : "/boutique"} className="btn btn-primary">
+            {isDonation ? "Découvrir nos projets" : "Retourner à la boutique"}
+          </Link>
+          <Link href="/" className="btn btn-secondary">
+            Retour à l'accueil
+          </Link>
+        </div>
       </div>
     </div>
   );
 }
 
-function ConfirmationContent() {
-  const [order, setOrder] = useState<OrderInfo | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const searchParams = useSearchParams();
-  const sessionId = searchParams.get("session_id");
-  const status = searchParams.get("status");
+function Screen({ state, message }: { state: State; message?: string }) {
+  const loading = state === "loading";
 
-  useEffect(() => {
-    async function verifyServerSide() {
-      if (!sessionId) return;
-      try {
-        const res = await fetch(`/api/verify-checkout-session?session_id=${encodeURIComponent(sessionId)}`);
-        const data = await res.json();
-        if (!res.ok || !data.success) {
-          throw new Error(data.error || "Échec de la vérification Stripe");
-        }
-        const serverOrder: ServerOrderInfo = data;
-        setOrder({
-          id: serverOrder.sessionId,
-          token: null,
-          hasDigital: serverOrder.hasDigital,
-          hasPhysical: serverOrder.hasPhysical,
-          needsInvoice: serverOrder.needsInvoice,
-          email: serverOrder.email,
-          total: serverOrder.amount,
-          items: serverOrder.items,
-          shipping: serverOrder.shipping,
-          methode: "stripe",
-        });
-        localStorage.removeItem("taka-cart");
-      } catch (err: unknown) {
-        console.error("Erreur vérification session Stripe:", err);
-        setServerError(err instanceof Error ? err.message : "Erreur inconnue");
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    if (sessionId) {
-      verifyServerSide();
-    } else {
-      const pendingOrder = localStorage.getItem("taka-pending-order");
-      if (pendingOrder) {
-        try {
-          const parsed = JSON.parse(pendingOrder);
-          setOrder(parsed);
-          localStorage.removeItem("taka-cart");
-        } catch {
-          // JSON corrompu, fallback silencieux
-        }
-      }
-      setLoading(false);
-    }
-  }, [sessionId]);
-
-  // Gérer le paramètre status=success sans session_id : afficher un message de
-  // remerciement générique, puisque l'on n'a pas de session à vérifier.
-  const isGenericSuccess = !order && status === "success" && !serverError;
+  const config: Record<Exclude<State, "loading" | "paid">, { title: string; fallback: string; tone: string }> = {
+    pending: {
+      title: "Paiement en cours de confirmation",
+      fallback:
+        "Votre opérateur mobile money n'a pas encore confirmé la transaction. Cette page se met à jour toute seule ; vous recevrez aussi un e-mail dès validation.",
+      tone: "bg-taka-yellow/10 border-taka-yellow/30",
+    },
+    failed: {
+      title: "Paiement non abouti",
+      fallback: "Aucun montant n'a été débité. Vous pouvez réessayer ou choisir un autre moyen de paiement.",
+      tone: "bg-red-50 border-red-200",
+    },
+    unknown: {
+      title: "Aucun paiement à confirmer",
+      fallback: "Cette page s'affiche après un paiement. Aucune transaction n'a été trouvée.",
+      tone: "bg-[var(--color-background)] border-taka-gray/20",
+    },
+  };
 
   if (loading) {
     return (
-        <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-taka-yellow mx-auto mb-4" />
-            <p className="text-[var(--color-muted)]">Vérification du paiement...</p>
-          </div>
+      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-taka-yellow mx-auto mb-4" />
+          <p className="text-[var(--color-muted)]">Vérification du paiement…</p>
         </div>
+      </div>
     );
   }
 
-  const digitalItems = order?.items?.filter(i => i.type === "digital") || [];
-  const physicalItems = order?.items?.filter(i => i.type !== "digital") || [];
-  const isMixed = (order?.hasDigital && order?.hasPhysical) || (digitalItems.length > 0 && physicalItems.length > 0);
+  const cfg = config[state as Exclude<State, "loading" | "paid">];
 
   return (
-      <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
-        <div className="text-center max-w-lg mx-auto px-4">
-          {/* Icône succès */}
-          <div className="w-20 h-20 rounded-full bg-taka-green/15 flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10 text-taka-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <h1 className="font-display text-3xl font-bold mb-4">Paiement confirmé !</h1>
-
-          {serverError && (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3">
-                <svg className="w-5 h-5 text-red-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                </svg>
-                <p className="text-sm text-red-800">{serverError}</p>
-              </div>
-              <p className="text-sm text-[var(--color-muted)] mt-2">
-                Vous recevrez un email de confirmation sous peu avec les détails de votre commande.
-              </p>
-            </div>
-          )}
-
-          {isMixed && (
-            <div className="bg-taka-blue/10 border border-taka-blue/30 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3 mb-2">
-                <svg className="w-5 h-5 text-taka-blue flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                </svg>
-                <p className="text-sm font-semibold">Commande mixte</p>
-              </div>
-              <p className="text-sm text-[var(--color-muted)]">
-                Vos articles physiques seront expédiés, et vos contenus digitaux sont disponibles en téléchargement.
-              </p>
-            </div>
-          )}
-
-          {/* Digital — téléchargement */}
-          {order?.hasDigital && (
-            <div className="bg-taka-green/10 border border-taka-green/30 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3 mb-2">
-                <svg className="w-5 h-5 text-taka-green flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
-                </svg>
-                <p className="text-sm font-semibold">Votre contenu digital est prêt</p>
-              </div>
-              {order.token ? (
-                <div>
-                  <a
-                    href={`/telecharger/${order.token}`}
-                    className="btn btn-primary w-full justify-center"
-                  >
-                    Télécharger maintenant
-                  </a>
-                  <p className="text-xs text-[var(--color-muted)]">{downloadPolicyShort()}</p>
-                </div>
-              ) : (
-                <p className="text-sm text-[var(--color-muted)]">
-                  Un email avec le lien de téléchargement sera envoyé à {order.email} dès que le paiement sera finalisé.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Physique — livraison */}
-          {order?.hasPhysical && (
-            <div className="bg-taka-yellow/10 border border-taka-yellow/30 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3 mb-2">
-                <svg className="w-5 h-5 text-taka-yellow flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-                </svg>
-                <p className="text-sm font-semibold">Livraison en cours de préparation</p>
-              </div>
-              <p className="text-sm text-[var(--color-muted)]">
-                Vous recevrez un email de confirmation avec les détails de livraison à {order.email}.
-              </p>
-              {order.shipping && order.shipping.cost > 0 && (
-                <p className="text-sm text-[var(--color-muted)] mt-2">
-                  Mode : {order.shipping.type} — {order.shipping.cost.toFixed(2).replace(".", ",")} €
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* Facture complète */}
-          {order?.needsInvoice && (
-            <div className="bg-[var(--color-inverse)] text-taka-cream border border-taka-gray/30 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3 mb-2">
-                <svg className="w-5 h-5 text-taka-cream flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-                <p className="text-sm font-semibold">Facture complète</p>
-              </div>
-              <p className="text-sm text-[var(--color-muted)]">
-                Votre facture légale sera envoyée à {order.email} sous 24h.
-              </p>
-            </div>
-          )}
-
-          {/* Digital sans facture — reçu simple */}
-          {order?.hasDigital && !order?.needsInvoice && (
-            <div className="bg-[var(--color-background)] border border-taka-gray/20 rounded-xl p-6 mb-6">
-              <div className="flex items-start gap-3 mb-2">
-                <svg className="w-5 h-5 text-[var(--color-foreground)] flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                </svg>
-                <p className="text-sm font-semibold">Reçu d'achat</p>
-              </div>
-              <p className="text-sm text-[var(--color-muted)]">
-                Un reçu simplifié a été envoyé à {order.email}.
-              </p>
-            </div>
-          )}
-
-          {/* Sans commande connue (fallback) */}
-          {(isGenericSuccess || !order) && !serverError && (
-            <p className="text-[var(--color-muted)] mb-8">
-              Merci pour votre soutien à Taka Inside. Vous recevrez un email de confirmation sous peu avec les détails de votre commande.
-            </p>
-          )}
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link
-              href="/boutique"
-              className="btn btn-primary"
-            >
-              Retourner à la boutique
-            </Link>
-            <Link
-              href="/"
-              className="btn btn-secondary"
-            >
-              Retour à l'accueil
-            </Link>
-          </div>
+    <div className="min-h-[60vh] flex items-center justify-center bg-[var(--color-background)] py-16">
+      <div className="text-center max-w-lg mx-auto px-4">
+        <h1 className="font-display text-2xl font-bold mb-4">{cfg.title}</h1>
+        <div className={`border rounded-xl p-6 mb-8 ${cfg.tone}`}>
+          <p className="text-sm">{message || cfg.fallback}</p>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <Link href="/faire-un-don" className="btn btn-primary">
+            Faire un don
+          </Link>
+          <Link href="/boutique" className="btn btn-secondary">
+            Aller à la boutique
+          </Link>
         </div>
       </div>
+    </div>
   );
 }

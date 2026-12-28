@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Metadata } from "next";
 import { fetchPageContent, extractData } from "@/lib/api";
+import { getSiteStats } from "@/lib/site-stats";
 
 function blocksToText(blocks: unknown): string[] {
   if (!Array.isArray(blocks)) return [];
@@ -14,15 +15,7 @@ function blocksToText(blocks: unknown): string[] {
     .filter(Boolean);
 }
 
-/** Année de création de l'association (statuts du 22 octobre 2021). */
-const CREATION_YEAR = 2021;
-
-const FALLBACK_STATS = [
-  { number: "10+", label: "Projets réalisés", color: "yellow" },
-  { number: "5+", label: "Artistes signés", color: "red" },
-  { number: String(new Date().getFullYear() - CREATION_YEAR), label: "Années d'existence", color: "green" },
-  { number: "50+", label: "Bénévoles actifs", color: "foreground" },
-];
+// Chiffres réels : compteurs CMS + années calculées (voir lib/site-stats).
 
 const FALLBACK_MISSION = {
   eyebrow: "Notre mission",
@@ -116,7 +109,18 @@ export default async function AssociationPage() {
   const paragraphs = blocksToText(attrs.content);
 
   const rawStats = formConfig.stats;
-  const stats = (Array.isArray(rawStats) && rawStats.length === 4 ? rawStats : FALLBACK_STATS) as {
+  const cmsStats = (Array.isArray(rawStats) ? rawStats : []) as {
+    number?: unknown;
+    value?: unknown;
+    label: unknown;
+    color?: unknown;
+  }[];
+  const siteStats = await getSiteStats();
+  const stats = (cmsStats.length > 0 ? cmsStats : siteStats.map((s) => ({
+    number: s.value,
+    label: s.label,
+    color: s.color,
+  }))) as {
     number: unknown;
     label: unknown;
     color?: unknown;

@@ -60,6 +60,15 @@ export default function DonationForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cancelled, setCancelled] = useState(false);
+  const [donor, setDonor] = useState({
+    prenom: "",
+    nom: "",
+    email: "",
+    telephone: "",
+    pays: "BJ",
+    message: "",
+    newsletter: false,
+  });
   const customRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
 
@@ -142,25 +151,61 @@ export default function DonationForm({
     if (params.get("status") === "cancelled") setCancelled(true);
   }, []);
 
-  const currentMethod = useMemo(() => methods.find((m) => m.code === method), [methods, method]);
+  // Don mensuel = abonnement Stripe uniquement : FedaPay n'encaisse que des
+  // paiements unitaires, un « don mensuel » mobile money ne serait jamais prélevé.
+  const visibleMethods = useMemo(
+    () => (frequency === "monthly" ? methods.filter((m) => m.code !== "fedapay") : methods),
+    [methods, frequency]
+  );
+
+  const currentMethod = useMemo(
+    () => visibleMethods.find((m) => m.code === method),
+    [visibleMethods, method]
+  );
+
+  const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(donor.email.trim());
+  const identityComplete = emailValid && donor.nom.trim().length > 1;
 
   async function handlePayment() {
     if (finalAmount <= 0 || !method || loading) return;
+    if (!identityComplete) {
+      setError("Indiquez votre nom et une adresse e-mail valide : ils sont nécessaires pour votre reçu.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
     try {
       const endpoint =
         method === "stripe" ? "/api/create-checkout-session" : "/api/fedapay/create-transaction";
+      const customer = {
+        prenom: donor.prenom.trim(),
+        nom: donor.nom.trim(),
+        email: donor.email.trim(),
+        telephone: donor.telephone.trim(),
+        pays: donor.pays,
+        newsletter: donor.newsletter,
+      };
       const body =
         method === "stripe"
           ? {
               amount: finalAmount,
               frequency,
-              successUrl: `${window.location.origin}/paiement/confirmation?status=success`,
+              customer,
+              message: donor.message.trim(),
+              successUrl: `${window.location.origin}/paiement/confirmation?status=success&session_id={CHECKOUT_SESSION_ID}`,
               cancelUrl: `${window.location.origin}/faire-un-don?status=cancelled`,
             }
-          : { amount: finalAmount, currency: "EUR" };
+          : {
+              amount: finalAmount,
+              currency: "EUR",
+              customer,
+              donation: {
+                frequency: frequency === "monthly" ? "monthly" : "once",
+                message: donor.message.trim(),
+                newsletter: donor.newsletter,
+              },
+            };
 
       const res = await fetch(endpoint, {
         method: "POST",
@@ -182,6 +227,9 @@ export default function DonationForm({
     setFrequency(next);
     setCustomAmount("");
     setAmount(amounts[next][0] ?? 0);
+    // Le don mensuel n'accepte que la carte : on ne laisse pas un moyen de
+    // paiement sélectionné qui deviendrait invalide.
+    if (next === "monthly" && method === "fedapay") setMethod(null);
   }
 
   return (
@@ -293,6 +341,97 @@ export default function DonationForm({
             <p id="amount-display" className="text-2xl font-bold">{formatEuro(finalAmount)}</p>
           </div>
 
+          <p className="text-sm font-semibold mb-3">Vos coordonnées :</p>
+          <div className="grid gap-3 sm:grid-cols-2 mb-4">
+            <div>
+              <label htmlFor="don-prenom" className="block text-sm mb-1">Prénom</label>
+              <input
+                id="don-prenom"
+                type="text"
+                autoComplete="given-name"
+                value={donor.prenom}
+                onChange={(e) => setDonor({ ...donor, prenom: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="don-nom" className="block text-sm mb-1">Nom *</label>
+              <input
+                id="don-nom"
+                type="text"
+                required
+                autoComplete="family-name"
+                value={donor.nom}
+                onChange={(e) => setDonor({ ...donor, nom: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="don-email" className="block text-sm mb-1">E-mail *</label>
+              <input
+                id="don-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={donor.email}
+                onChange={(e) => setDonor({ ...donor, email: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+              <p className="text-xs text-[var(--color-muted)] mt-1">
+                Sert à vous envoyer le reçu et le remerciement. Jamais revendu.
+              </p>
+            </div>
+            <div>
+              <label htmlFor="don-tel" className="block text-sm mb-1">Téléphone</label>
+              <input
+                id="don-tel"
+                type="tel"
+                autoComplete="tel"
+                placeholder="+229…"
+                value={donor.telephone}
+                onChange={(e) => setDonor({ ...donor, telephone: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="don-pays" className="block text-sm mb-1">Pays</label>
+              <select
+                id="don-pays"
+                value={donor.pays}
+                onChange={(e) => setDonor({ ...donor, pays: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              >
+                <option value="BJ">Bénin</option>
+                <option value="TG">Togo</option>
+                <option value="CI">Côte d&apos;Ivoire</option>
+                <option value="FR">France</option>
+                <option value="BE">Belgique</option>
+                <option value="CA">Canada</option>
+                <option value="US">États-Unis</option>
+                <option value="OT">Autre</option>
+              </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="don-message" className="block text-sm mb-1">Message (facultatif)</label>
+              <textarea
+                id="don-message"
+                rows={2}
+                value={donor.message}
+                onChange={(e) => setDonor({ ...donor, message: e.target.value })}
+                className="w-full rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <label className="sm:col-span-2 flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={donor.newsletter}
+                onChange={(e) => setDonor({ ...donor, newsletter: e.target.checked })}
+                className="mt-1"
+              />
+              <span>Je souhaite recevoir les nouvelles de Taka Inside (quelques e-mails par an).</span>
+            </label>
+          </div>
+
           <p className="text-sm font-semibold mb-3">Méthode de paiement :</p>
           <div id="method-grid" className="grid grid-cols-2 gap-2 mb-4" aria-live="polite">
             {methodsState === "loading" && (
@@ -308,7 +447,7 @@ export default function DonationForm({
               </button>
             )}
             {methodsState === "ready" &&
-              methods.map((item) => (
+              visibleMethods.map((item) => (
                 <button
                   key={item.code}
                   type="button"
@@ -325,7 +464,7 @@ export default function DonationForm({
               ))}
           </div>
 
-          {methodsState === "ready" && methods.length === 0 && (
+          {methodsState === "ready" && visibleMethods.length === 0 && (
             <p className="text-sm text-[var(--color-danger)] mb-4">Aucun moyen de paiement disponible.</p>
           )}
           {error && (
@@ -338,7 +477,7 @@ export default function DonationForm({
             type="button"
             id="pay-btn"
             onClick={() => void handlePayment()}
-            disabled={finalAmount <= 0 || !method || loading}
+            disabled={finalAmount <= 0 || !method || !identityComplete || loading}
             className="w-full min-h-11 rounded-xl bg-[var(--color-inverse)] px-4 py-4 text-base font-semibold text-[var(--color-inverse-foreground)] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Redirection…" : `Donner ${formatEuro(finalAmount)}`}

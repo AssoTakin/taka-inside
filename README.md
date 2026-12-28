@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-26 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-28 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -87,7 +87,9 @@ Le fichier `frontend/.env.local` doit au minimum contenir `STRAPI_API_TOKEN`.
 | `STRIPE_WEBHOOK_SECRET` | vérification de la signature du webhook Stripe |
 | `INTERNAL_EMAIL_SECRET` | secret partagé exigé par `/api/email/send` (en-tête `x-internal-secret`) |
 | `MEDIA_INTERNAL_SECRET` | secret partagé avec Strapi : seul le serveur peut lire un `fichier_numerique` via `/api/media/<clé>` (en-tête `x-media-secret`). Doit être **identique** côté Railway et Vercel |
-| `FEDA_API_KEY` / `FEDA_*` | Mobile Money (optionnel) |
+| `FEDAPAY_SECRET_KEY` | Mobile Money (FedaPay) — clé secrète serveur. Absente → `/api/fedapay/create-transaction` répond `503` |
+| `FEDAPAY_WEBHOOK_SECRET` | optionnel : vérification de la signature `X-FEDAPAY-SIGNATURE`. Absent → le webhook est traité sans vérification (le règlement relit de toute façon l'état chez FedaPay) |
+| `CRON_SECRET` | jeton exigé par `/api/cron/reconcile-fedapay` (`Authorization: Bearer …`) |
 | `RESEND_API_KEY` / `EMAIL_FROM` | e-mails transactionnels |
 | `NEXT_PUBLIC_SITE_URL` | URL canonique (`https://takainside.org`) |
 | `REVALIDATE_SECRET` | secret partagé exigé par `/api/revalidate` (purge ISR à la demande). Absent → l'endpoint répond `503` (échec fermé) |
@@ -265,7 +267,7 @@ visiteur s'en aperçoive. `STRICT_DRAFT=1` transforme un brouillon non publié e
 
 ## CMS — types de contenu
 
-`produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`, `legal-page`, `don-configs`.
+`produits`, `projets`, `artistes`, `page-contents`, `site-config`, `menu-items`, `commandes`, `legal-page`, `don-configs`, `dons`, `email-template` (voir §« Modèles d'e-mail éditables »).
 `site-config.gateEnabled` (booléen, défaut `true`) ouvre ou referme le site sans redéploiement.
 Les médias sont uploadés dans Strapi (bucket R2 privé) et exposés via `/api/media/*` ;
 le frontend ne contacte jamais `*.r2.cloudflarestorage.com`.
@@ -364,14 +366,75 @@ jamais être remplacé, uniquement fusionné.
 
 `/api/email/send` est une route **interne** : elle exige l'en-tête `x-internal-secret`
 égal à `INTERNAL_EMAIL_SECRET` (comparaison en temps constant) et répond `401`
-sinon. Elle est appelée uniquement par le webhook Stripe, qui injecte le secret
-côté serveur. Sans `INTERNAL_EMAIL_SECRET` configurée, la route refuse tout envoi
-(échec fermé) : elle ne peut pas devenir un relais ouvert.
+sinon. Elle est appelée par `frontend/src/lib/mailer.ts` (`sendTransactionalEmail`),
+qui injecte le secret côté serveur, valide l'adresse du destinataire et **retourne
+`false`** quand Resend refuse l'envoi. Sans `INTERNAL_EMAIL_SECRET`, la route refuse
+tout envoi (échec fermé) : elle ne peut pas devenir un relais ouvert.
+
+### Modèles d'e-mail éditables (CMS)
+
+Les textes des e-mails transactionnels vivent dans Strapi, pas dans le code :
+content-type **`email-template`** (`/admin` → Content Manager → Modèle d'e-mail).
+
+| Champ | Rôle |
+| --- | --- |
+| `cle` | identifiant technique, unique (`don-merci`) — le code cherche par cette clé |
+| `objet` | objet du mail, variables autorisées |
+| `preheader` | texte d'aperçu affiché par les clients mail |
+| `titre` | titre H1 du mail |
+| `corps` | **blocs riches** (paragraphes, listes, citations) — c'est ici qu'on met en forme |
+| `boutonTexte` / `boutonUrl` | bouton d'action optionnel |
+| `signature` | ligne de signature en bas |
+| `actif` | décocher pour revenir au texte de repli du code |
+
+Modifier un modèle prend effet **sans redéploiement** (cache de 60 s côté Next).
+Variables disponibles dans tous les champs texte :
+`{{prenom}}`, `{{nom}}`, `{{email}}`, `{{montant}}`, `{{montant_xof}}`, `{{date}}`,
+`{{methode}}`, `{{frequence}}`, `{{numero_recu}}`, `{{lien_site}}`, `{{lien_projets}}`.
+
+`frontend/src/lib/rich-blocks.ts` convertit les blocs en HTML **compatible clients
+mail** (styles en ligne, aucune grille ni flexbox) et en version texte brut. Si le
+CMS est indisponible ou si le modèle est vide, `frontend/src/lib/donation-email.ts`
+utilise son texte de repli : une panne du CMS ne bloque jamais un remerciement.
+Le modèle `don-merci` est créé au premier démarrage du backend (bootstrap) ; le
+supprimer ne casse rien, le repli prend le relais.
+
+## Paiements
+
+Deux prestataires, un seul chemin de vérité : **l'état d'un paiement est toujours
+relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
+
+### Stripe (carte)
+
+- Checkout Session créée par `/api/create-checkout-session` (boutique **et** dons).
+- `success_url` contient `session_id={CHECKOUT_SESSION_ID}` ; `/paiement/confirmation`
+  appelle `/api/verify-checkout-session` et n'affiche « payé » que si Stripe le dit.
+- Un don exige **e-mail et nom** (`400` sinon) : sans destinataire, pas de reçu.
+- Dons mensuels : `mode=subscription`, `subscription_data.metadata` porte le
+  contexte, et chaque `invoice.paid` crée une fiche don.
+
+### FedaPay (Mobile Money, Bénin)
+
+- `/api/fedapay/create-transaction` exige `FEDAPAY_SECRET_KEY` (sinon `503`) et
+  embarque dans `custom_metadata` tout ce qu'il faut pour livrer : type
+  (`don`/`commande`), identité, produits, livraison.
+- Retour de paiement : `GET /api/fedapay/verify?tx=<id>` — relit `GET
+  /v1/transactions/:id` et déclenche le règlement.
+- Webhook : `POST /api/webhooks/fedapay`, signature `X-FEDAPAY-SIGNATURE`
+  (HMAC-SHA256 du corps brut, secret `FEDAPAY_WEBHOOK_SECRET`). Optionnel :
+  la page de retour et le cron suffisent à encaisser correctement.
+- Filet de sécurité : `GET /api/cron/reconcile-fedapay` (en-tête `Authorization:
+  Bearer $CRON_SECRET`), planifié dans `frontend/vercel.json`. Il reprend les
+  transactions `pending` et les règle.
+- `frontend/src/lib/fedapay-settlement.ts` est le **point unique** de règlement
+  (don ou commande), partagé par ces trois entrées ; la création de commande est
+  factorisée dans `frontend/src/lib/order-fulfillment.ts`.
 
 ## Webhook Stripe
 
-- URL unique : `https://takainside.org/api/webhooks/stripe` — trois événements
-  (`checkout.session.completed`, `payment_intent.succeeded`, `invoice.payment_succeeded`).
+- URL unique : `https://takainside.org/api/webhooks/stripe` — événements
+  (`checkout.session.completed`, `payment_intent.succeeded`,
+  `invoice.paid`, `invoice.payment_failed`, `customer.subscription.deleted`).
 - Un **seul** endpoint doit être actif sur cette URL. Un endpoint pointant vers un
   autre chemin (`/webhooks/stripe`) reçoit la page HTML du site et échoue
   silencieusement : le supprimer.

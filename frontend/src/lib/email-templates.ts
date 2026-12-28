@@ -34,7 +34,7 @@ type ShellOptions = {
 };
 
 /** Coquille commune : bandeau noir, corps blanc, pied de page. */
-function emailShell({ title, heading, preheader, content }: ShellOptions): string {
+export function emailShell({ title, heading, preheader, content }: ShellOptions): string {
   return `
 <!DOCTYPE html>
 <html>
@@ -96,8 +96,10 @@ export function orderEmailHtml(props: {
   physicalProducts: OrderLine[];
   methode: string;
   appUrl: string;
+  /** Message libre édité dans Strapi (modèle « commande-merci »), inséré avant le récapitulatif. */
+  introHtml?: string;
 }): string {
-  const { nomClient, orderNumber, orderId, produits, total, token, needsInvoice, digitalProducts, physicalProducts, methode, appUrl } = props;
+  const { nomClient, orderNumber, orderId, produits, total, token, needsInvoice, digitalProducts, physicalProducts, methode, appUrl, introHtml } = props;
 
   const produitsRows = produits
     .map(
@@ -143,6 +145,7 @@ export function orderEmailHtml(props: {
     : "";
 
   const content = `
+        ${introHtml || ""}
         <p style="font-size:16px;">Bonjour ${escapeHtml(nomClient)},</p>
         <p style="font-size:14px;color:#6B7280;">Merci pour votre commande. Voici le récapitulatif :</p>
 

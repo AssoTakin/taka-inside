@@ -182,6 +182,49 @@ export default {
     };
 
     seedRadioLinks();
+
+    // Seed du modèle de remerciement de don (éditable ensuite dans l'admin).
+    const seedEmailTemplates = async () => {
+      try {
+        const existing = await strapi.documents('api::email-template.email-template').findFirst({
+          filters: { cle: 'don-merci' },
+        });
+        if (existing) {
+          console.log('[Taka Inside] Modèle don-merci déjà présent, seed ignoré');
+          return;
+        }
+
+        const p = (text: string) => ({
+          type: 'paragraph',
+          children: [{ type: 'text', text }],
+        });
+
+        await strapi.documents('api::email-template.email-template').create({
+          data: {
+            nom: 'Remerciement après un don',
+            cle: 'don-merci',
+            objet: 'Merci {{prenom}}, votre don de {{montant}} compte 💛',
+            preheader: 'Votre soutien fait vivre la culture béninoise',
+            titre: 'Merci {{prenom}} !',
+            corps: [
+              p('Nous avons bien reçu votre don de {{montant}} ({{montant_xof}}), le {{date}}, par {{methode}}.'),
+              p('Votre soutien finance directement nos projets culturels au Bénin : accompagnement des artistes du label, production de contenus et actions de terrain.'),
+              p('Votre justificatif de don porte le numéro {{numero_recu}}. Conservez-le : il vous sera demandé pour toute question, et il sert de base à votre réduction d\'impôt.'),
+              p('Merci du fond du cœur.'),
+            ],
+            boutonTexte: 'Découvrir nos projets',
+            boutonUrl: 'https://takainside.org/projets',
+            signature: "L'équipe Taka Inside — L'Art au Service de l'Humain",
+            actif: true,
+          },
+        });
+        console.log('[Taka Inside] Modèle don-merci créé');
+      } catch (e) {
+        console.warn('[Taka Inside] Failed to seed email templates:', e);
+      }
+    };
+
+    seedEmailTemplates();
   },
 };
 // force rebuild Sat Jun  6 21:12:13 UTC 2026
