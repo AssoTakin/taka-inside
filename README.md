@@ -429,6 +429,21 @@ relu auprès du prestataire**, jamais déduit d'un paramètre d'URL.
 - `frontend/src/lib/fedapay-settlement.ts` est le **point unique** de règlement
   (don ou commande), partagé par ces trois entrées ; la création de commande est
   factorisée dans `frontend/src/lib/order-fulfillment.ts`.
+- **Pièges de l'API FedaPay** (vérifiés en live, pas déduits) : les champs se
+  passent **à la racine** du corps (`{description, amount, currency:{iso}, …}`) —
+  l'enveloppe `{transaction:{…}}` renvoie `400 — Paramètre manquant currency` ;
+  `POST /v1/transactions/:id/token` renvoie `{token, url}` et c'est `url`
+  (`https://process.fedapay.com/<token>`) qui est l'adresse de paiement ;
+  `api.fedapay.com` est derrière Cloudflare (échecs `502` passagers → deux
+  reprises dans `lib/fedapay.ts`, message `503` dédié ensuite) ; `POST
+  /v1/webhooks` **refuse la clé d'API** (« Impossible d'authentifier
+  l'utilisateur ») : l'URL `https://takainside.org/api/webhooks/fedapay` doit
+  être déclarée dans le **tableau de bord FedaPay** (événements
+  `transaction.approved`, `transaction.declined`, `transaction.canceled`), avec
+  le secret de signature recopié dans `FEDAPAY_WEBHOOK_SECRET`.
+- Don **mensuel** : carte bancaire uniquement. FedaPay n'encaisse que des
+  paiements unitaires ; `/api/fedapay/create-transaction` répond `400` sur un
+  don `mensuel` et le sélecteur masque Mobile Money dans ce mode.
 
 ## Webhook Stripe
 
