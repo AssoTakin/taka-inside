@@ -212,7 +212,7 @@ export function buildReceiptPdf(data: ReceiptData): Uint8Array {
   y = 110;
   canvas.rule(y + 18);
   canvas.text(MARGIN, y, 8, false, "Reçu généré automatiquement — justificatif d'achat, ne vaut pas facture fiscale.");
-  canvas.text(MARGIN, y - 14, 8, false, "Taka Inside — contact@takainside.org — takainside.org");
+  canvas.text(MARGIN, y - 14, 8, false, "Taka Inside — kwabo@takainside.org — takainside.org");
 
   const content = canvas.stream;
 

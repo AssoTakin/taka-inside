@@ -72,7 +72,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
             <h1 className="font-display text-2xl font-bold mb-4">Lien invalide ou expiré</h1>
             <p className="text-[var(--color-muted)] mb-8">
               Ce lien de téléchargement n&apos;est plus valide. Écrivez-nous à{' '}
-              <a className="underline" href="mailto:contact@takainside.org">contact@takainside.org</a>.
+              <a className="underline" href="mailto:kwabo@takainside.org">kwabo@takainside.org</a>.
             </p>
             <a href="/" className="surface-dark inline-block bg-[var(--color-inverse)] text-[var(--color-inverse-foreground)] px-8 py-3 rounded-xl font-semibold">
               Retour à l&apos;accueil
@@ -98,7 +98,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
               {rembourse
                 ? "Cette commande a été remboursée : le lien de téléchargement n'est plus actif."
                 : "Votre paiement n'a pas encore été confirmé. Le téléchargement sera disponible prochainement."}{" "}
-              Une question ? Écrivez à contact@takainside.org.
+              Une question ? Écrivez à kwabo@takainside.org.
             </p>
           </div>
         </section>
@@ -153,7 +153,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
                 <p className="text-red-700 font-medium">Lien expiré</p>
                 <p className="text-sm text-red-600 mt-1">
                   Ce lien a expiré le {dateFr(attrs.date_expiration_telechargement)}. Écrivez-nous à
-                  contact@takainside.org pour le réactiver.
+                  kwabo@takainside.org pour le réactiver.
                 </p>
               </div>
             ) : (
@@ -176,7 +176,7 @@ export default async function DownloadPage({ params }: DownloadPageProps) {
                           Téléchargé le {dateFr(fichier.termineLe)} — ce lien est désormais désactivé.
                         </p>
                         <p className="text-[var(--color-muted)] mt-1">
-                          Archive perdue&nbsp;? Écrivez à contact@takainside.org.
+                          Archive perdue&nbsp;? Écrivez à kwabo@takainside.org.
                         </p>
                       </div>
                     );

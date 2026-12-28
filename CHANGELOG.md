@@ -9,6 +9,7 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 
 ### Corrigé
 - **La médiathèque Strapi commande à nouveau les visuels de la boutique.** `resolveProductImage` et `GET /api/produits` convertissent désormais les URLs R2 via `toPublicMediaUrl` (proxy `/api/media/<clé>`) au lieu de les écarter : la pochette KIKOKO vient du CMS et non plus de trois copies locales divergentes (`public/images/kikoko-cover.jpg`, `public/images/produits/kikoko.jpg`, override codé en dur dans la route API). Les fichiers du dépôt ne servent plus que de repli. Conséquence : changer un visuel dans Strapi suffit, sans redéploiement.
+- **Une seule adresse de contact public.** Les pages de téléchargement et le reçu PDF renvoyaient vers `contact@takainside.org` alors que le pied de page, les mentions légales et le formulaire de contact utilisent `kwabo@takainside.org` (adresse réellement relevée). Tout pointe désormais vers la même boîte.
 
 ## [0.11.0] - 2026-12-28
 
