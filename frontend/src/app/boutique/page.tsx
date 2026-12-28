@@ -12,7 +12,7 @@ import { formatPrice } from "@/lib/price";
 export const metadata: Metadata = {
   title: "Boutique",
   description:
-    "Les créations Taka Inside : vinyles, textiles et objets édités par l'association. Chaque achat soutient nos projets culturels au Bénin.",
+    "Les créations Taka Inside : albums numériques en téléchargement immédiat, et bientôt nos éditions textiles et objets. Chaque achat soutient nos projets culturels au Bénin.",
 };
 
 interface Product {

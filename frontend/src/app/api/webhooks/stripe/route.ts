@@ -106,7 +106,14 @@ async function processEvent(event: Stripe.Event) {
       if (!subscriptionId) break;
 
       const subscription = await getStripe().subscriptions.retrieve(String(subscriptionId));
-      const meta = (subscription.metadata || {}) as Record<string, string>;
+      // Métadonnées de l'abonnement en priorité, puis celles recopiées par Stripe
+      // sur la facture (`subscription_details.metadata`) : si la recopie au moment
+      // du Checkout a échoué, l'échéance resterait sinon comptée comme « hors don ».
+      const subscriptionMeta = (subscription.metadata || {}) as Record<string, string>;
+      const invoiceMeta = (((invoice as any).subscription_details?.metadata ||
+        (invoice as any).parent?.subscription_details?.metadata ||
+        {}) as Record<string, string>);
+      const meta: Record<string, string> = { ...invoiceMeta, ...subscriptionMeta };
 
       if (meta.type !== "don") {
         console.log(`[Webhook] Facture hors don ignorée: ${invoice.id}`);
