@@ -17,6 +17,17 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   l'adresse postale, et se limite à 12 vérifications par minute et par IP. Ce n'est pas
   une signature eIDAS (pas de certificat) : c'est une preuve d'émission contrôlable.
 
+### Supprimé
+- **Données de test retirées de la production.** Les collections `commandes`,
+  `benevoles` et `message-contacts` ne contenaient que des traces de recette : la
+  commande de test à 1 € (statut `rembourse`, jeton de téléchargement expiré depuis le
+  2026-12-29, produit de test déjà supprimé), deux fiches bénévoles en `@yopmail.com`,
+  un message de contact « dsds ». Impact vérifié avant suppression : aucun — le jeton
+  était mort, aucune relation ne pointait vers ces fiches. Une copie JSON des
+  enregistrements est archivée hors dépôt. Effet de bord assumé : `getSiteStats()`
+  compte désormais **0 bénévole** ; les chiffres affichés sur l'accueil restent ceux
+  saisis à la main dans le bloc `stats-section`.
+
 ### Corrigé
 - **Les liens de téléchargement personnels sont désormais `noindex`.** `/telecharger/<token>`
   n'exportait aucune métadonnée : la page héritait de l'indexation par défaut, y compris

@@ -7,6 +7,8 @@
 > - CGV (`conditions-generales-vente` § 6, Strapi) alignées sur cette politique ; renonciation à la rétractation recueillie au paiement.
 > - Paiements : Stripe LIVE (carte) + FedaPay Mobile Money (BJ/TG/CI uniquement).
 > - Tests : jest **47/47**, `tsc --noEmit`, `npm run lint` (0 erreur), `next build` verts ; CI « Frontend CI/CD — Vercel » et « Réconciliation CMS ↔ site » vertes.
+> - Base purgée le 2026-12-30 : `commandes`, `benevoles`, `message-contacts` à **0** (données de recette retirées, archive hors dépôt).
+> - Chiffres de l'accueil **saisis à la main** dans `homepage > stats-section` (10+ / 5+ / 3 / 50+) : ils écrasent les compteurs réels (`getSiteStats()` → 4 projets, 2 artistes, 5 années, 0 bénévole). Point ouvert : valider ces chiffres ou laisser le code calculer.
 > - Version **0.11.0**. Les sections datées ci-dessous sont un **journal** : elles décrivent l'état de **leur date**, pas celui d'aujourd'hui.
 
 ## Session : 2026-12-26 · « j'ai publié dans Strapi, la page ne se met pas à jour »
