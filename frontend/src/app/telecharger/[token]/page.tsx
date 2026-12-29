@@ -4,6 +4,13 @@ import SiteLayout from '@/components/layout/SiteLayout';
 import { downloadPolicyDetails } from '@/lib/digital-policy';
 import { lireEtat, progression } from '@/lib/digital-state';
 
+// Lien personnel d'un acheteur : jamais indexable. Vaut aussi pour un jeton
+// invalide, qui ne doit pas générer de page « soft 404 » dans les moteurs.
+export const metadata = {
+  title: 'Téléchargement',
+  robots: { index: false, follow: false, nocache: true },
+};
+
 interface DownloadPageProps {
   params: Promise<{ token: string }>;
 }

@@ -18,6 +18,11 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   une signature eIDAS (pas de certificat) : c'est une preuve d'émission contrôlable.
 
 ### Corrigé
+- **Les liens de téléchargement personnels sont désormais `noindex`.** `/telecharger/<token>`
+  n'exportait aucune métadonnée : la page héritait de l'indexation par défaut, y compris
+  quand le jeton est invalide (page « soft 404 » indexable, repérée par la sonde de
+  lancement). Un lien d'acheteur ne doit jamais finir dans un moteur de recherche :
+  `robots: noindex, nofollow, nocache` couvre les deux cas.
 - **La CGV promettait encore « trois téléchargements ».** Le texte publié dans Strapi
   (`conditions-generales-vente`, § 6) datait du modèle plafonné, abandonné depuis : le
   lien personnel reste actif 7 jours **sans plafond**, se reprend après une coupure et se
