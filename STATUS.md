@@ -1,5 +1,14 @@
 # STATUS — Taka Inside
 
+> **État courant au 2026-12-29** — vérifié ce jour-là sur https://takainside.org et dans Strapi.
+> - Site **public** : `site-config.gateEnabled = false`, plus d'écran « en construction ».
+> - Boutique : **1 produit en vente — KIKOKO, 4 €, album numérique (13 titres)** ; le T-shirt reste dépublié.
+> - Livraison numérique : lien personnel **7 jours, sans plafond**, reprise après coupure (HTTP Range), désactivé une fois le fichier entièrement récupéré (`src/lib/digital-policy.ts`).
+> - CGV (`conditions-generales-vente` § 6, Strapi) alignées sur cette politique ; renonciation à la rétractation recueillie au paiement.
+> - Paiements : Stripe LIVE (carte) + FedaPay Mobile Money (BJ/TG/CI uniquement).
+> - Tests : jest **47/47**, `tsc --noEmit`, `npm run lint` (0 erreur), `next build` verts ; CI « Frontend CI/CD — Vercel » et « Réconciliation CMS ↔ site » vertes.
+> - Version **0.11.0**. Les sections datées ci-dessous sont un **journal** : elles décrivent l'état de **leur date**, pas celui d'aujourd'hui.
+
 ## Session : 2026-12-26 · « j'ai publié dans Strapi, la page ne se met pas à jour »
 
 | Domaine | État |

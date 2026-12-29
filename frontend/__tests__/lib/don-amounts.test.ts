@@ -1,5 +1,10 @@
 import { FALLBACK_DON_AMOUNTS, groupDonAmounts } from "../../src/lib/don-amounts";
-import { isDigitalProductType, MAX_DOWNLOADS, DOWNLOAD_TTL_DAYS } from "../../src/lib/digital-policy";
+import {
+  isDigitalProductType,
+  DOWNLOAD_TTL_DAYS,
+  downloadPolicyDetails,
+  downloadPolicyShort,
+} from "../../src/lib/digital-policy";
 
 describe("groupDonAmounts", () => {
   it("répartit les montants Strapi par fréquence et les trie", () => {
@@ -41,7 +46,13 @@ describe("digital policy", () => {
   });
 
   it("garde la politique alignée sur les CGV", () => {
+    // Modèle retenu : pas de plafond de téléchargements, lien actif 7 jours et
+    // désactivé une fois le fichier entièrement récupéré (voir digital-policy.ts).
     expect(DOWNLOAD_TTL_DAYS).toBe(7);
-    expect(MAX_DOWNLOADS).toBe(3);
+    const details = downloadPolicyDetails().join(" ");
+    expect(details).toContain("7 jours");
+    expect(details.toLowerCase()).toContain("désactive");
+    expect(details.toLowerCase()).toContain("reprend");
+    expect(downloadPolicyShort()).toContain("7 jours");
   });
 });

@@ -18,6 +18,21 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   une signature eIDAS (pas de certificat) : c'est une preuve d'émission contrôlable.
 
 ### Corrigé
+- **La CGV promettait encore « trois téléchargements ».** Le texte publié dans Strapi
+  (`conditions-generales-vente`, § 6) datait du modèle plafonné, abandonné depuis : le
+  lien personnel reste actif 7 jours **sans plafond**, se reprend après une coupure et se
+  désactive une fois le fichier entièrement récupéré. La clause décrit désormais le
+  service réellement rendu — un client qui relisait la CGV pouvait croire son lien mort
+  après trois essais. Corrigé côté CMS (aucun déploiement nécessaire, ISR 30 s).
+- **Le test `digital policy` ne compilait plus.** Il importait `MAX_DOWNLOADS`, supprimé
+  de `src/lib/digital-policy.ts` lors de l'abandon du plafond : la suite jest était rouge
+  sur `master` (46/47) sans que la CI le voie — `.github/workflows/frontend.yml` ne lance
+  que `lint`, `build` et Playwright. Le test vérifie maintenant la politique effective
+  (TTL de 7 jours, reprise, désactivation après récupération complète). Suite **47/47**.
+- **`STATUS.md` n'avait aucun état courant.** Les tableaux datés décrivaient encore
+  « token + 3 téléchargements » et « site gated » (vrai au 2026-12-13, faux depuis) : un
+  bandeau daté résume désormais l'état vérifié en production — site public, KIKOKO 4 €
+  seul produit en vente, lien 7 jours sans plafond, suite 47/47.
 - **Le reçu fiscal est désormais un vrai PDF joint au mail de remerciement.** Jusqu'ici le mail ne portait qu'une référence (`TI-2026-00001`) : un donateur ne peut pas justifier sa réduction d'impôt avec un numéro dans un e-mail. `don-receipt.ts` génère une page A4 sans dépendance avec les mentions du Cerfa 11580*05 (organisme, SIRET, RNA, qualité d'intérêt général, montant en chiffres et en toutes lettres, taux de 66 %, signature), expédiée en pièce jointe via `/api/email/send`. Le document est à l'en-tête du logo de l'association (JPEG embarqué dans `taka-logo.ts`) ; la contre-valeur FCFA n'apparaît que pour un règlement Mobile Money. La mention « signé
   électroniquement » a été retirée : elle n'était pas vérifiable (aucune signature
   cryptographique). Le reçu porte désormais « établi par voie électronique par
