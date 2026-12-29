@@ -24,6 +24,18 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   l'adresse postale, et se limite à 12 vérifications par minute et par IP. Ce n'est pas
   une signature eIDAS (pas de certificat) : c'est une preuve d'émission contrôlable.
 
+### Modifié
+- **Les chiffres de l'accueil sont reliés à la base, métrique par métrique.** Chaque
+  bloc `homepage.stat-item` de Strapi porte un champ `source` : `auto` (valeur calculée
+  depuis la base — projets, artistes, années d'existence, bénévoles) ou `manuel` (valeur
+  saisie, affichée telle quelle). Fin de l'écrasement global où la section CMS imposait
+  ses quatre chiffres : un bloc peut suivre la réalité pendant qu'un autre conserve une
+  valeur éditoriale, et l'arbitrage se fait dans l'admin sans redéploiement. En mode
+  `auto`, un compteur sans donnée (bénévoles à 0) masque son bloc au lieu d'afficher un
+  zéro, et un `suffixe` optionnel (ex. `+`) s'ajoute au chiffre calculé. Un bloc sans
+  `source` reste traité comme `manuel` : les données existantes ne cassent pas.
+  Résolution dans `resolveHomeStats()` (`src/lib/site-stats.ts`), couverte par 7 tests.
+
 ### Supprimé
 - **Données de test retirées de la production.** Les collections `commandes`,
   `benevoles` et `message-contacts` ne contenaient que des traces de recette : la

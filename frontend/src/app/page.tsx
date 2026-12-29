@@ -6,7 +6,7 @@ import { RastaLine } from "@/components/ui/RastaLine";
 import { ReactNode } from "react";
 import SiteLayout from "@/components/layout/SiteLayout";
 import { fetchHomepage, fetchHomepageLight, fetchSiteConfig, fetchStrapiList, getImageUrl, extractData, fetchGlobalCta } from "@/lib/api";
-import { getSiteStats } from "@/lib/site-stats";
+import { getSiteStatsMap, resolveHomeStats, type HomeStatItem, type SiteStat, type StatMetric } from "@/lib/site-stats";
 import { formatPrice } from "@/lib/price";
 import { resolveProjectCover } from "@/lib/project-cover";
 import { Metadata } from "next";
@@ -185,9 +185,18 @@ export default async function HomePage() {
   const statsSection = activeSections.find(s => s.__component === 'homepage.stats-section') as Record<string, unknown> | undefined;
   const stats = statsSection?.stats as Record<string, unknown>[] | undefined;
 
-  // Chiffres réels : compteurs CMS + années calculées (aucun « 10+ » décoratif).
-  const realStats = await getSiteStats();
-  const effectiveStats = (stats && stats.length > 0) ? stats : realStats;
+  // Chiffres de l'accueil : chaque bloc Strapi choisit sa source (auto = base,
+  // manuel = valeur saisie). Repli sur les compteurs réels si la section manque.
+  const metrics = await getSiteStatsMap();
+  const effectiveStats: SiteStat[] =
+    stats && stats.length > 0
+      ? resolveHomeStats(stats as HomeStatItem[], metrics)
+      : resolveHomeStats(
+          (
+            Object.keys(metrics) as StatMetric[]
+          ).map((metrique) => ({ source: "auto", metrique })),
+          metrics
+        );
 
   return (
     <SiteLayout>
@@ -237,7 +246,7 @@ export default async function HomePage() {
         }
         if (comp === 'homepage.stats-section') {
           // Stats are rendered inside AboutSection when both exist
-          return stats ? null : <StatsSection key={idx} section={section} />;
+          return stats ? null : <StatsSection key={idx} stats={effectiveStats} />;
         }
         if (comp === 'homepage.newsletter-section') {
           return <NewsletterSection key={idx} section={section} />;
@@ -393,7 +402,7 @@ function RadioSection({ section, socialLinks }: { section: Record<string, unknow
 
 const ABOUT_FALLBACK_IMAGE = '/images/logo-taka-inside.jpg';
 
-function AboutSection({ section, stats }: { section: Record<string, unknown>; stats?: Record<string, unknown>[] }) {
+function AboutSection({ section, stats }: { section: Record<string, unknown>; stats?: SiteStat[] }) {
   const title = String(section.title || 'À Propos');
   const description = String(section.description || '');
   const cmsImage = extractUrl(section.image);
@@ -612,9 +621,7 @@ function FeaturedArtistsSection({ section, artistes }: { section: Record<string,
   );
 }
 
-function StatsSection({ section }: { section: Record<string, unknown> }) {
-  const stats = (section.stats as Record<string, unknown>[] | undefined) || [];
-
+function StatsSection({ stats }: { stats: SiteStat[] }) {
   const colorClasses = ['text-taka-yellow', 'text-taka-red', 'text-taka-green', 'text-[var(--color-foreground)]'];
 
   return (

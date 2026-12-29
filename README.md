@@ -1,6 +1,6 @@
 # Taka Inside — site officiel
 
-> Dernière mise à jour : 2026-12-28 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
+> Dernière mise à jour : 2026-12-29 · Journal des changements : [`CHANGELOG.md`](./CHANGELOG.md)
 
 Site de l'association **Taka Inside (TAKÏN)** — *L'Art au Service de l'Humain*.
 Association déclarée loi 1901 · RNA `W133035692` · SIREN `914 156 666` · siège 1 bd de la Pérouse, 13008 Marseille.
@@ -177,6 +177,7 @@ Règle d'arbitrage : **éditorial dans Strapi, structurel et sécuritaire dans l
 | --- | --- | --- |
 | Mention, CGV, confidentialité | `legal-page` (champ `content` en blocs) | `src/content/legal/*.json` |
 | Identité légale (RNA, SIREN, SIRET, APE, siège) | `site-config` (`legalName`, `rna`, `siren`, `siret`, `ape`, `legalAddress`) | `LEGAL_IDENTITY` |
+| Chiffres de l'accueil (projets, artistes, années, bénévoles) | `homepage` > `stats-section` > `stat-item` : `source` = `auto` (compteur de la base) ou `manuel` (`value`) | compteurs réels de `src/lib/site-stats.ts` (`getSiteStatsMap()`) |
 | Mission, valeurs, CTA, chiffres de l'association | `page-content[association]` | `FALLBACK_MISSION`, `FALLBACK_STATS` |
 | Accroche boutique | `page-content[boutique].subtitle` | `DEFAULT_DESCRIPTION` |
 | Montants de don | `don-configs` (montant + fréquence) | `[10, 25, 50]` / `[15, 50]` |

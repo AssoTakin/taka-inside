@@ -3,13 +3,13 @@
   "info": {
     "displayName": "Stat Item",
     "icon": "hashtag",
-    "description": "Un chiffre clé"
+    "description": "Un chiffre clé (calculé depuis la base ou saisi à la main)"
   },
   "category": "homepage",
   "attributes": {
     "value": {
       "type": "string",
-      "description": "Le chiffre ou icône optionnel(le)"
+      "description": "Valeur saisie, utilisée en mode manuel"
     },
     "label": {
       "type": "string",
@@ -20,6 +20,30 @@
     "icon": {
       "type": "string",
       "description": "Nom d'icône optionnel"
+    },
+    "source": {
+      "type": "enumeration",
+      "enum": [
+        "auto",
+        "manuel"
+      ],
+      "default": "manuel",
+      "required": true,
+      "description": "auto = compteur calculé depuis la base ; manuel = valeur saisie ci-dessus"
+    },
+    "metrique": {
+      "type": "enumeration",
+      "enum": [
+        "projets",
+        "artistes",
+        "annees",
+        "benevoles"
+      ],
+      "description": "Métrique reliée à la base quand source = auto"
+    },
+    "suffixe": {
+      "type": "string",
+      "description": "Suffixe affiché après le chiffre en mode auto (ex. +)"
     }
   }
 }

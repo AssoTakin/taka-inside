@@ -6,9 +6,9 @@
 > - Livraison numérique : lien personnel **7 jours, sans plafond**, reprise après coupure (HTTP Range), désactivé une fois le fichier entièrement récupéré (`src/lib/digital-policy.ts`).
 > - CGV (`conditions-generales-vente` § 6, Strapi) alignées sur cette politique ; renonciation à la rétractation recueillie au paiement.
 > - Paiements : Stripe LIVE (carte) + FedaPay Mobile Money (BJ/TG/CI uniquement).
-> - Tests : jest **47/47**, `tsc --noEmit`, `npm run lint` (0 erreur), `next build` verts ; CI « Frontend CI/CD — Vercel » et « Réconciliation CMS ↔ site » vertes.
-> - Base purgée le 2026-12-30 : `commandes`, `benevoles`, `message-contacts` à **0** (données de recette retirées, archive hors dépôt).
-> - Chiffres de l'accueil **saisis à la main** dans `homepage > stats-section` (10+ / 5+ / 3 / 50+) : ils écrasent les compteurs réels (`getSiteStats()` → 4 projets, 2 artistes, 5 années, 0 bénévole). Point ouvert : valider ces chiffres ou laisser le code calculer.
+> - Tests : jest **54/54**, `tsc --noEmit`, `npm run lint` (0 erreur), `next build` verts ; CI « Frontend CI/CD — Vercel » et « Réconciliation CMS ↔ site » vertes.
+> - Base purgée le 2026-12-29 : `commandes`, `benevoles`, `message-contacts` à **0** (données de recette retirées, archive hors dépôt).
+> - Chiffres de l'accueil : chaque bloc `homepage.stat-item` choisit sa source dans Strapi — `auto` (compteur calculé depuis la base) ou `manuel` (valeur saisie). Résolution par `resolveHomeStats()` ; un bloc `auto` sans donnée (bénévoles à 0) est masqué, un bloc manuel sans `value` aussi.
 > - Version **0.11.0**. Les sections datées ci-dessous sont un **journal** : elles décrivent l'état de **leur date**, pas celui d'aujourd'hui.
 
 ## Session : 2026-12-26 · « j'ai publié dans Strapi, la page ne se met pas à jour »
