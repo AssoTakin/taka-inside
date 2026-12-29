@@ -35,6 +35,7 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   zéro, et un `suffixe` optionnel (ex. `+`) s'ajoute au chiffre calculé. Un bloc sans
   `source` reste traité comme `manuel` : les données existantes ne cassent pas.
   Résolution dans `resolveHomeStats()` (`src/lib/site-stats.ts`), couverte par 7 tests.
+  La grille du bloc s'adapte au nombre de chiffres affichés (3 → 3 colonnes).
 
 ### Supprimé
 - **Données de test retirées de la production.** Les collections `commandes`,

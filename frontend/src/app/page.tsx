@@ -432,7 +432,7 @@ function AboutSection({ section, stats }: { section: Record<string, unknown>; st
           </div>
 
             {stats && stats.length > 0 && (
-              <div className="grid grid-cols-2 gap-4 mb-8">
+              <div className={`grid gap-4 mb-8 ${stats.length === 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'}`}>
                 {stats.map((stat, i) => {
                   const value = String(stat.value || '0');
                   const label = String(stat.label || '');
@@ -627,7 +627,7 @@ function StatsSection({ stats }: { stats: SiteStat[] }) {
   return (
     <SectionWrapper className="py-16 md:py-24 bg-[var(--color-background)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className={`grid gap-6 grid-cols-2 ${stats.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-4'}`}>
           {stats.map((stat, i) => {
             const value = String(stat.value || '0');
             const label = String(stat.label || '');
