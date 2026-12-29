@@ -65,6 +65,9 @@ export default function DonationForm({
     nom: "",
     email: "",
     telephone: "",
+    adresse: "",
+    codePostal: "",
+    ville: "",
     pays: "BJ",
     message: "",
     newsletter: false,
@@ -183,6 +186,11 @@ export default function DonationForm({
         nom: donor.nom.trim(),
         email: donor.email.trim(),
         telephone: donor.telephone.trim(),
+        adresse: donor.adresse.trim(),
+        // Deux graphies : Stripe lit `code_postal`, FedaPay `codePostal`.
+        code_postal: donor.codePostal.trim(),
+        codePostal: donor.codePostal.trim(),
+        ville: donor.ville.trim(),
         pays: donor.pays,
         newsletter: donor.newsletter,
       };
@@ -410,6 +418,39 @@ export default function DonationForm({
                 <option value="US">États-Unis</option>
                 <option value="OT">Autre</option>
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <label htmlFor="don-adresse" className="block text-sm mb-1">
+                Adresse postale <span className="text-[var(--color-muted)]">(pour votre reçu fiscal)</span>
+              </label>
+              <input
+                id="don-adresse"
+                autoComplete="address-line1"
+                placeholder="Numéro et rue"
+                value={donor.adresse}
+                onChange={(e) => setDonor({ ...donor, adresse: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="don-cp" className="block text-sm mb-1">Code postal</label>
+              <input
+                id="don-cp"
+                autoComplete="postal-code"
+                value={donor.codePostal}
+                onChange={(e) => setDonor({ ...donor, codePostal: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
+            </div>
+            <div>
+              <label htmlFor="don-ville" className="block text-sm mb-1">Ville</label>
+              <input
+                id="don-ville"
+                autoComplete="address-level2"
+                value={donor.ville}
+                onChange={(e) => setDonor({ ...donor, ville: e.target.value })}
+                className="w-full min-h-11 rounded-xl border-2 border-[var(--color-border)] bg-[var(--color-card)] px-3 text-base outline-none focus:border-[var(--color-success)]"
+              />
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="don-message" className="block text-sm mb-1">Message (facultatif)</label>

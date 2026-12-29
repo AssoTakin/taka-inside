@@ -26,8 +26,12 @@ import {
 export interface DonationReceiptData {
   numero: string;
   date: Date;
+  /** Date de délivrance du reçu (mention Cerfa) ; par défaut, la date du versement. */
+  dateDelivrance?: Date | null;
   donateurNom: string;
   donateurEmail: string;
+  /** Adresse postale du donateur (mention Cerfa) lorsqu'elle est connue. */
+  donateurAdresse?: string | null;
   pays?: string | null;
   montantEur: number;
   montantXof?: number | null;
@@ -119,6 +123,7 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
     "TAKA INSIDE — association déclarée (loi du 1er juillet 1901)",
     "SIRET 914 156 666 00010 — RNA W133035692",
     "1 boulevard de la Pérouse, 13008 Marseille, France",
+    "Objet : production, promotion et diffusion de la culture béninoise",
     "Organisme d'intérêt général au sens des articles 200 et 238 bis du CGI",
     "kwabo@takainside.org — takainside.org",
   ];
@@ -129,10 +134,16 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   y -= 22;
   canvas.text(MARGIN, y, 9, true, "DONATEUR");
   canvas.text(MARGIN, y - 14, 8.5, false, data.donateurNom || "—");
-  canvas.text(MARGIN, y - 26, 8.5, false, data.donateurEmail || "—");
-  if (data.pays) canvas.text(MARGIN, y - 38, 8.5, false, `Pays : ${data.pays}`);
+  if (data.donateurAdresse) {
+    canvas.text(MARGIN, y - 26, 8.5, false, data.donateurAdresse);
+    canvas.text(MARGIN, y - 38, 8.5, false, data.donateurEmail || "—");
+    if (data.pays) canvas.text(MARGIN, y - 50, 8.5, false, `Pays : ${data.pays}`);
+  } else {
+    canvas.text(MARGIN, y - 26, 8.5, false, data.donateurEmail || "—");
+    if (data.pays) canvas.text(MARGIN, y - 38, 8.5, false, `Pays : ${data.pays}`);
+  }
 
-  y -= 76;
+  y -= data.donateurAdresse ? 88 : 76;
   canvas.rule(y);
   y -= 22;
   canvas.text(MARGIN, y, 9, true, "VERSEMENT");
@@ -179,6 +190,8 @@ export function buildDonationReceiptPdf(data: DonationReceiptData): Uint8Array {
   y = 168;
   canvas.rule(y + 22);
   canvas.text(MARGIN, y, 8.5, false, `Fait à Marseille, le ${frenchDate(date)}`);
+  const delivrance = data.dateDelivrance instanceof Date && !Number.isNaN(data.dateDelivrance.getTime()) ? data.dateDelivrance : date;
+  canvas.right(PAGE_W - MARGIN, y + 34, 8, false, `Reçu délivré le ${frenchDate(delivrance)}`);
   canvas.text(MARGIN, y - 18, 8.5, true, "Pour TAKA INSIDE — Samuel Dokponou, Président");
   canvas.text(
     MARGIN,

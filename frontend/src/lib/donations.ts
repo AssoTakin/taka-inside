@@ -189,11 +189,20 @@ function verificationCode(receiptNumber: string, montantEur: number): string | n
 function buildReceiptAttachment(ctx: DonationContext, receiptNumber: string) {
   try {
     const nom = [sanitizeString(ctx.prenom, 60), sanitizeString(ctx.nom, 80)].filter(Boolean).join(" ").trim();
+    // Mention Cerfa : adresse postale du donateur, composée des champs disponibles.
+    const adresse = [
+      sanitizeString(ctx.adresse, 120),
+      [sanitizeString(ctx.code_postal, 12), sanitizeString(ctx.ville, 80)].filter(Boolean).join(" "),
+    ]
+      .filter(Boolean)
+      .join(", ");
     const pdf = buildDonationReceiptPdf({
       numero: receiptNumber,
       date: new Date(),
+      dateDelivrance: new Date(),
       donateurNom: nom || sanitizeString(ctx.email, 120),
       donateurEmail: sanitizeString(ctx.email, 160),
+      donateurAdresse: adresse || null,
       pays: sanitizeString(ctx.pays, 60) || null,
       montantEur: ctx.montantEur,
       // La contre-valeur FCFA n'a de sens que si le don a été réglé en Mobile Money.

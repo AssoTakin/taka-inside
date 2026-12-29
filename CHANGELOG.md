@@ -8,6 +8,13 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
 ## [Unreleased]
 
 ### Ajouté
+- **Le reçu fiscal porte les mentions manquantes du Cerfa 11580\*05.** Trois d'entre
+  elles n'étaient pas imprimées : l'**objet de l'organisme**, la **date de délivrance**
+  du reçu (distincte de la date du versement) et l'**adresse postale du donateur**.
+  Le formulaire de don recueille désormais adresse, code postal et ville — facultatifs
+  mais recommandés — transmis aux deux prestataires (Stripe et FedaPay) et repris sur
+  le PDF. Sans adresse, le bloc DONATEUR reste compact : la mention apparaît dès que
+  l'information existe, jamais vide.
 - **Un reçu de don est maintenant vérifiable.** Le PDF porte un code de contrôle
   `HMAC-SHA256(numéro de reçu, montant)` calculé avec `RECEIPT_VERIFY_SECRET` (secret
   serveur), affiché sur la ligne « Contrôle d'authenticité ». La page publique
