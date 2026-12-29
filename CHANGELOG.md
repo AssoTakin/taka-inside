@@ -36,6 +36,11 @@ versions selon [Semantic Versioning](https://semver.org/lang/fr/).
   `source` reste traité comme `manuel` : les données existantes ne cassent pas.
   Résolution dans `resolveHomeStats()` (`src/lib/site-stats.ts`), couverte par 7 tests.
   La grille du bloc s'adapte au nombre de chiffres affichés (3 → 3 colonnes).
+- **Chiffres de l'accueil passés en mode `auto` en production** (PUT `homepage`) : projets,
+  artistes, années et bénévoles suivent désormais la base — l'accueil affiche 4 / 2 / 5 et le
+  bloc bénévoles disparaît tant que `benevoles` est vide. Idem sur `/association`, dont les
+  chiffres (`page-content[association].formConfig.stats`) ont été vidés pour retomber sur les
+  compteurs réels.
 
 ### Supprimé
 - **Données de test retirées de la production.** Les collections `commandes`,
